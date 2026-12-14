@@ -1,0 +1,32 @@
+id: devto_top_articles
+name: DEV Community Top Articles
+enabled: true
+schedule: "0 */6 * * *"
+mode: api
+
+api:
+  base_url: https://dev.to/api
+  timeout_seconds: 20
+  max_retries: 3
+  rate_limit_per_second: 1
+  endpoints:
+    - name: top_articles
+      method: GET
+      path: /articles
+      params:
+        top: 7
+        per_page: 20
+      headers:
+        User-Agent: jarvis/0.1.0
+        Accept: application/json
+      extract:
+        records_path: $
+        fields:
+          title: $.title
+          url: $.url
+          author: $.user.name
+          reactions: $.positive_reactions_count
+          comments: $.comments_count
+          published_at: $.published_at
+          tags: $.tag_list
+          reading_time_minutes: $.reading_time_minutes
