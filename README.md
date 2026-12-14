@@ -1,0 +1,346 @@
+# J.A.R.V.I.S
+
+A personal AI assistant that gathers data from the web and turns it into
+usable knowledge — using fast, configured API crawlers when a source has an
+API, and an autonomous browser agent when it does not.
+
+## Goal
+
+J.A.R.V.I.S should be able to:
+
+1. **Collect data on a schedule or on demand** from sources declared in YAML.
+2. **Use the cheapest reliable path per source**:
+   - **API mode** — hitting a documented HTTP API with declarative
+     request/response mapping.
+   - **Browser agent mode** — when a site has no usable API, an LLM-driven
+     browser bot opens a real browser, navigates the site, and extracts
+     structured records according to a goal and output schema.
+   - **Auto mode** — try the API path first, fall back to the browser agent
+     when the API is unavailable or fails.
+3. **Normalize and store** extracted records consistently (deduplication,
+   timestamps, source provenance).
+4. **Surface results** to the user through a conversational assistant
+   (starting as a CLI, voice/chat later).
+5. **Improve itself in a loop** — an LLM "brain" checks the whole system
+   every 15 minutes and whenever a worker finishes a crawl, and can
+   analyze logs/results, trigger or update workers, add/remove sources and
+   API/data URLs to keep everything working.
+
+### Success looks like
+
+- Adding a new data source requires editing one YAML file — no new Python
+  code for well-behaved APIs.
+- A source with no API can still be crawled by describing the goal in YAML
+  and letting the browser agent figure out the navigation.
+- Workers run reliably on schedule, retry transient failures, and log what
+  they did in a way that is easy to debug.
+- Every stored record can be traced back to its source config and run.
+
+### Non-goals (for now)
+
+- Circumventing authentication, paywalls, CAPTCHAs, or sites' terms of
+  service. Browser agents respect `robots.txt`, rate limits, and
+  configured domain allowlists.
+- Rebuilding a full general-purpose agent platform; scope is data
+  acquisition and assistant access to that data.
+- A polished end-user UI in the initial milestones.
+
+## Architecture
+
+```
+              config/sources/*.yml  (YAML, validated by Pydantic)
+                         │  read / write (brain edits + snapshots)
+        ┌────────────────┴─────────────────────┐
+        ▼                                      ▼
+┌──────────────────┐   control IPC   ┌─────────────────────────┐
+│ Brain process    │◄───────────────►│ Supervisor process      │
+│ `jarvis brain`   │ (Unix socket)   │ `jarvis supervisor`     │
+│ OpenAI SDK →     │◄── run events ──│ spawn / restart / stop  │
+│ opencode.ai      │                 │ scale worker processes  │
+│ deepseek-v4.1-flash               └───────────┬─────────────┘
+│ every 15 min OR  │                             │ independent OS
+│ on worker done   │                             │ processes
+└──────────────────┘               ┌─────────────┼─────────────┐
+                                   ▼             ▼             ▼
+                            ┌───────────┐ ┌───────────┐ ┌───────────┐
+                            │ Worker    │ │ Worker    │ │ Worker    │
+                            │ process   │ │ process   │ │ process   │
+                            │ source A  │ │ source A  │ │ source B  │
+                            │ (api)     │ │ (replica) │ │ (browser) │
+                            └─────┬─────┘ └─────┬─────┘ └─────┬─────┘
+                                  └─────────────┼─────────────┘
+                                                ▼
+                              Normalize → dedupe → filesystem store
+                                                │
+                                                ▼
+                              Assistant interface (CLI → chat/voice)
+```
+
+Each configured source is a single YAML document describing *what* to
+collect and *how* to reach it. The **brain** and **workers** run as
+independent OS processes:
+
+- **Brain process** (`jarvis brain`) runs the autonomous LLM loop, edits
+  source YAML, and controls processes through the supervisor.
+- **Supervisor process** (`jarvis supervisor`) owns worker process
+  lifecycle — spawn, restart, stop, and scale — and exposes a local Unix
+  socket for the brain. Workers survive brain restarts.
+- **Worker processes** (`jarvis worker --source <id> --instance <n>`) each
+  run one independent crawl worker: their own memory, scheduler, and
+  crawler (API via httpx, or browser agent via Playwright). A crash or
+  browser hang only takes down that one process.
+
+The LLM "brain" also acts as the browser agent, driven through the same
+OpenAI-compatible client.
+
+## Tech stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| Language / runtime | **Python 3.15**, project-local `.venv` | Requested baseline; modern asyncio and typing. |
+| Config / validation | **YAML** + **Pydantic v2** (`pydantic-settings`) | Human-editable source configs with strict schema validation and clear errors. |
+| LLM brain | **openai** Python SDK against the OpenAI-compatible endpoint `https://opencode.ai/inference/openai/v1`, default model `deepseek-v4.1-flash` (`OPENCODE_API_KEY`) | One brain powers browser navigation and autonomous system control; standard SDK with no vendor lock-in. |
+| HTTP client | **httpx** (async) + **tenacity** | Fast async requests, connection pooling, declarative retries/backoff. |
+| Browser automation | **Playwright** (async) | Reliable cross-browser automation with good async support. |
+| Browser agent | Playwright action tools driven by the brain's tool-calling loop | Turns a YAML goal into navigation/extraction actions. |
+| Process isolation | Independent OS processes for brain, supervisor, and each worker; **asyncio subprocess** + **Unix domain socket** IPC; per-worker **APScheduler** | Fault isolation, live restart/reload, and scaling by spawning more worker processes; no shared memory or distributed queue needed yet. |
+| Storage | **Filesystem** — normalized records as JSONL under `data/records/<source_id>/`, raw captures under `data/raw/`, run logs under `data/runs/` | No database to operate yet; easy to inspect, diff, and back up. Accessed through a small store interface so SQL can be added later. |
+| Structured extraction | JSON Schema for browser output, JSONPath for API responses | Declarative schemas validate agent output and map responses without bespoke code. |
+| Logging / config | **structlog** | Structured, queryable worker logs with run and source context. |
+| Testing / tooling | **pytest**, **pytest-asyncio**, **respx**, **ruff**, **mypy** | Standard, fast Python quality tooling. |
+
+## The brain
+
+All LLM calls go through the OpenAI-compatible Python SDK configured from
+environment variables (`config/jarvis.yml` holds the default model and
+base URL):
+
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://opencode.ai/inference/openai/v1",
+    api_key=os.environ["OPENCODE_API_KEY"],  # oc_sk_…
+)
+
+response = client.chat.completions.create(
+    model="deepseek-v4.1-flash",
+    messages=[{"role": "user", "content": "Say hi"}],
+)
+```
+
+```yaml
+# config/jarvis.yml
+brain:
+  base_url: https://opencode.ai/inference/openai/v1
+  model: deepseek-v4.1-flash
+  api_key_env: OPENCODE_API_KEY
+  check_interval_minutes: 15   # periodic full status check
+  on_worker_complete: true     # wake brain when any crawl finishes
+  max_chain_depth: 5           # guard against runaway trigger loops
+  cooldown_seconds: 30
+
+workers:
+  default_instances: 1         # processes per source at startup
+  max_instances_per_source: 4  # cap for brain-requested scaling
+  autostart: true
+```
+
+### Control loop
+
+The brain is an autonomous loop with two triggers:
+
+1. **Timer** — every 15 minutes it wakes up and checks the whole system:
+   running worker processes, enabled sources, last run status, failures,
+   data freshness, and recent logs.
+2. **Worker completion event** — whenever any worker process finishes a
+   crawl run (success or failure), it reports the run ID, result summary,
+   and log location to the brain.
+
+Every wake-up runs the same cycle:
+
+1. **Observe** — list processes/sources, read run status, logs, and output
+   records.
+2. **Analyze** — detect failures, empty results, schema drift, stale
+   config, broken selectors, or missing data sources.
+3. **Act** — use control tools to repair or extend the system.
+4. **Record** — log the reasoning and every action taken under
+   `data/runs/`.
+
+Because triggering a worker produces a completion event that wakes the
+brain again, the loop is self-driving. The chain depth limit and cooldown
+prevent runaway trigger loops.
+
+### Control tools
+
+The brain has full permission to manage the system through tools:
+
+- **Inspect** — `list_workers()`, `list_processes()`,
+  `get_run_status(run_id)`, `read_run_logs(run_id)`,
+  `read_records(source_id)`, `read_source_config(source_id)`,
+  `read_settings()`.
+- **Run** — `trigger_worker(source_id)`, `trigger_run(source_id, instance)`.
+- **Process lifecycle** — `spawn_worker(source_id, instances=1)`,
+  `restart_worker(source_id)`, `scale_workers(source_id, count)`,
+  `stop_worker(source_id)` — all executed by the supervisor process.
+- **Manage workers & sources** — `add_worker(yaml)`,
+  `update_worker(source_id, patch)`, `remove_worker(source_id)`. Brain
+  edits the YAML file (validated + snapshotted), then tells the supervisor
+  to restart affected workers or spawn more. This covers adding API
+  endpoints and data URLs, changing schedules, extraction mappings, output
+  schemas, browser goals, modes, and desired instance counts.
+- **Configure** — `update_settings(patch)` for global settings such as the
+  check interval.
+
+Operational safeguards (not permission gates — the brain is autonomous):
+
+- Every config mutation is validated against the Pydantic schemas before
+  writing; an invalid config is rejected and the errors are returned to
+  the brain.
+- Previous config versions are snapshotted under `config/.history/` for
+  rollback.
+- Secrets remain env-var references (`*_env` fields) and are never written
+  into YAML.
+- Every brain action is audit-logged with its reasoning and run lineage.
+- Browser guardrails from the source config (`allowed_domains`,
+  `max_steps`, `respect_robots_txt`) are always enforced by the runtime.
+
+## Data source configuration (planned)
+
+Source configs live in `config/sources/*.yml`. Secrets are referenced from
+environment variables, never stored in YAML.
+
+### API mode
+
+```yaml
+id: example_news
+name: Example News API
+enabled: true
+schedule: "0 */6 * * *"        # cron expression
+mode: api
+
+api:
+  base_url: https://api.example.com/v1
+  endpoints:
+    - name: articles
+      method: GET
+      path: /articles
+      params:
+        limit: 50
+      auth:
+        type: bearer
+        token_env: EXAMPLE_API_TOKEN
+      extract:
+        records_path: "$.data.items"
+        fields:
+          title: "$.title"
+          url: "$.url"
+          published_at: "$.publishedAt"
+```
+
+### Browser agent mode
+
+```yaml
+id: legacy_portal
+name: Legacy Portal (no API)
+enabled: true
+schedule: "0 8 * * *"
+mode: browser
+
+browser:
+  start_url: https://portal.example.com/reports
+  goal: >
+    Open the latest monthly report and extract every row of the table
+    (date, title, status, url).
+  credentials_env:
+    username: PORTAL_USERNAME
+    password: PORTAL_PASSWORD
+  output_schema:
+    type: array
+    items:
+      type: object
+      properties:
+        date: { type: string }
+        title: { type: string }
+        status: { type: string }
+        url: { type: string }
+      required: [date, title, url]
+  guardrails:
+    allowed_domains: [portal.example.com]
+    max_steps: 30
+    respect_robots_txt: true
+```
+
+### Auto mode
+
+Set `mode: auto` with both `api:` and `browser:` sections. The worker
+attempts the API path first and falls back to the browser agent if the API
+is unreachable, returns errors, or produces zero records — so the fallback
+is observable in run logs.
+
+## Proposed project layout
+
+```
+.
+├── config/
+│   ├── jarvis.yml        # global settings (brain base_url, default model)
+│   ├── .history/         # snapshots of previous source config versions
+│   └── sources/          # YAML data-source definitions
+├── data/                 # runtime output (gitignored)
+│   ├── records/          # normalized JSONL records per source
+│   ├── raw/              # raw API/browser captures
+│   ├── runs/             # run logs + brain action audit trail
+│   └── ipc/              # Unix sockets + process state for brain/supervisor
+├── src/jarvis/
+│   ├── config/           # Pydantic schemas + YAML loader
+│   ├── brain/            # OpenAI-compatible client + control tools
+│   ├── supervisor.py     # worker process lifecycle + control socket
+│   ├── worker.py         # worker process entrypoint (scheduler + runtime)
+│   ├── crawlers/
+│   │   ├── api.py        # declarative HTTP crawler
+│   │   └── browser.py    # Playwright browser agent
+│   ├── pipeline/         # normalization, dedupe, filesystem store
+│   └── assistant/        # conversational interface
+├── tests/
+├── .venv/                # local environment (gitignored)
+├── .gitignore
+└── README.md
+```
+
+## Getting started
+
+Requires **Python 3.15** (`.venv` is created with `python3.15`).
+
+```bash
+python3.15 -m venv .venv
+source .venv/bin/activate
+python --version   # Python 3.15.3
+python -m pip install -U pip
+export OPENCODE_API_KEY="oc_sk_…"   # LLM brain credentials
+```
+
+Dependencies and the `pyproject.toml` package configuration are not added
+yet; once the project scaffold exists, install with:
+
+```bash
+pip install -e ".[dev]"
+```
+
+## Roadmap
+
+1. **Config foundation** — Pydantic schemas for source YAML, loader,
+   validation CLI.
+2. **Process runtime** — supervisor + control socket, independent worker
+   processes with per-source scheduler, spawn/restart/stop lifecycle.
+3. **API crawler worker** — async `httpx` fetcher, JSONPath extraction,
+   normalization, JSONL filesystem storage.
+4. **Brain loop** — OpenAI-compatible client (`deepseek-v4.1-flash`),
+   15-minute status check + worker-completion trigger, full control tools
+   (inspect, trigger/stop, add/update/remove workers and sources,
+   spawn/restart/scale processes, update settings), validation/snapshots,
+   audit logging.
+5. **Browser agent crawler** — Playwright tools driven by the brain's
+   tool-calling loop with output-schema validation and domain guardrails.
+6. **Reliability** — retries, rate limiting, run history, observability.
+7. **Assistant interface** — CLI querying collected data; chat/voice later.
