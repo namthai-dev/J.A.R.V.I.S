@@ -1,0 +1,27 @@
+id: hn_frontpage
+name: Hacker News Front Page
+enabled: true
+schedule: "0 */6 * * *"
+mode: api
+
+api:
+  base_url: https://hn.algolia.com/api/v1
+  timeout_seconds: 20
+  max_retries: 3
+  rate_limit_per_second: 2
+  endpoints:
+    - name: front_page
+      method: GET
+      path: /search
+      params:
+        tags: front_page
+        hitsPerPage: 20
+      extract:
+        records_path: $.hits
+        fields:
+          title: $.title
+          url: $.url
+          points: $.points
+          author: $.author
+          created_at: $.created_at
+          object_id: $.objectID

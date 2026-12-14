@@ -161,6 +161,7 @@ async def test_supervisor_autostarts_worker_and_trigger_runs_crawl(runtime_env):
     assert workers[0]["source_id"] == "example_api"
     assert workers[0]["instance"] == 0
     assert workers[0]["status"] == "running"
+    assert workers[0]["restarts"] == 0
 
     processes = await request(sock, "list_processes")
     pids = [p["pid"] for p in processes]

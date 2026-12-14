@@ -287,8 +287,11 @@ class Supervisor:
                     if handle.restart_task is not None and not handle.restart_task.done():
                         continue
                     process = handle.process
-                    if process is None or process.returncode is not None:
-                        if process is not None and handle.status != "crashed":
+                    if process is None:
+                        # initial process spawn is still in progress
+                        continue
+                    if process.returncode is not None:
+                        if handle.status != "crashed":
                             handle.last_exit_code = process.returncode
                             handle.status = "crashed"
                             self.logger.warning(
@@ -495,9 +498,9 @@ class Supervisor:
     async def _op_trigger_worker(self, params: dict[str, Any]) -> dict[str, Any]:
         source_id = params["source_id"]
         chain_depth = int(params.get("chain_depth") or 0)
-        handles = self._handles_for(source_id)
+        handles = [h for h in self._handles_for(source_id) if h.status == "running"]
         if not handles:
-            raise ValueError(f"no workers running for source {source_id!r}")
+            raise ValueError(f"no running workers for source {source_id!r}")
         last_response: dict[str, Any] | None = None
         errors: list[str] = []
         for handle in handles:
@@ -528,6 +531,11 @@ class Supervisor:
         if handle is None:
             raise ValueError(
                 f"no worker running for source {source_id!r} instance {instance}"
+            )
+        if handle.status != "running":
+            raise ValueError(
+                f"worker for source {source_id!r} instance {instance} is not running "
+                f"(status={handle.status})"
             )
         return await ipc_request(
             handle.socket_path,
