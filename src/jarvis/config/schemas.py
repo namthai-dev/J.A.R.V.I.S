@@ -1,0 +1,224 @@
+"""Pydantic schemas for global settings and source YAML configs."""
+
+from __future__ import annotations
+
+from typing import Annotated, Any, Literal
+from urllib.parse import urlsplit
+
+import jsonpath_ng
+import jsonschema
+from apscheduler.triggers.cron import CronTrigger
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
+
+SourceId = Annotated[
+    str,
+    StringConstraints(pattern=r"^[a-z0-9][a-z0-9_-]*$", min_length=1, max_length=64),
+]
+
+
+def _validate_http_url(value: str, *, field_name: str) -> str:
+    parts = urlsplit(value)
+    if parts.scheme not in {"http", "https"} or not parts.netloc:
+        raise ValueError(f"{field_name} must be an http or https URL, got {value!r}")
+    return value
+
+
+def _validate_jsonpath(value: str, *, field_name: str) -> str:
+    if not value.strip():
+        raise ValueError(f"{field_name} must not be empty")
+    try:
+        jsonpath_ng.parse(value)
+    except Exception as exc:  # jsonpath_ng raises several exception types
+        raise ValueError(
+            f"{field_name} is not a valid JSONPath expression: {value!r} ({exc})"
+        ) from exc
+    return value
+
+
+class Guardrails(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    allowed_domains: list[str] = Field(default_factory=list)
+    max_steps: int = Field(default=30, ge=1, le=200)
+    respect_robots_txt: bool = True
+
+    @field_validator("allowed_domains")
+    @classmethod
+    def _normalize_domains(cls, domains: list[str]) -> list[str]:
+        normalized = []
+        for domain in domains:
+            cleaned = domain.strip().lower()
+            if cleaned:
+                normalized.append(cleaned)
+        return normalized
+
+
+class AuthConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    type: Literal["none", "bearer", "api_key", "basic"] = "none"
+    token_env: str | None = None
+    key_env: str | None = None
+    header: str = "X-API-Key"
+    username_env: str | None = None
+    password_env: str | None = None
+
+    @model_validator(mode="after")
+    def _validate_fields_for_type(self) -> AuthConfig:
+        if self.type == "bearer" and not self.token_env:
+            raise ValueError("bearer auth requires token_env")
+        if self.type == "api_key" and not self.key_env:
+            raise ValueError("api_key auth requires key_env")
+        if self.type == "basic":
+            if not self.username_env:
+                raise ValueError("basic auth requires username_env")
+            if not self.password_env:
+                raise ValueError("basic auth requires password_env")
+        return self
+
+
+class ExtractSpec(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    records_path: str
+    fields: dict[str, str] = Field(min_length=1)
+
+    @field_validator("records_path")
+    @classmethod
+    def _validate_records_path(cls, value: str) -> str:
+        return _validate_jsonpath(value, field_name="records_path")
+
+    @field_validator("fields")
+    @classmethod
+    def _validate_fields(cls, fields: dict[str, str]) -> dict[str, str]:
+        for name, path in fields.items():
+            if not name.strip():
+                raise ValueError("field names must not be empty")
+            _validate_jsonpath(path, field_name=f"fields.{name}")
+        return fields
+
+
+class EndpointConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(min_length=1)
+    method: Literal["GET", "POST"] = "GET"
+    path: str = Field(min_length=1)
+    params: dict[str, Any] = Field(default_factory=dict)
+    headers: dict[str, str] = Field(default_factory=dict)
+    auth: AuthConfig | None = None
+    extract: ExtractSpec
+
+
+class ApiConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_url: str
+    endpoints: list[EndpointConfig] = Field(min_length=1)
+    timeout_seconds: float = Field(default=30.0, gt=0, le=600)
+    max_retries: int = Field(default=3, ge=0, le=10)
+    rate_limit_per_second: float | None = Field(default=None, gt=0)
+
+    @field_validator("base_url")
+    @classmethod
+    def _validate_base_url(cls, value: str) -> str:
+        return _validate_http_url(value, field_name="base_url")
+
+
+class BrowserConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    start_url: str
+    goal: str = Field(min_length=1)
+    credentials_env: dict[str, str] = Field(default_factory=dict)
+    output_schema: dict[str, Any]
+    guardrails: Guardrails = Field(default_factory=Guardrails)
+
+    @field_validator("start_url")
+    @classmethod
+    def _validate_start_url(cls, value: str) -> str:
+        return _validate_http_url(value, field_name="start_url")
+
+    @field_validator("output_schema")
+    @classmethod
+    def _validate_output_schema(cls, schema: dict[str, Any]) -> dict[str, Any]:
+        try:
+            validator_cls = jsonschema.validators.validator_for(schema)
+            validator_cls.check_schema(schema)
+        except jsonschema.SchemaError as exc:
+            raise ValueError(f"output_schema is not a valid JSON Schema: {exc.message}") from exc
+        return schema
+
+
+class SourceConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: SourceId
+    name: str = Field(min_length=1)
+    enabled: bool = True
+    schedule: str = "0 * * * *"
+    mode: Literal["api", "browser", "auto"]
+    api: ApiConfig | None = None
+    browser: BrowserConfig | None = None
+
+    @field_validator("schedule")
+    @classmethod
+    def _validate_schedule(cls, value: str) -> str:
+        try:
+            CronTrigger.from_crontab(value)
+        except ValueError as exc:
+            raise ValueError(f"schedule must be a valid 5-field cron expression: {exc}") from exc
+        return value
+
+    @model_validator(mode="after")
+    def _validate_mode_sections(self) -> SourceConfig:
+        if self.mode in {"api", "auto"} and self.api is None:
+            raise ValueError(f"mode '{self.mode}' requires an 'api' section")
+        if self.mode in {"browser", "auto"} and self.browser is None:
+            raise ValueError(f"mode '{self.mode}' requires a 'browser' section")
+        return self
+
+
+class BrainSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    base_url: str = "https://opencode.ai/inference/go/openai/v1"
+    model: str = "deepseek-v4.1-flash"
+    api_key_env: str = "OPENCODE_API_KEY"
+    check_interval_minutes: float = Field(default=15.0, gt=0)
+    on_worker_complete: bool = True
+    max_chain_depth: int = Field(default=5, ge=0)
+    cooldown_seconds: float = Field(default=30.0, ge=0)
+
+    @field_validator("base_url")
+    @classmethod
+    def _validate_base_url(cls, value: str) -> str:
+        return _validate_http_url(value, field_name="base_url")
+
+
+class WorkerSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    default_instances: int = Field(default=1, ge=0)
+    max_instances_per_source: int = Field(default=4, ge=1)
+    autostart: bool = True
+
+    @model_validator(mode="after")
+    def _validate_instance_limits(self) -> WorkerSettings:
+        if self.default_instances > self.max_instances_per_source:
+            raise ValueError("default_instances must not exceed max_instances_per_source")
+        return self
+
+
+class JarvisSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    brain: BrainSettings = Field(default_factory=BrainSettings)
+    workers: WorkerSettings = Field(default_factory=WorkerSettings)

@@ -1,0 +1,539 @@
+"""Autonomous brain loop: periodic checks plus worker-completion wakeups."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import signal
+import time
+from collections.abc import Mapping
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from jarvis.brain.audit import BrainAuditor
+from jarvis.brain.client import ChatResponse, LLMClient, ToolCall, create_llm_client
+from jarvis.brain.tools import ControlTools
+from jarvis.config.loader import ConfigError, load_settings, load_sources
+from jarvis.config.schemas import JarvisSettings
+from jarvis.ipc import IPCServer
+from jarvis.logging_config import configure_process_logging
+from jarvis.paths import brain_events_socket
+from jarvis.runs import RunStore
+
+MAX_TOOL_RESULT_CHARS = 12000
+
+SYSTEM_PROMPT = """\
+You are the J.A.R.V.I.S brain, the autonomous operator of a personal data-collection system.
+Sources are declared as YAML files in config/sources/*.yml. Independent worker processes
+(managed by a supervisor process) crawl those sources on schedule via HTTP APIs or a
+browser agent, normalize and deduplicate records into data/records, and write run logs and
+raw captures under data/runs and data/raw.
+
+Every wake-up you should:
+1. Observe — review the system observation supplied below and use inspect tools when you
+   need more detail (runs, logs, records, configs, processes).
+2. Analyze — look for failed or empty runs, broken extraction mappings or schedules, stale
+   or disabled sources, missing sources the user needs, crashed or missing workers, and
+   configuration mistakes.
+3. Act — use the control tools to repair or extend the system: update or add source YAML,
+   change settings, trigger crawls, spawn/restart/scale/stop workers.
+4. Respond — finish with a concise summary of what you found and what you did, without
+   calling further tools.
+
+Guidelines:
+- Fix root causes in source configuration rather than repeatedly triggering failing workers.
+- Never put secrets in YAML; use *_env fields that reference environment variables.
+- Respect robots.txt, rate limits, allowed domains, and sites' terms of service. Never
+  attempt to bypass authentication, paywalls, CAPTCHAs, or access controls.
+- Keep changes minimal and reversible; every config edit is validated and snapshotted.
+- If nothing needs attention, say so briefly and stop.
+"""
+
+
+def build_user_prompt(
+    *, reason: str, events: list[dict[str, Any]], chain_depth: int, observation: dict[str, Any]
+) -> str:
+    events_text = json.dumps(events, ensure_ascii=False, indent=2, default=str)
+    observation_text = json.dumps(observation, ensure_ascii=False, indent=2, default=str)
+    return (
+        f"You are waking up for a cycle.\n"
+        f"Trigger: {reason}. Chain depth: {chain_depth}.\n"
+        f"Completed worker events: {events_text}\n\n"
+        f"Current system observation:\n{observation_text}\n\n"
+        "Analyze the system state, take any needed actions with the tools, and then reply "
+        "with a concise summary of what you found and did."
+    )
+
+
+async def build_observation(
+    tools: ControlTools, run_store: RunStore, settings: JarvisSettings
+) -> dict[str, Any]:
+    observation: dict[str, Any] = {
+        "settings": settings.model_dump(mode="json"),
+    }
+    try:
+        sources = [
+            {
+                "id": source.id,
+                "name": source.name,
+                "enabled": source.enabled,
+                "mode": source.mode,
+                "schedule": source.schedule,
+            }
+            for source in load_sources(tools.config_dir)
+        ]
+        observation["sources"] = sources
+    except ConfigError as exc:
+        observation["sources"] = None
+        observation["sources_error"] = str(exc)
+
+    try:
+        workers = await tools.call("list_workers", {})
+        processes = await tools.call("list_processes", {})
+        observation["supervisor"] = {
+            "available": True,
+            "workers": workers,
+            "processes": processes,
+        }
+    except Exception as exc:  # supervisor may be down; the brain should still observe files
+        observation["supervisor"] = {"available": False, "error": str(exc)}
+
+    try:
+        observation["record_counts"] = tools.store.counts()
+    except Exception as exc:
+        observation["record_counts-error"] = str(exc)
+
+    observation["recent_runs"] = run_store.recent_runs(limit=10)
+    return observation
+
+
+class Brain:
+    def __init__(
+        self,
+        *,
+        config_dir: Path,
+        data_dir: Path,
+        settings: JarvisSettings | None = None,
+        llm: LLMClient | None = None,
+        tools: ControlTools | None = None,
+        run_store: RunStore | None = None,
+        env: Mapping[str, str] | None = None,
+        auditor: BrainAuditor | None = None,
+        max_tool_iterations: int = 20,
+    ) -> None:
+        self.config_dir = Path(config_dir)
+        self.data_dir = Path(data_dir)
+        self.settings = settings or load_settings(self.config_dir)
+        self.env = env if env is not None else os.environ
+        self.llm = llm or create_llm_client(self.settings.brain, self.env)
+        self.run_store = run_store or RunStore(self.data_dir)
+        self.tools = tools or ControlTools(
+            config_dir=self.config_dir,
+            data_dir=self.data_dir,
+            run_store=self.run_store,
+            env=self.env,
+        )
+        self.auditor = auditor or BrainAuditor(self.data_dir)
+        self.max_tool_iterations = max_tool_iterations
+        self.logger = configure_process_logging()
+        self._shutdown_event = asyncio.Event()
+        self._wake_event = asyncio.Event()
+        self._pending_events: list[dict[str, Any]] = []
+        self._periodic_due = False
+        self._last_cycle_finished: float | None = None
+        self._server: IPCServer | None = None
+        self._timer_task: asyncio.Task[Any] | None = None
+        self._timer_interval: float | None = None
+
+    # ---- cycle execution -------------------------------------------------
+
+    async def run_cycle(
+        self,
+        *,
+        reason: str = "manual",
+        events: list[dict[str, Any]] | None = None,
+        chain_depth: int = 0,
+    ) -> dict[str, Any]:
+        events = list(events or [])
+        cycle_id = self.auditor.new_cycle_id()
+        started_at = datetime.now(UTC)
+        audit_path = self.auditor.audit_path(cycle_id)
+        summary: dict[str, Any] = {
+            "cycle_id": cycle_id,
+            "reason": reason,
+            "chain_depth": chain_depth,
+            "trigger_events": len(events),
+            "status": "running",
+            "started_at": started_at.isoformat(),
+            "finished_at": None,
+            "duration_seconds": None,
+            "iterations": 0,
+            "tool_calls": 0,
+            "final_content": None,
+            "error": None,
+            "audit_path": str(audit_path),
+        }
+
+        if chain_depth > self.settings.brain.max_chain_depth:
+            self.auditor.log(
+                cycle_id,
+                {
+                    "type": "cycle_skipped",
+                    "reason": "max_chain_depth",
+                    "chain_depth": chain_depth,
+                    "max_chain_depth": self.settings.brain.max_chain_depth,
+                },
+            )
+            return self._finish_summary(
+                summary,
+                started_at=started_at,
+                status="skipped",
+                final_content=None,
+                error=None,
+                iterations=0,
+                tool_calls=0,
+            )
+
+        self.logger.info(
+            "cycle_started",
+            cycle_id=cycle_id,
+            reason=reason,
+            chain_depth=chain_depth,
+            events=len(events),
+        )
+        self.auditor.log(
+            cycle_id,
+            {
+                "type": "cycle_started",
+                "cycle_id": cycle_id,
+                "reason": reason,
+                "chain_depth": chain_depth,
+                "events": events,
+            },
+        )
+
+        iterations = 0
+        tool_calls_total = 0
+        final_content: str | None = None
+        status = "ok"
+        error: str | None = None
+
+        try:
+            self.tools.chain_depth = chain_depth
+            observation = await build_observation(self.tools, self.run_store, self.settings)
+            self.auditor.log(cycle_id, {"type": "observation", "observation": observation})
+            user_prompt = build_user_prompt(
+                reason=reason,
+                events=events,
+                chain_depth=chain_depth,
+                observation=observation,
+            )
+            messages: list[dict[str, Any]] = [
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": user_prompt},
+            ]
+
+            for _ in range(self.max_tool_iterations):
+                iterations += 1
+                response: ChatResponse = await self.llm.chat(
+                    messages,
+                    tools=self.tools.tool_schemas(),
+                    session_id=f"brain-{cycle_id}",
+                )
+                self.auditor.log(
+                    cycle_id,
+                    {
+                        "type": "llm_response",
+                        "content": response.content,
+                        "tool_calls": [
+                            {
+                                "id": call.id,
+                                "name": call.name,
+                                "arguments": call.arguments,
+                                "parse_error": call.parse_error,
+                            }
+                            for call in response.tool_calls
+                        ],
+                    },
+                )
+                if not response.tool_calls:
+                    final_content = response.content or ""
+                    messages.append({"role": "assistant", "content": final_content})
+                    break
+                messages.append(
+                    {
+                        "role": "assistant",
+                        "content": response.content,
+                        "tool_calls": [
+                            {
+                                "id": call.id,
+                                "type": "function",
+                                "function": {
+                                    "name": call.name,
+                                    "arguments": (
+                                        call.raw_arguments
+                                        if call.parse_error
+                                        else json.dumps(call.arguments)
+                                    ),
+                                },
+                            }
+                            for call in response.tool_calls
+                        ],
+                    }
+                )
+                for call in response.tool_calls:
+                    tool_calls_total += 1
+                    content = await self._execute_tool(call)
+                    messages.append(
+                        {"role": "tool", "tool_call_id": call.id, "content": content}
+                    )
+                    self.auditor.log(
+                        cycle_id,
+                        {
+                            "type": "tool_call",
+                            "id": call.id,
+                            "name": call.name,
+                            "arguments": call.arguments,
+                            "content": content,
+                        },
+                    )
+            else:
+                final_content = (
+                    f"Reached max tool iterations ({self.max_tool_iterations}) "
+                    "without completing the cycle."
+                )
+                self.auditor.log(
+                    cycle_id,
+                    {"type": "max_tool_iterations", "limit": self.max_tool_iterations},
+                )
+        except Exception as exc:
+            status = "failed"
+            error = f"{type(exc).__name__}: {exc}"
+            self.auditor.log(cycle_id, {"type": "cycle_failed", "error": error})
+            self.logger.error("cycle_failed", cycle_id=cycle_id, error=error)
+
+        return self._finish_summary(
+            summary,
+            started_at=started_at,
+            status=status,
+            final_content=final_content,
+            error=error,
+            iterations=iterations,
+            tool_calls=tool_calls_total,
+        )
+
+    def _finish_summary(
+        self,
+        summary: dict[str, Any],
+        *,
+        started_at: datetime,
+        status: str,
+        final_content: str | None,
+        error: str | None,
+        iterations: int,
+        tool_calls: int,
+    ) -> dict[str, Any]:
+        finished_at = datetime.now(UTC)
+        duration = round(max(0.0, (finished_at - started_at).total_seconds()), 3)
+        summary.update(
+            status=status,
+            finished_at=finished_at.isoformat(),
+            duration_seconds=duration,
+            iterations=iterations,
+            tool_calls=tool_calls,
+            final_content=final_content,
+            error=error,
+        )
+        cycle_id = summary["cycle_id"]
+        self.auditor.log(
+            cycle_id,
+            {
+                "type": "cycle_finished",
+                "status": status,
+                "final_content": final_content,
+                "iterations": iterations,
+                "tool_calls": tool_calls,
+                "error": error,
+            },
+        )
+        self.auditor.append_index(summary)
+        self._last_cycle_finished = time.monotonic()
+        self.logger.info(
+            "cycle_finished",
+            cycle_id=cycle_id,
+            status=status,
+            iterations=iterations,
+            tool_calls=tool_calls,
+            error=error,
+        )
+        return summary
+
+    async def _execute_tool(self, call: ToolCall) -> str:
+        payload: Any
+        if call.parse_error:
+            payload = {"error": f"invalid JSON arguments for {call.name}: {call.parse_error}"}
+        elif call.name not in self.tools.tool_names():
+            payload = {"error": f"unknown tool: {call.name}"}
+        else:
+            try:
+                payload = await self.tools.call(call.name, call.arguments)
+            except Exception as exc:
+                payload = {"error": f"{type(exc).__name__}: {exc}"}
+        content = json.dumps(payload, ensure_ascii=False, default=str)
+        if len(content) > MAX_TOOL_RESULT_CHARS:
+            content = content[:MAX_TOOL_RESULT_CHARS] + "... (truncated)"
+        return content
+
+    # ---- wake loop -------------------------------------------------------
+
+    def _check_interval_seconds(self) -> float:
+        return self.settings.brain.check_interval_minutes * 60.0
+
+    def _refresh_settings(self) -> None:
+        try:
+            self.settings = load_settings(self.config_dir)
+        except ConfigError as exc:
+            self.logger.warning("settings_reload_failed", error=str(exc))
+
+    async def _handle_event(self, action: str, params: dict[str, Any]) -> dict[str, Any]:
+        if action != "worker_completed":
+            raise ValueError(f"unknown action: {action}")
+        if not self.settings.brain.on_worker_complete:
+            return {"accepted": False}
+        self._pending_events.append(params)
+        self._wake_event.set()
+        return {"accepted": True}
+
+    async def _timer_loop(self, interval_seconds: float) -> None:
+        try:
+            while not self._shutdown_event.is_set():
+                try:
+                    await asyncio.wait_for(
+                        self._shutdown_event.wait(), timeout=interval_seconds
+                    )
+                    return
+                except TimeoutError:
+                    pass
+                self._periodic_due = True
+                self._wake_event.set()
+        except asyncio.CancelledError:
+            return
+
+    def _restart_timer(self, interval_seconds: float) -> None:
+        if self._timer_task is not None:
+            self._timer_task.cancel()
+        self._timer_interval = interval_seconds
+        self._timer_task = asyncio.create_task(self._timer_loop(interval_seconds))
+
+    async def _wait_for_wake(self) -> None:
+        wake_task = asyncio.create_task(self._wake_event.wait())
+        shutdown_task = asyncio.create_task(self._shutdown_event.wait())
+        try:
+            await asyncio.wait(
+                {wake_task, shutdown_task}, return_when=asyncio.FIRST_COMPLETED
+            )
+        finally:
+            for task in (wake_task, shutdown_task):
+                if not task.done():
+                    task.cancel()
+            await asyncio.gather(wake_task, shutdown_task, return_exceptions=True)
+
+    async def _wait_cooldown(self) -> None:
+        if self._last_cycle_finished is None:
+            return
+        remaining = self.settings.brain.cooldown_seconds - (
+            time.monotonic() - self._last_cycle_finished
+        )
+        if remaining > 0:
+            try:
+                await asyncio.wait_for(self._shutdown_event.wait(), timeout=remaining)
+            except TimeoutError:
+                pass
+
+    async def _dispatch_pending(self) -> None:
+        events = self._pending_events
+        self._pending_events = []
+        periodic = self._periodic_due
+        self._periodic_due = False
+        if events:
+            max_depth = max(int(event.get("chain_depth") or 0) for event in events)
+            await self._run_and_refresh(
+                reason="worker_completed", events=events, chain_depth=max_depth
+            )
+        elif periodic:
+            await self._run_and_refresh(reason="timer", events=[], chain_depth=0)
+
+    async def _run_and_refresh(
+        self, *, reason: str, events: list[dict[str, Any]], chain_depth: int
+    ) -> None:
+        self._refresh_settings()
+        await self.run_cycle(reason=reason, events=events, chain_depth=chain_depth)
+        self._refresh_settings()
+        interval = self._check_interval_seconds()
+        if self._timer_interval is not None and interval != self._timer_interval:
+            self._restart_timer(interval)
+
+    async def run_until_shutdown(self) -> None:
+        loop = asyncio.get_running_loop()
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            try:
+                loop.add_signal_handler(sig, self._shutdown_event.set)
+            except (NotImplementedError, RuntimeError):
+                pass
+        self._refresh_settings()
+        self._server = IPCServer(brain_events_socket(self.data_dir), self._handle_event)
+        await self._server.start()
+        self._restart_timer(self._check_interval_seconds())
+        self.logger.info(
+            "brain_started",
+            model=self.settings.brain.model,
+            events_socket=str(self._server.socket_path),
+        )
+        try:
+            while not self._shutdown_event.is_set():
+                await self._wait_for_wake()
+                if self._shutdown_event.is_set():
+                    break
+                self._wake_event.clear()
+                await self._wait_cooldown()
+                if self._shutdown_event.is_set():
+                    break
+                await self._dispatch_pending()
+        finally:
+            await self._cleanup()
+
+    async def stop(self) -> None:
+        self._shutdown_event.set()
+
+    async def _cleanup(self) -> None:
+        if self._timer_task is not None:
+            self._timer_task.cancel()
+            try:
+                await self._timer_task
+            except (asyncio.CancelledError, Exception):
+                pass
+            self._timer_task = None
+        if self._server is not None:
+            await self._server.stop()
+            self._server = None
+        self.logger.info("brain_stopped")
+
+
+async def run_brain(config_dir: Path, data_dir: Path) -> None:
+    settings = load_settings(config_dir)
+    llm = create_llm_client(settings.brain, os.environ)
+    brain = Brain(
+        config_dir=config_dir, data_dir=data_dir, settings=settings, llm=llm
+    )
+    await brain.run_until_shutdown()
+
+
+async def run_brain_once(config_dir: Path, data_dir: Path) -> dict[str, Any]:
+    settings = load_settings(config_dir)
+    llm = create_llm_client(settings.brain, os.environ)
+    brain = Brain(
+        config_dir=config_dir, data_dir=data_dir, settings=settings, llm=llm
+    )
+    return await brain.run_cycle(reason="manual")

@@ -1,0 +1,35 @@
+id: github_ai_repos
+name: GitHub Active AI Repositories
+enabled: true
+schedule: "0 */12 * * *"
+mode: api
+
+api:
+  base_url: https://api.github.com
+  timeout_seconds: 20
+  max_retries: 3
+  rate_limit_per_second: 1
+  endpoints:
+    - name: ai_repos
+      method: GET
+      path: /search/repositories
+      params:
+        q: "topic:ai stars:>500"
+        sort: updated
+        order: desc
+        per_page: 20
+      headers:
+        User-Agent: jarvis/0.1.0
+        Accept: application/vnd.github+json
+      extract:
+        records_path: $.items
+        fields:
+          name: $.full_name
+          url: $.html_url
+          description: $.description
+          stars: $.stargazers_count
+          forks: $.forks_count
+          language: $.language
+          topics: $.topics
+          owner: $.owner.login
+          updated_at: $.updated_at

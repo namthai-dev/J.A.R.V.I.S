@@ -1,0 +1,221 @@
+import time
+
+import httpx
+import pytest
+import respx
+
+from jarvis.config.schemas import SourceConfig
+from jarvis.crawlers.api import ApiCrawler, CrawlError, RateLimiter, extract_records
+
+
+def make_source(**api_overrides) -> SourceConfig:
+    api = {
+        "base_url": "https://api.example.com/v1",
+        "timeout_seconds": 5,
+        "max_retries": 2,
+        "endpoints": [
+            {
+                "name": "articles",
+                "method": "GET",
+                "path": "/articles",
+                "params": {"limit": 50},
+                "auth": {"type": "bearer", "token_env": "EXAMPLE_API_TOKEN"},
+                "extract": {
+                    "records_path": "$.data.items",
+                    "fields": {
+                        "title": "$.title",
+                        "url": "$.url",
+                        "author": "$.author.name",
+                    },
+                },
+            }
+        ],
+    }
+    api.update(api_overrides)
+    return SourceConfig.model_validate(
+        {"id": "example_news", "name": "Example News", "mode": "api", "api": api}
+    )
+
+
+class TestExtractRecords:
+    def test_extracts_fields_from_records_list(self):
+        spec = make_source().api.endpoints[0].extract
+        payload = {
+            "data": {
+                "items": [
+                    {"title": "One", "url": "u1", "author": {"name": "Ada"}},
+                    {"title": "Two", "url": "u2"},
+                ]
+            }
+        }
+        records = extract_records(payload, spec)
+        assert records == [
+            {"title": "One", "url": "u1", "author": "Ada"},
+            {"title": "Two", "url": "u2", "author": None},
+        ]
+
+    def test_single_object_records_path(self):
+        spec = make_source().api.endpoints[0].extract
+        spec = spec.model_copy(update={"records_path": "$.data.item"})
+        payload = {"data": {"item": {"title": "Only", "url": "u"}}}
+        assert extract_records(payload, spec) == [{"title": "Only", "url": "u", "author": None}]
+
+    def test_no_matches_returns_empty(self):
+        spec = make_source().api.endpoints[0].extract
+        assert extract_records({"data": {"items": []}}, spec) == []
+        assert extract_records({}, spec) == []
+
+
+class TestRateLimiter:
+    async def test_spaces_requests(self):
+        limiter = RateLimiter(20.0)
+        start = time.monotonic()
+        await limiter.wait()
+        await limiter.wait()
+        assert time.monotonic() - start >= 0.035
+
+    async def test_disabled_limiter_returns_immediately(self):
+        limiter = RateLimiter(None)
+        start = time.monotonic()
+        await limiter.wait()
+        await limiter.wait()
+        assert time.monotonic() - start < 0.02
+
+
+class TestApiCrawler:
+    @respx.mock
+    async def test_crawl_extracts_records_and_sends_auth_and_params(self):
+        route = respx.get("https://api.example.com/v1/articles").mock(
+            return_value=httpx.Response(
+                200,
+                json={
+                    "data": {
+                        "items": [{"title": "One", "url": "u1", "author": {"name": "Ada"}}]
+                    }
+                },
+            )
+        )
+        crawler = ApiCrawler(make_source(), env={"EXAMPLE_API_TOKEN": "secret-token"})
+        result = await crawler.crawl()
+
+        assert result.via == "api"
+        assert result.records == [{"title": "One", "url": "u1", "author": "Ada"}]
+        request = route.calls[0].request
+        assert request.url.params["limit"] == "50"
+        assert request.headers["Authorization"] == "Bearer secret-token"
+        assert result.raw[0].endpoint == "articles"
+        assert result.raw[0].status_code == 200
+
+    @respx.mock
+    async def test_merges_endpoint_headers_and_api_key_auth(self):
+        source = make_source(
+            endpoints=[
+                {
+                    "name": "feed",
+                    "path": "/feed",
+                    "headers": {"X-Custom": "yes"},
+                    "auth": {"type": "api_key", "key_env": "FEED_KEY", "header": "X-Feed-Key"},
+                    "extract": {"records_path": "$.items", "fields": {"title": "$.title"}},
+                }
+            ]
+        )
+        route = respx.get("https://api.example.com/v1/feed").mock(
+            return_value=httpx.Response(200, json={"items": [{"title": "A"}]})
+        )
+        crawler = ApiCrawler(source, env={"FEED_KEY": "k-123"})
+        result = await crawler.crawl()
+        assert result.records == [{"title": "A"}]
+        assert route.calls[0].request.headers["X-Feed-Key"] == "k-123"
+        assert route.calls[0].request.headers["X-Custom"] == "yes"
+
+    @respx.mock
+    async def test_basic_auth(self):
+        source = make_source(
+            endpoints=[
+                {
+                    "name": "feed",
+                    "path": "/feed",
+                    "auth": {"type": "basic", "username_env": "U", "password_env": "P"},
+                    "extract": {"records_path": "$.items", "fields": {"title": "$.title"}},
+                }
+            ]
+        )
+        route = respx.get("https://api.example.com/v1/feed").mock(
+            return_value=httpx.Response(200, json={"items": []})
+        )
+        crawler = ApiCrawler(source, env={"U": "user", "P": "pass"})
+        await crawler.crawl()
+        assert "Basic " in route.calls[0].request.headers["Authorization"]
+
+    async def test_missing_secret_env_var_raises_clear_error(self):
+        crawler = ApiCrawler(make_source(), env={})
+        with pytest.raises(CrawlError, match="EXAMPLE_API_TOKEN"):
+            await crawler.crawl()
+
+    @respx.mock
+    async def test_retries_transient_errors_then_succeeds(self):
+        route = respx.get("https://api.example.com/v1/articles").mock(
+            side_effect=[
+                httpx.Response(503),
+                httpx.Response(429),
+                httpx.Response(200, json={"data": {"items": [{"title": "Recovered"}]}}),
+            ]
+        )
+        source = make_source(max_retries=2)
+        crawler = ApiCrawler(source, env={"EXAMPLE_API_TOKEN": "t"}, retry_backoff_seconds=0)
+        result = await crawler.crawl()
+        assert result.records[0]["title"] == "Recovered"
+        assert route.call_count == 3
+
+    @respx.mock
+    async def test_exhausted_retries_raise_crawl_error(self):
+        route = respx.get("https://api.example.com/v1/articles").mock(
+            return_value=httpx.Response(500)
+        )
+        crawler = ApiCrawler(
+            make_source(max_retries=1), env={"EXAMPLE_API_TOKEN": "t"}, retry_backoff_seconds=0
+        )
+        with pytest.raises(CrawlError, match="500"):
+            await crawler.crawl()
+        assert route.call_count == 2
+
+    @respx.mock
+    async def test_client_error_does_not_retry(self):
+        route = respx.get("https://api.example.com/v1/articles").mock(
+            return_value=httpx.Response(404)
+        )
+        crawler = ApiCrawler(
+            make_source(max_retries=3), env={"EXAMPLE_API_TOKEN": "t"}, retry_backoff_seconds=0
+        )
+        with pytest.raises(CrawlError, match="404"):
+            await crawler.crawl()
+        assert route.call_count == 1
+
+    @respx.mock
+    async def test_non_json_response_raises_crawl_error(self):
+        respx.get("https://api.example.com/v1/articles").mock(
+            return_value=httpx.Response(200, text="not json")
+        )
+        crawler = ApiCrawler(make_source(), env={"EXAMPLE_API_TOKEN": "t"})
+        with pytest.raises(CrawlError, match="JSON"):
+            await crawler.crawl()
+
+    @respx.mock
+    async def test_post_endpoint(self):
+        source = make_source(
+            endpoints=[
+                {
+                    "name": "search",
+                    "method": "POST",
+                    "path": "/search",
+                    "params": {"q": "news"},
+                    "extract": {"records_path": "$.items", "fields": {"title": "$.title"}},
+                }
+            ]
+        )
+        route = respx.post("https://api.example.com/v1/search").mock(
+            return_value=httpx.Response(200, json={"items": []})
+        )
+        crawler = ApiCrawler(source, env={})
+        await crawler.crawl()
+        assert route.called

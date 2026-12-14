@@ -1,0 +1,29 @@
+id: lobsters_hottest
+name: Lobsters Hottest Stories
+enabled: true
+schedule: "0 */2 * * *"
+mode: api
+
+api:
+  base_url: https://lobste.rs
+  timeout_seconds: 20
+  max_retries: 3
+  rate_limit_per_second: 1
+  endpoints:
+    - name: hottest
+      method: GET
+      path: /hottest.json
+      headers:
+        User-Agent: jarvis/0.1.0
+        Accept: application/json
+      extract:
+        records_path: $
+        fields:
+          title: $.title
+          url: $.url
+          score: $.score
+          author: $.submitter_user
+          created_at: $.created_at
+          comments_url: $.comments_url
+          tags: $.tags
+          story_id: $.short_id
