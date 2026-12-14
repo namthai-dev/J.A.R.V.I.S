@@ -6,6 +6,14 @@ brain:
   on_worker_complete: true
   max_chain_depth: 5
   cooldown_seconds: 30
+  max_sources: 12
+  discovery_topics:
+    - ai
+    - machine learning
+    - security
+    - systems programming
+    - web development
+    - developer tools
 
 workers:
   default_instances: 1

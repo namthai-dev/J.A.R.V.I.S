@@ -60,6 +60,28 @@ class TestNormalize:
             "data": {"title": "Hello"},
         }
 
+    def test_identity_record_id_uses_dedupe_fields(self):
+        first = compute_record_id(
+            "src",
+            {"object_id": "42", "title": "Story", "points": 10},
+            dedupe_fields=["object_id"],
+        )
+        second = compute_record_id(
+            "src",
+            {"object_id": "42", "title": "Story", "points": 999},
+            dedupe_fields=["object_id"],
+        )
+        assert first == second
+        other = compute_record_id(
+            "src", {"object_id": "43", "title": "Story"}, dedupe_fields=["object_id"]
+        )
+        assert other != first
+        # missing identity fields fall back to content hash
+        fallback = compute_record_id(
+            "src", {"title": "No id"}, dedupe_fields=["object_id"]
+        )
+        assert fallback == compute_record_id("src", {"title": "No id"})
+
     def test_make_record_accepts_iso_string_timestamp(self):
         record = make_record(
             source_id="src",
@@ -130,6 +152,87 @@ class TestFilesystemStore:
             ]
         )
         assert store.counts() == {"a": 1, "b": 2}
+
+    def test_identity_upsert_updates_existing_record(self, tmp_path: Path):
+        store = FilesystemStore(tmp_path)
+        first = make_record(
+            source_id="hn",
+            data={"object_id": "1", "title": "Story", "points": 10},
+            run_id="r1",
+            collected_at=COLLECTED_AT,
+            via="api",
+            dedupe_fields=["object_id"],
+        )
+        result = store.store([first])
+        assert (result.new, result.updated, result.duplicates) == (1, 0, 0)
+
+        updated_data = make_record(
+            source_id="hn",
+            data={"object_id": "1", "title": "Story", "points": 99},
+            run_id="r2",
+            collected_at="2026-12-14T13:00:00+00:00",
+            via="api",
+            dedupe_fields=["object_id"],
+        )
+        result = store.store([updated_data])
+        assert (result.new, result.updated, result.duplicates) == (0, 1, 0)
+        records = store.read_records("hn")
+        assert len(records) == 1
+        assert records[0]["data"]["points"] == 99
+        assert records[0]["run_id"] == "r2"
+        assert records[0]["collected_at"] == "2026-12-14T13:00:00+00:00"
+
+        identical = make_record(
+            source_id="hn",
+            data={"object_id": "1", "title": "Story", "points": 99},
+            run_id="r3",
+            collected_at="2026-12-14T14:00:00+00:00",
+            via="api",
+            dedupe_fields=["object_id"],
+        )
+        result = store.store([identical])
+        assert (result.new, result.updated, result.duplicates) == (0, 0, 1)
+        assert store.read_records("hn")[0]["run_id"] == "r2"
+
+    def test_mixed_batch_counts_are_consistent(self, tmp_path: Path):
+        store = FilesystemStore(tmp_path)
+        base = make_record(
+            source_id="hn",
+            data={"object_id": "1", "title": "Story", "points": 1},
+            run_id="r1",
+            collected_at=COLLECTED_AT,
+            via="api",
+            dedupe_fields=["object_id"],
+        )
+        store.store([base])
+        batch = [
+            make_record(
+                source_id="hn",
+                data={"object_id": "1", "title": "Story", "points": 2},
+                run_id="r2",
+                collected_at=COLLECTED_AT,
+                via="api",
+                dedupe_fields=["object_id"],
+            ),
+            make_record(
+                source_id="hn",
+                data={"object_id": "1", "title": "Story", "points": 2},
+                run_id="r2",
+                collected_at=COLLECTED_AT,
+                via="api",
+                dedupe_fields=["object_id"],
+            ),
+            make_record(
+                source_id="hn",
+                data={"object_id": "2", "title": "New", "points": 5},
+                run_id="r2",
+                collected_at=COLLECTED_AT,
+                via="api",
+                dedupe_fields=["object_id"],
+            ),
+        ]
+        result = store.store(batch)
+        assert (result.new, result.updated, result.duplicates) == (1, 1, 1)
 
     def test_corrupt_record_line_raises(self, tmp_path: Path):
         store = FilesystemStore(tmp_path)

@@ -176,6 +176,43 @@ class TestSourceSchemas:
         with pytest.raises(ValidationError):
             SourceConfig.model_validate(data)
 
+    def test_dedupe_fields_validation(self):
+        source = SourceConfig.model_validate(api_source_dict(dedupe_fields=["object_id"]))
+        assert source.dedupe_fields == ["object_id"]
+        with pytest.raises(ValidationError, match="dedupe_fields"):
+            SourceConfig.model_validate(api_source_dict(dedupe_fields=[""]))
+        with pytest.raises(ValidationError, match="duplicate"):
+            SourceConfig.model_validate(api_source_dict(dedupe_fields=["a", "a"]))
+
+    def test_pagination_and_incremental_validation(self):
+        data = api_source_dict()
+        endpoint = data["api"]["endpoints"][0]
+        endpoint["pagination"] = {
+            "param": "page",
+            "start_page": 0,
+            "max_pages": 3,
+            "stop_on_empty": True,
+        }
+        endpoint["incremental"] = {
+            "param": "numericFilters",
+            "template": "{base},created_at_i>{since_unix}",
+            "overlap_seconds": 300,
+        }
+        source = SourceConfig.model_validate(data)
+        assert source.api.endpoints[0].pagination.max_pages == 3
+        assert source.api.endpoints[0].incremental.overlap_seconds == 300
+
+        for bad_endpoint in (
+            {"pagination": {"max_pages": 0}},
+            {"incremental": {"param": "q", "template": "no placeholders"}},
+            {"incremental": {"param": "q", "template": "{unknown_field}"}},
+            {"incremental": {"param": "q", "template": "{since_unix:bad}"}},
+        ):
+            bad = api_source_dict()
+            bad["api"]["endpoints"][0].update(bad_endpoint)
+            with pytest.raises(ValidationError):
+                SourceConfig.model_validate(bad)
+
 
 class TestSettingsSchema:
     def test_defaults(self):
@@ -184,6 +221,8 @@ class TestSettingsSchema:
         assert settings.brain.base_url == "https://opencode.ai/inference/go/openai/v1"
         assert settings.brain.check_interval_minutes == 15
         assert settings.workers.max_instances_per_source == 4
+        assert settings.brain.discovery_topics
+        assert settings.brain.max_sources == 12
 
     def test_overrides_and_validation(self):
         settings = JarvisSettings.model_validate(
@@ -194,6 +233,8 @@ class TestSettingsSchema:
 
         with pytest.raises(ValidationError):
             JarvisSettings.model_validate({"brain": {"check_interval_minutes": 0}})
+        with pytest.raises(ValidationError):
+            JarvisSettings.model_validate({"brain": {"max_sources": 0}})
 
 
 class TestLoader:

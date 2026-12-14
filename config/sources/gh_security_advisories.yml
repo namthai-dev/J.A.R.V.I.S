@@ -1,0 +1,35 @@
+id: gh_security_advisories
+name: GitHub Security Advisories
+enabled: true
+schedule: 15 */4 * * *
+mode: api
+dedupe_fields:
+- ghsa_id
+api:
+  base_url: https://api.github.com
+  endpoints:
+  - name: published_advisories
+    method: GET
+    path: /advisories
+    params:
+      per_page: 100
+      sort: published
+      direction: desc
+    headers:
+      User-Agent: jarvis/0.1.0
+      Accept: application/vnd.github+json
+    extract:
+      records_path: $
+      fields:
+        ghsa_id: $.ghsa_id
+        cve_id: $.cve_id
+        summary: $.summary
+        severity: $.severity
+        type: $.type
+        html_url: $.html_url
+        published_at: $.published_at
+        updated_at: $.updated_at
+        cvss_score: $.cvss.score
+  timeout_seconds: 20.0
+  max_retries: 3
+  rate_limit_per_second: 1.0

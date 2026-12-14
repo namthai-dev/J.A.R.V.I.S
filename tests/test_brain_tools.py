@@ -1,10 +1,18 @@
 from pathlib import Path
 
+import httpx
 import pytest
+import respx
 import yaml
 
 from jarvis.brain.tools import ControlTools
-from jarvis.config.loader import ConfigError, load_settings, load_sources, save_source
+from jarvis.config.loader import (
+    ConfigError,
+    load_settings,
+    load_sources,
+    save_settings,
+    save_source,
+)
 from jarvis.config.schemas import JarvisSettings, SourceConfig
 from jarvis.ipc import IPCServer
 from jarvis.paths import supervisor_socket
@@ -306,6 +314,8 @@ def test_tool_schemas_cover_all_tools(env):
         "update_worker",
         "remove_worker",
         "update_settings",
+        "discover_urls",
+        "probe_endpoint",
     }
 
 
@@ -313,3 +323,153 @@ async def test_missing_required_argument_reported(env):
     tools = env["tools"]
     with pytest.raises(ValueError, match="run_id"):
         await tools.call("get_run_status", {})
+
+
+@respx.mock
+async def test_discover_urls_queries_hacker_news_and_github(env):
+    hn_route = respx.get("https://hn.algolia.com/api/v1/search").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "hits": [
+                    {
+                        "title": "Show HN: Tech Feed API",
+                        "url": "https://feed.example.com/api",
+                        "points": 120,
+                        "author": "alice",
+                        "created_at": "2026-12-14T10:00:00Z",
+                        "objectID": "1",
+                    },
+                    {
+                        "title": "Ask HN: Best APIs?",
+                        "url": None,
+                        "points": 50,
+                        "author": "bob",
+                        "created_at": "2026-12-14T09:00:00Z",
+                        "objectID": "2",
+                    },
+                ]
+            },
+        )
+    )
+    gh_route = respx.get("https://api.github.com/search/repositories").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "items": [
+                    {
+                        "full_name": "acme/tech-api",
+                        "html_url": "https://github.com/acme/tech-api",
+                        "description": "Tech data API",
+                        "stargazers_count": 999,
+                        "language": "Python",
+                        "homepage": "https://tech.example.com",
+                    }
+                ]
+            },
+        )
+    )
+    result = await env["tools"].call(
+        "discover_urls", {"query": "tech data api", "limit": 5}
+    )
+    assert result["query"] == "tech data api"
+    assert result["errors"] == []
+    urls = [candidate["url"] for candidate in result["candidates"]]
+    assert "https://feed.example.com/api" in urls
+    assert "https://news.ycombinator.com/item?id=2" in urls
+    assert "https://github.com/acme/tech-api" in urls
+    assert result["candidates"][0]["source"] == "hacker_news"
+    github_candidate = next(c for c in result["candidates"] if c["source"] == "github")
+    assert github_candidate["homepage"] == "https://tech.example.com"
+    assert github_candidate["stars"] == 999
+    assert hn_route.calls[0].request.url.params["query"] == "tech data api"
+    assert gh_route.calls[0].request.url.params["q"] == "tech data api"
+
+
+@respx.mock
+async def test_discover_urls_reports_partial_source_failure(env):
+    respx.get("https://hn.algolia.com/api/v1/search").mock(
+        return_value=httpx.Response(503)
+    )
+    respx.get("https://api.github.com/search/repositories").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "items": [
+                    {
+                        "full_name": "acme/only",
+                        "html_url": "https://github.com/acme/only",
+                        "description": "Only result",
+                        "stargazers_count": 10,
+                    }
+                ]
+            },
+        )
+    )
+    result = await env["tools"].call("discover_urls", {"query": "api"})
+    assert len(result["candidates"]) == 1
+    assert result["errors"]
+    assert "hacker_news" in result["errors"][0]
+
+
+@respx.mock
+async def test_probe_endpoint_returns_json_summary_and_jsonpath(env):
+    route = respx.get("https://api.example.com/items").mock(
+        return_value=httpx.Response(
+            200,
+            json={"items": [{"title": "A"}, {"title": "B"}], "page": 1},
+        )
+    )
+    result = await env["tools"].call(
+        "probe_endpoint",
+        {
+            "url": "https://api.example.com/items",
+            "params": {"limit": 2},
+            "jsonpath": "$.items",
+        },
+    )
+    assert result["status_code"] == 200
+    assert result["top_level"] == "object"
+    assert "items" in result["keys"]
+    assert "title" in result["preview"]
+    assert result["jsonpath"]["match_count"] == 1
+    assert "A" in result["jsonpath"]["preview"]
+    assert "B" in result["jsonpath"]["preview"]
+    assert route.calls[0].request.url.params["limit"] == "2"
+
+
+@respx.mock
+async def test_probe_endpoint_handles_text_response(env):
+    respx.get("https://example.com/plain").mock(
+        return_value=httpx.Response(
+            200, text="<html>hello</html>", headers={"content-type": "text/html"}
+        )
+    )
+    result = await env["tools"].call(
+        "probe_endpoint", {"url": "https://example.com/plain"}
+    )
+    assert result["status_code"] == 200
+    assert "hello" in result["preview"]
+    assert "jsonpath" not in result
+
+
+async def test_probe_endpoint_validates_url_and_jsonpath(env):
+    with pytest.raises(ValueError, match="http"):
+        await env["tools"].call("probe_endpoint", {"url": "ftp://example.com/x"})
+    with pytest.raises(ValueError, match="JSONPath"):
+        await env["tools"].call(
+            "probe_endpoint",
+            {"url": "https://api.example.com/x", "jsonpath": "$.[bad"},
+        )
+
+
+async def test_add_worker_enforces_max_sources(env):
+    save_settings(
+        env["config_dir"], JarvisSettings.model_validate({"brain": {"max_sources": 1}})
+    )
+    with pytest.raises(ValueError, match="max_sources"):
+        await env["tools"].call(
+            "add_worker",
+            {"yaml": yaml.safe_dump(source_dict(source_id="extra_feed"))},
+        )
+    assert not (env["config_dir"] / "sources" / "extra_feed.yml").exists()

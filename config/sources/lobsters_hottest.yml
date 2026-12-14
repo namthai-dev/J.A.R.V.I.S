@@ -1,8 +1,9 @@
 id: lobsters_hottest
-name: Lobsters Hottest Stories
+name: Lobsters Hottest & Newest Stories
 enabled: true
 schedule: "0 */2 * * *"
 mode: api
+dedupe_fields: [story_id]
 
 api:
   base_url: https://lobste.rs
@@ -13,6 +14,23 @@ api:
     - name: hottest
       method: GET
       path: /hottest.json
+      headers:
+        User-Agent: jarvis/0.1.0
+        Accept: application/json
+      extract:
+        records_path: $
+        fields:
+          title: $.title
+          url: $.url
+          score: $.score
+          author: $.submitter_user
+          created_at: $.created_at
+          comments_url: $.comments_url
+          tags: $.tags
+          story_id: $.short_id
+    - name: newest
+      method: GET
+      path: /newest.json
       headers:
         User-Agent: jarvis/0.1.0
         Accept: application/json

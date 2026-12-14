@@ -367,3 +367,17 @@ All roadmap milestones are implemented:
    raw captures, structured logs, and crash-restart supervision.
 7. **Assistant interface** — CLI for source/record/run status and
    keyword search across collected data.
+
+### Coverage, dedupe, and discovery
+
+- Source YAML supports top-level `dedupe_fields` (identity-based upsert: records with the
+  same identity are updated in place instead of appended again), endpoint `pagination`
+  (`param`, `start_page`, `max_pages`, `stop_on_empty`), and `incremental` time-window
+  templates (`{since_unix}`, `{since_iso}`, `{since_date}`, `{base}`) with per-source
+  cursors under `data/state/`.
+- The brain can research coverage gaps with `discover_urls` (Hacker News + GitHub search)
+  and validate candidates with `probe_endpoint` (HTTP status/content preview/JSONPath
+  tests) before adding new public JSON API sources. Total configured sources are capped by
+  `brain.max_sources` (default 12).
+- Run in the background with `make up` and stop with `make down`; logs live under
+  `data/logs/`.

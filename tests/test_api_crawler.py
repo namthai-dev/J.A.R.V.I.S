@@ -1,4 +1,5 @@
 import time
+from datetime import UTC, datetime
 
 import httpx
 import pytest
@@ -6,6 +7,7 @@ import respx
 
 from jarvis.config.schemas import SourceConfig
 from jarvis.crawlers.api import ApiCrawler, CrawlError, RateLimiter, extract_records
+from jarvis.state import StateStore
 
 
 def make_source(**api_overrides) -> SourceConfig:
@@ -219,3 +221,159 @@ class TestApiCrawler:
         crawler = ApiCrawler(source, env={})
         await crawler.crawl()
         assert route.called
+
+
+def make_custom_source(endpoint: dict, **api_overrides) -> SourceConfig:
+    base_endpoint = {
+        "name": "items",
+        "method": "GET",
+        "path": "/items",
+        "extract": {"records_path": "$.items", "fields": {"title": "$.title"}},
+    }
+    base_endpoint.update(endpoint)
+    api = {
+        "base_url": "https://api.example.com/v1",
+        "timeout_seconds": 5,
+        "max_retries": 0,
+        "endpoints": [base_endpoint],
+    }
+    api.update(api_overrides)
+    return SourceConfig.model_validate(
+        {"id": "example_news", "name": "Example News", "mode": "api", "api": api}
+    )
+
+
+class TestPagination:
+    @respx.mock
+    async def test_fetches_pages_until_empty(self):
+        route = respx.get("https://api.example.com/v1/items").mock(
+            side_effect=[
+                httpx.Response(200, json={"items": [{"title": "A"}, {"title": "B"}]}),
+                httpx.Response(200, json={"items": [{"title": "C"}]}),
+                httpx.Response(200, json={"items": []}),
+            ]
+        )
+        source = make_custom_source(
+            {
+                "pagination": {
+                    "param": "page",
+                    "start_page": 0,
+                    "max_pages": 5,
+                    "stop_on_empty": True,
+                }
+            }
+        )
+        crawler = ApiCrawler(source, env={})
+        result = await crawler.crawl()
+        assert [r["title"] for r in result.records] == ["A", "B", "C"]
+        assert [call.request.url.params["page"] for call in route.calls] == ["0", "1", "2"]
+        assert len(result.raw) == 3
+
+    @respx.mock
+    async def test_respects_max_pages(self):
+        route = respx.get("https://api.example.com/v1/items").mock(
+            return_value=httpx.Response(200, json={"items": [{"title": "A"}]})
+        )
+        source = make_custom_source(
+            {"pagination": {"param": "page", "start_page": 1, "max_pages": 2}}
+        )
+        crawler = ApiCrawler(source, env={})
+        result = await crawler.crawl()
+        assert len(result.records) == 2
+        assert [call.request.url.params["page"] for call in route.calls] == ["1", "2"]
+
+
+class TestIncremental:
+    @respx.mock
+    async def test_first_run_keeps_base_params_and_records_state(self, tmp_path):
+        route = respx.get("https://api.example.com/v1/items").mock(
+            return_value=httpx.Response(200, json={"items": []})
+        )
+        source = make_custom_source(
+            {
+                "params": {"q": "topic:ai stars:>500", "per_page": 3},
+                "incremental": {
+                    "param": "q",
+                    "template": "{base} pushed:>{since_date}",
+                    "overlap_seconds": 0,
+                },
+            }
+        )
+        state = StateStore(tmp_path)
+        crawler = ApiCrawler(source, env={}, state_store=state)
+        result = await crawler.crawl()
+        assert result.incremental_applied is False
+        assert route.calls[0].request.url.params["q"] == "topic:ai stars:>500"
+        assert state.get_last_success("example_news", "items") is not None
+
+    @respx.mock
+    async def test_second_run_renders_template_with_since_and_overlap(self, tmp_path):
+        route = respx.get("https://api.example.com/v1/items").mock(
+            return_value=httpx.Response(200, json={"items": []})
+        )
+        source = make_custom_source(
+            {
+                "params": {"numericFilters": "points>100", "per_page": 3},
+                "incremental": {
+                    "param": "numericFilters",
+                    "template": "{base},created_at_i>{since_unix}",
+                    "overlap_seconds": 3600,
+                },
+            }
+        )
+        state = StateStore(tmp_path)
+        state.set_last_success("example_news", "items", "2026-12-14T12:00:00+00:00")
+        crawler = ApiCrawler(source, env={}, state_store=state)
+        result = await crawler.crawl()
+        assert result.incremental_applied is True
+        expected_since = int(
+            datetime(2026, 12, 14, 11, 0, tzinfo=UTC).timestamp()
+        )
+        assert (
+            route.calls[0].request.url.params["numericFilters"]
+            == f"points>100,created_at_i>{expected_since}"
+        )
+
+    @respx.mock
+    async def test_date_template_placeholder(self, tmp_path):
+        route = respx.get("https://api.example.com/v1/items").mock(
+            return_value=httpx.Response(200, json={"items": []})
+        )
+        source = make_custom_source(
+            {
+                "params": {"q": "topic:ai stars:>500"},
+                "incremental": {
+                    "param": "q",
+                    "template": "{base} pushed:>{since_date}",
+                    "overlap_seconds": 0,
+                },
+            }
+        )
+        state = StateStore(tmp_path)
+        state.set_last_success("example_news", "items", "2026-12-14T12:30:00+00:00")
+        crawler = ApiCrawler(source, env={}, state_store=state)
+        await crawler.crawl()
+        assert (
+            route.calls[0].request.url.params["q"]
+            == "topic:ai stars:>500 pushed:>2026-12-14"
+        )
+
+    @respx.mock
+    async def test_invalid_stored_timestamp_raises_crawl_error(self, tmp_path):
+        respx.get("https://api.example.com/v1/items").mock(
+            return_value=httpx.Response(200, json={"items": []})
+        )
+        source = make_custom_source(
+            {
+                "incremental": {
+                    "param": "since",
+                    "template": "{since_unix}",
+                    "overlap_seconds": 0,
+                }
+            }
+        )
+        state = StateStore(tmp_path)
+        state.set_last_success("example_news", "items", "not-a-timestamp")
+        crawler = ApiCrawler(source, env={}, state_store=state)
+        with pytest.raises(CrawlError, match="state timestamp"):
+            await crawler.crawl()

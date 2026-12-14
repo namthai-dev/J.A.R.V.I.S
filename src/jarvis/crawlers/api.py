@@ -6,6 +6,7 @@ import asyncio
 import os
 import time
 from collections.abc import Mapping
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
@@ -14,6 +15,7 @@ from tenacity import AsyncRetrying, retry_if_exception_type, stop_after_attempt,
 
 from jarvis.config.schemas import AuthConfig, EndpointConfig, ExtractSpec, SourceConfig
 from jarvis.crawlers.base import CrawlError, CrawlResult, RawCapture
+from jarvis.state import StateStore
 
 RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 
@@ -105,6 +107,7 @@ class ApiCrawler:
         env: Mapping[str, str] | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
         retry_backoff_seconds: float = 0.5,
+        state_store: StateStore | None = None,
     ) -> None:
         if source.api is None:
             raise CrawlError(f"source {source.id!r} has no api config")
@@ -113,27 +116,105 @@ class ApiCrawler:
         self.env = env if env is not None else os.environ
         self.transport = transport
         self.retry_backoff_seconds = retry_backoff_seconds
+        self.state_store = state_store
         self.rate_limiter = RateLimiter(self.api.rate_limit_per_second)
 
     async def crawl(self) -> CrawlResult:
         records: list[dict[str, Any]] = []
         captures: list[RawCapture] = []
+        incremental_applied = False
         timeout = httpx.Timeout(self.api.timeout_seconds)
         async with httpx.AsyncClient(timeout=timeout, transport=self.transport) as client:
             for endpoint in self.api.endpoints:
-                raw = await self._fetch_endpoint(client, endpoint)
-                captures.append(raw)
-                payload = raw.body
-                records.extend(extract_records(payload, endpoint.extract))
-        return CrawlResult(records=records, raw=captures, via="api")
+                endpoint_records, endpoint_captures, used_incremental = await self._fetch_endpoint(
+                    client, endpoint
+                )
+                records.extend(endpoint_records)
+                captures.extend(endpoint_captures)
+                incremental_applied = incremental_applied or used_incremental
+
+        if self.state_store is not None:
+            timestamp = datetime.now(UTC).isoformat()
+            for endpoint in self.api.endpoints:
+                if endpoint.incremental is not None:
+                    self.state_store.set_last_success(
+                        self.source.id, endpoint.name, timestamp
+                    )
+        return CrawlResult(
+            records=records,
+            raw=captures,
+            via="api",
+            incremental_applied=incremental_applied,
+        )
+
+    def _build_params(self, endpoint: EndpointConfig) -> tuple[dict[str, Any], bool]:
+        params = dict(endpoint.params)
+        incremental = endpoint.incremental
+        if incremental is None or self.state_store is None:
+            return params, False
+        since_iso = self.state_store.get_last_success(self.source.id, endpoint.name)
+        if not since_iso:
+            return params, False
+        try:
+            since = datetime.fromisoformat(since_iso)
+            if since.tzinfo is None:
+                since = since.replace(tzinfo=UTC)
+        except ValueError as exc:
+            raise CrawlError(
+                f"{endpoint.name}: invalid stored state timestamp: {since_iso!r}"
+            ) from exc
+        adjusted = since.astimezone(UTC) - timedelta(seconds=incremental.overlap_seconds)
+        base = str(params.get(incremental.param, ""))
+        try:
+            rendered = incremental.template.format(
+                since_unix=int(adjusted.timestamp()),
+                since_iso=adjusted.isoformat(),
+                since_date=adjusted.strftime("%Y-%m-%d"),
+                base=base,
+            )
+        except (KeyError, ValueError, IndexError) as exc:
+            raise CrawlError(
+                f"{endpoint.name}: failed to render incremental template: {exc}"
+            ) from exc
+        params[incremental.param] = rendered
+        return params, True
 
     async def _fetch_endpoint(
         self, client: httpx.AsyncClient, endpoint: EndpointConfig
-    ) -> RawCapture:
+    ) -> tuple[list[dict[str, Any]], list[RawCapture], bool]:
         url = join_url(self.api.base_url, endpoint.path)
         auth_headers, auth = _resolve_auth(endpoint.auth, self.env)
         headers = {**endpoint.headers, **auth_headers}
+        base_params, incremental_used = self._build_params(endpoint)
 
+        pagination = endpoint.pagination
+        page_count = pagination.max_pages if pagination is not None else 1
+        records: list[dict[str, Any]] = []
+        captures: list[RawCapture] = []
+
+        for page_offset in range(page_count):
+            params = dict(base_params)
+            if pagination is not None:
+                params[pagination.param] = pagination.start_page + page_offset
+            raw = await self._request_with_retry(
+                client, endpoint, url, headers, auth, params
+            )
+            captures.append(raw)
+            page_records = extract_records(raw.body, endpoint.extract)
+            records.extend(page_records)
+            if pagination is not None and pagination.stop_on_empty and not page_records:
+                break
+        return records, captures, incremental_used
+
+    async def _request_with_retry(
+        self,
+        client: httpx.AsyncClient,
+        endpoint: EndpointConfig,
+        url: str,
+        headers: dict[str, str],
+        auth: httpx.Auth | None,
+        params: dict[str, Any],
+    ) -> RawCapture:
         async for attempt in AsyncRetrying(
             stop=stop_after_attempt(self.api.max_retries + 1),
             wait=wait_exponential(multiplier=self.retry_backoff_seconds, max=8),
@@ -146,7 +227,7 @@ class ApiCrawler:
                     response = await client.request(
                         endpoint.method,
                         url,
-                        params=endpoint.params,
+                        params=params,
                         headers=headers,
                         auth=auth,
                     )

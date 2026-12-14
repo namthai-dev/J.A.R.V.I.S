@@ -161,6 +161,7 @@ async def test_cycle_executes_tool_and_writes_audit(env):
 
     assert summary["status"] == "ok"
     assert summary["final_content"] == "Everything looks healthy."
+    assert summary["warning"] is None
     assert summary["iterations"] == 2
     assert summary["tool_calls"] == 1
     assert summary["reason"] == "timer"
@@ -170,7 +171,17 @@ async def test_cycle_executes_tool_and_writes_audit(env):
     assert first_call["session_id"] == f"brain-{summary['cycle_id']}"
     assert llm.calls[1]["session_id"] == f"brain-{summary['cycle_id']}"
     assert first_call["messages"][0]["role"] == "system"
+    system_prompt = first_call["messages"][0]["content"]
+    for expected in (
+        "dedupe_fields",
+        "pagination",
+        "incremental",
+        "discover_urls",
+        "probe_endpoint",
+    ):
+        assert expected in system_prompt
     assert first_call["messages"][1]["role"] == "user"
+    assert "discovery_topics" in first_call["messages"][1]["content"]
     assert "example_news" in first_call["messages"][1]["content"]
     assert "Existing" not in first_call["messages"][1]["content"]  # records aren't inlined
     assert '"example_news": 1' in first_call["messages"][1]["content"]
@@ -270,6 +281,7 @@ async def test_cycle_stops_at_max_tool_iterations(env):
     summary = await brain.run_cycle(reason="timer")
     assert len(llm.calls) == 2
     assert summary["status"] == "ok"
+    assert summary["warning"] == "max_tool_iterations_reached"
     assert "max tool iterations" in summary["final_content"].lower()
 
 

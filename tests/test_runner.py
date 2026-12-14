@@ -223,3 +223,154 @@ class TestCrawlRunner:
         assert browser.calls == 0
         assert summary["via"] == "api"
         assert summary["fallback_reason"] is None
+
+
+@respx.mock
+async def test_identity_dedupe_upserts_changed_records(tmp_path: Path):
+    route = respx.get("https://api.example.com/v1/articles").mock(
+        side_effect=[
+            httpx.Response(
+                200,
+                json={"data": {"items": [{"title": "Story", "url": "u1", "object_id": "1"}]}},
+            ),
+            httpx.Response(
+                200,
+                json={"data": {"items": [{"title": "Story", "url": "u1", "object_id": "1"}]}},
+            ),
+        ]
+    )
+    source_data = {
+        "id": "example_news",
+        "name": "Example News",
+        "mode": "api",
+        "dedupe_fields": ["object_id"],
+        "api": {
+            "base_url": "https://api.example.com/v1",
+            "max_retries": 0,
+            "endpoints": [
+                {
+                    "name": "articles",
+                    "path": "/articles",
+                    "extract": {
+                        "records_path": "$.data.items",
+                        "fields": {
+                            "title": "$.title",
+                            "url": "$.url",
+                            "object_id": "$.object_id",
+                        },
+                    },
+                }
+            ],
+        },
+    }
+    source = SourceConfig.model_validate(source_data)
+    runner = CrawlRunner(
+        data_dir=tmp_path,
+        settings=JarvisSettings(),
+        env={"EXAMPLE_API_TOKEN": "tok"},
+    )
+    first = await runner.run(source)
+    assert (first["records_stored"], first["records_updated"]) == (1, 0)
+    # modify the mocked second response payload by re-mocking? respx side_effect is static,
+    # so patch the route response to simulate an updated record
+    route.mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "data": {
+                    "items": [
+                        {"title": "Story", "url": "u1", "object_id": "1", "points": 5}
+                    ]
+                }
+            },
+        )
+    )
+    source2 = SourceConfig.model_validate(
+        {
+            **source_data,
+            "api": {
+                **source_data["api"],
+                "endpoints": [
+                    {
+                        **source_data["api"]["endpoints"][0],
+                        "extract": {
+                            "records_path": "$.data.items",
+                            "fields": {
+                                "title": "$.title",
+                                "url": "$.url",
+                                "object_id": "$.object_id",
+                                "points": "$.points",
+                            },
+                        },
+                    }
+                ],
+            },
+        }
+    )
+    # same identity id regardless of extra field? id hashes only dedupe fields
+    second = await runner.run(source2)
+    assert second["status"] == "ok"
+    assert (second["records_stored"], second["records_updated"]) == (0, 1)
+    records = FilesystemStore(tmp_path).read_records("example_news")
+    assert len(records) == 1
+    assert records[0]["data"]["points"] == 5
+
+
+@respx.mock
+async def test_auto_mode_incremental_zero_records_does_not_fallback(tmp_path: Path):
+    respx.get("https://api.example.com/v1/articles").mock(
+        side_effect=[
+            httpx.Response(
+                200,
+                json={"data": {"items": [{"title": "First", "object_id": "1"}]}},
+            ),
+            httpx.Response(200, json={"data": {"items": []}}),
+        ]
+    )
+    browser = FakeBrowser(records=[{"title": "Should not run"}])
+    source_data = {
+        "id": "example_news",
+        "name": "Example News",
+        "mode": "auto",
+        "dedupe_fields": ["object_id"],
+        "api": {
+            "base_url": "https://api.example.com/v1",
+            "max_retries": 0,
+            "endpoints": [
+                {
+                    "name": "articles",
+                    "path": "/articles",
+                    "params": {"numericFilters": "points>100"},
+                    "incremental": {
+                        "param": "numericFilters",
+                        "template": "{base},created_at_i>{since_unix}",
+                        "overlap_seconds": 0,
+                    },
+                    "extract": {
+                        "records_path": "$.data.items",
+                        "fields": {"title": "$.title", "object_id": "$.object_id"},
+                    },
+                }
+            ],
+        },
+        "browser": browser_source_data(),
+    }
+    source = SourceConfig.model_validate(source_data)
+    runner = CrawlRunner(
+        data_dir=tmp_path,
+        settings=JarvisSettings(),
+        env={},
+        browser_factory=lambda src: browser,
+    )
+    first = await runner.run(source)
+    assert first["status"] == "ok"
+    assert first["via"] == "api"
+    assert first["records_stored"] == 1
+    assert first["fallback_reason"] is None
+
+    second = await runner.run(source)
+    assert second["status"] == "ok"
+    assert second["via"] == "api"
+    assert second["records_found"] == 0
+    assert second["fallback_reason"] is None
+    assert browser.calls == 0
