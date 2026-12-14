@@ -1,0 +1,178 @@
+"""Declarative async HTTP crawler driven by source YAML."""
+
+from __future__ import annotations
+
+import asyncio
+import os
+import time
+from collections.abc import Mapping
+from typing import Any
+
+import httpx
+import jsonpath_ng
+from tenacity import AsyncRetrying, retry_if_exception_type, stop_after_attempt, wait_exponential
+
+from jarvis.config.schemas import AuthConfig, EndpointConfig, ExtractSpec, SourceConfig
+from jarvis.crawlers.base import CrawlError, CrawlResult, RawCapture
+
+RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
+
+
+class _RetryableCrawlError(CrawlError):
+    pass
+
+
+class RateLimiter:
+    """Spaces requests so they do not exceed a configured rate."""
+
+    def __init__(self, rate_per_second: float | None) -> None:
+        self._interval = 1.0 / rate_per_second if rate_per_second else 0.0
+        self._next_at = 0.0
+        self._lock = asyncio.Lock()
+
+    async def wait(self) -> None:
+        if self._interval <= 0:
+            return
+        async with self._lock:
+            now = time.monotonic()
+            delay = self._next_at - now
+            if delay > 0:
+                await asyncio.sleep(delay)
+                now = time.monotonic()
+            self._next_at = now + self._interval
+
+
+def join_url(base_url: str, path: str) -> str:
+    return f"{base_url.rstrip('/')}/{path.lstrip('/')}"
+
+
+def extract_records(payload: Any, spec: ExtractSpec) -> list[dict[str, Any]]:
+    """Apply a declarative JSONPath mapping to an API payload."""
+    items: list[Any] = []
+    for match in jsonpath_ng.parse(spec.records_path).find(payload):
+        value = match.value
+        if isinstance(value, list):
+            items.extend(value)
+        elif value is not None:
+            items.append(value)
+
+    field_expressions = {name: jsonpath_ng.parse(path) for name, path in spec.fields.items()}
+    records: list[dict[str, Any]] = []
+    for item in items:
+        if not isinstance(item, (dict, list)):
+            continue
+        record: dict[str, Any] = {}
+        for name, expression in field_expressions.items():
+            matches = expression.find(item)
+            record[name] = matches[0].value if matches else None
+        records.append(record)
+    return records
+
+
+def _resolve_secret(env: Mapping[str, str], env_name: str) -> str:
+    try:
+        return env[env_name]
+    except KeyError as exc:
+        raise CrawlError(f"environment variable {env_name} is not set") from exc
+
+
+def _resolve_auth(
+    auth: AuthConfig | None, env: Mapping[str, str]
+) -> tuple[dict[str, str], httpx.Auth | None]:
+    if auth is None or auth.type == "none":
+        return {}, None
+    if auth.type == "bearer":
+        assert auth.token_env is not None
+        token = _resolve_secret(env, auth.token_env)
+        return {"Authorization": f"Bearer {token}"}, None
+    if auth.type == "api_key":
+        assert auth.key_env is not None
+        key = _resolve_secret(env, auth.key_env)
+        return {auth.header: key}, None
+    if auth.type == "basic":
+        assert auth.username_env is not None and auth.password_env is not None
+        username = _resolve_secret(env, auth.username_env)
+        password = _resolve_secret(env, auth.password_env)
+        return {}, httpx.BasicAuth(username, password)
+    raise CrawlError(f"unsupported auth type: {auth.type}")
+
+
+class ApiCrawler:
+    def __init__(
+        self,
+        source: SourceConfig,
+        *,
+        env: Mapping[str, str] | None = None,
+        transport: httpx.AsyncBaseTransport | None = None,
+        retry_backoff_seconds: float = 0.5,
+    ) -> None:
+        if source.api is None:
+            raise CrawlError(f"source {source.id!r} has no api config")
+        self.source = source
+        self.api = source.api
+        self.env = env if env is not None else os.environ
+        self.transport = transport
+        self.retry_backoff_seconds = retry_backoff_seconds
+        self.rate_limiter = RateLimiter(self.api.rate_limit_per_second)
+
+    async def crawl(self) -> CrawlResult:
+        records: list[dict[str, Any]] = []
+        captures: list[RawCapture] = []
+        timeout = httpx.Timeout(self.api.timeout_seconds)
+        async with httpx.AsyncClient(timeout=timeout, transport=self.transport) as client:
+            for endpoint in self.api.endpoints:
+                raw = await self._fetch_endpoint(client, endpoint)
+                captures.append(raw)
+                payload = raw.body
+                records.extend(extract_records(payload, endpoint.extract))
+        return CrawlResult(records=records, raw=captures, via="api")
+
+    async def _fetch_endpoint(
+        self, client: httpx.AsyncClient, endpoint: EndpointConfig
+    ) -> RawCapture:
+        url = join_url(self.api.base_url, endpoint.path)
+        auth_headers, auth = _resolve_auth(endpoint.auth, self.env)
+        headers = {**endpoint.headers, **auth_headers}
+
+        async for attempt in AsyncRetrying(
+            stop=stop_after_attempt(self.api.max_retries + 1),
+            wait=wait_exponential(multiplier=self.retry_backoff_seconds, max=8),
+            retry=retry_if_exception_type(_RetryableCrawlError),
+            reraise=True,
+        ):
+            with attempt:
+                await self.rate_limiter.wait()
+                try:
+                    response = await client.request(
+                        endpoint.method,
+                        url,
+                        params=endpoint.params,
+                        headers=headers,
+                        auth=auth,
+                    )
+                except httpx.HTTPError as exc:
+                    raise _RetryableCrawlError(
+                        f"request to {url} failed: {exc.__class__.__name__}: {exc}"
+                    ) from exc
+                if response.status_code in RETRYABLE_STATUS_CODES:
+                    raise _RetryableCrawlError(
+                        f"{endpoint.name}: {url} returned retryable HTTP {response.status_code}"
+                    )
+                if response.status_code >= 400:
+                    raise CrawlError(
+                        f"{endpoint.name}: {url} returned HTTP {response.status_code}"
+                    )
+                try:
+                    payload = response.json()
+                except ValueError as exc:
+                    raise CrawlError(
+                        f"{endpoint.name}: response from {url} is not valid JSON"
+                    ) from exc
+                return RawCapture(
+                    endpoint=endpoint.name,
+                    request_url=str(response.request.url),
+                    method=endpoint.method,
+                    status_code=response.status_code,
+                    body=payload,
+                )
+        raise CrawlError(f"{endpoint.name}: request to {url} failed")  # pragma: no cover

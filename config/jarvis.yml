@@ -1,0 +1,13 @@
+brain:
+  base_url: https://opencode.ai/inference/openai/v1
+  model: deepseek-v4.1-flash
+  api_key_env: OPENCODE_API_KEY
+  check_interval_minutes: 15
+  on_worker_complete: true
+  max_chain_depth: 5
+  cooldown_seconds: 30
+
+workers:
+  default_instances: 1
+  max_instances_per_source: 4
+  autostart: true

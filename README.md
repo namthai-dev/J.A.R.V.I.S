@@ -315,32 +315,55 @@ Requires **Python 3.15** (`.venv` is created with `python3.15`).
 ```bash
 python3.15 -m venv .venv
 source .venv/bin/activate
-python --version   # Python 3.15.3
 python -m pip install -U pip
-export OPENCODE_API_KEY="oc_sk_…"   # LLM brain credentials
+pip install -e ".[dev]"
+python -m playwright install chromium   # only needed for browser agent mode
+export OPENCODE_API_KEY="oc_sk_…"       # LLM brain credentials
 ```
 
-Dependencies and the `pyproject.toml` package configuration are not added
-yet; once the project scaffold exists, install with:
+## Running
 
 ```bash
-pip install -e ".[dev]"
+jarvis validate                              # validate config/jarvis.yml and config/sources/*.yml
+jarvis supervisor                            # start supervisor + autostart workers
+jarvis brain                                 # start autonomous brain loop (separate terminal)
+jarvis trigger example_news                  # trigger an immediate crawl
+jarvis status [--json]                       # processes, sources, recent runs
+jarvis data sources                          # list sources and record counts
+jarvis data records example_news --limit 10  # inspect stored records
+jarvis data search "keyword"                 # search records across sources
+jarvis brain --once                          # run a single brain cycle (debugging)
 ```
 
-## Roadmap
+## Tests and quality checks
+
+```bash
+pytest
+ruff check src tests
+mypy src
+```
+
+## Status
+
+All roadmap milestones are implemented:
 
 1. **Config foundation** — Pydantic schemas for source YAML, loader,
-   validation CLI.
-2. **Process runtime** — supervisor + control socket, independent worker
-   processes with per-source scheduler, spawn/restart/stop lifecycle.
-3. **API crawler worker** — async `httpx` fetcher, JSONPath extraction,
-   normalization, JSONL filesystem storage.
+   validation CLI, and `.history/` snapshots on every config change.
+2. **Process runtime** — supervisor + Unix-socket control protocol,
+   independent worker processes with per-source APScheduler jobs,
+   spawn/restart/scale/stop lifecycle, crash auto-restart, and
+   supervisor-to-brain completion events.
+3. **API crawler worker** — async `httpx` fetcher with retries, rate
+   limiting, JSONPath extraction, normalization, dedupe, JSONL storage,
+   raw captures, and structured run logs.
 4. **Brain loop** — OpenAI-compatible client (`deepseek-v4.1-flash`),
-   15-minute status check + worker-completion trigger, full control tools
-   (inspect, trigger/stop, add/update/remove workers and sources,
-   spawn/restart/scale processes, update settings), validation/snapshots,
-   audit logging.
-5. **Browser agent crawler** — Playwright tools driven by the brain's
-   tool-calling loop with output-schema validation and domain guardrails.
-6. **Reliability** — retries, rate limiting, run history, observability.
-7. **Assistant interface** — CLI querying collected data; chat/voice later.
+   periodic status check + worker-completion wakeups, chain-depth and
+   cooldown guards, full control tool set, validation/snapshots, and
+   audit logging under `data/runs/brain/`.
+5. **Browser agent crawler** — Playwright tools driven by the LLM
+   tool-calling loop with output-schema validation, credential env
+   indirection, robots.txt checks, domain allowlists, and step limits.
+6. **Reliability** — retries/backoff, rate limiting, run history and
+   raw captures, structured logs, and crash-restart supervision.
+7. **Assistant interface** — CLI for source/record/run status and
+   keyword search across collected data.
