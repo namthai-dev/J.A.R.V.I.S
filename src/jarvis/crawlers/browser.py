@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import uuid
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -550,6 +551,7 @@ class BrowserCrawler:
                     }
                 ]
                 initial_snapshot = await session.snapshot(max_chars=6000)
+                llm_session_id = f"browser-{uuid.uuid4().hex}"
                 messages: list[dict[str, Any]] = [
                     {"role": "system", "content": self._system_prompt(allowed_domains)},
                     {"role": "user", "content": self._initial_prompt(initial_snapshot)},
@@ -559,7 +561,9 @@ class BrowserCrawler:
                 max_steps = self.config.guardrails.max_steps
                 for _ in range(max_steps):
                     response: ChatResponse = await llm.chat(
-                        messages, tools=BROWSER_TOOL_SCHEMAS
+                        messages,
+                        tools=BROWSER_TOOL_SCHEMAS,
+                        session_id=llm_session_id,
                     )
                     if not response.tool_calls:
                         messages.append(

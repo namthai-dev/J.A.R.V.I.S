@@ -181,6 +181,7 @@ class TestSettingsSchema:
     def test_defaults(self):
         settings = JarvisSettings()
         assert settings.brain.model == "deepseek-v4.1-flash"
+        assert settings.brain.base_url == "https://opencode.ai/inference/go/openai/v1"
         assert settings.brain.check_interval_minutes == 15
         assert settings.workers.max_instances_per_source == 4
 

@@ -51,8 +51,10 @@ class FakeLLM:
         self.responses = list(responses or [])
         self.calls = []
 
-    async def chat(self, messages, tools=None):
-        self.calls.append({"messages": copy.deepcopy(messages), "tools": tools})
+    async def chat(self, messages, tools=None, session_id=None):
+        self.calls.append(
+            {"messages": copy.deepcopy(messages), "tools": tools, "session_id": session_id}
+        )
         if not self.responses:
             return ChatResponse(content="no more responses", tool_calls=[])
         return self.responses.pop(0)
@@ -189,6 +191,9 @@ async def test_agent_completes_extraction_flow():
     assert "Reports table" in combined
     schema_names = {t["function"]["name"] for t in llm.calls[0]["tools"]}
     assert {"browser_goto", "browser_snapshot", "browser_fill", "finish"} <= schema_names
+    session_ids = {call["session_id"] for call in llm.calls}
+    assert len(session_ids) == 1
+    assert next(iter(session_ids)).startswith("browser-")
 
 
 @respx.mock

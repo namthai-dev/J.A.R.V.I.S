@@ -74,6 +74,25 @@ async def test_chat_records_parse_error_for_invalid_arguments():
     assert response.tool_calls[0].raw_arguments == "{not json"
 
 
+async def test_chat_sends_stable_session_header():
+    sdk = FakeSDK(sdk_response(content="a"))
+    client = LLMClient(
+        model="m", base_url="https://x/v1", sdk_client=sdk, session_id="my-session"
+    )
+    await client.chat([{"role": "user", "content": "hi"}])
+    await client.chat([{"role": "user", "content": "again"}])
+    assert sdk.calls[0]["extra_headers"] == {"x-opencode-session": "my-session"}
+    assert sdk.calls[1]["extra_headers"] == {"x-opencode-session": "my-session"}
+
+
+async def test_chat_session_id_override_and_generated_default():
+    sdk = FakeSDK(sdk_response(content="a"))
+    client = LLMClient(model="m", base_url="https://x/v1", sdk_client=sdk)
+    assert client.session_id.startswith("jarvis-")
+    await client.chat([{"role": "user", "content": "hi"}], session_id="cycle-123")
+    assert sdk.calls[0]["extra_headers"] == {"x-opencode-session": "cycle-123"}
+
+
 def test_create_llm_client_requires_api_key_env():
     settings = BrainSettings()
     with pytest.raises(LLMConfigError, match="OPENCODE_API_KEY"):

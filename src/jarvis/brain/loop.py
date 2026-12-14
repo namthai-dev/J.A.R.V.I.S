@@ -238,7 +238,9 @@ class Brain:
             for _ in range(self.max_tool_iterations):
                 iterations += 1
                 response: ChatResponse = await self.llm.chat(
-                    messages, tools=self.tools.tool_schemas()
+                    messages,
+                    tools=self.tools.tool_schemas(),
+                    session_id=f"brain-{cycle_id}",
                 )
                 self.auditor.log(
                     cycle_id,

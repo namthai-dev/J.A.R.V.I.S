@@ -1,5 +1,5 @@
 brain:
-  base_url: https://opencode.ai/inference/openai/v1
+  base_url: https://opencode.ai/inference/go/openai/v1
   model: deepseek-v4.1-flash
   api_key_env: OPENCODE_API_KEY
   check_interval_minutes: 15

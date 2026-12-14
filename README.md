@@ -99,7 +99,7 @@ OpenAI-compatible client.
 |---|---|---|
 | Language / runtime | **Python 3.15**, project-local `.venv` | Requested baseline; modern asyncio and typing. |
 | Config / validation | **YAML** + **Pydantic v2** (`pydantic-settings`) | Human-editable source configs with strict schema validation and clear errors. |
-| LLM brain | **openai** Python SDK against the OpenAI-compatible endpoint `https://opencode.ai/inference/openai/v1`, default model `deepseek-v4.1-flash` (`OPENCODE_API_KEY`) | One brain powers browser navigation and autonomous system control; standard SDK with no vendor lock-in. |
+| LLM brain | **openai** Python SDK against the OpenAI-compatible endpoint `https://opencode.ai/inference/go/openai/v1`, default model `deepseek-v4.1-flash` (`OPENCODE_API_KEY`) | One brain powers browser navigation and autonomous system control; standard SDK with no vendor lock-in. |
 | HTTP client | **httpx** (async) + **tenacity** | Fast async requests, connection pooling, declarative retries/backoff. |
 | Browser automation | **Playwright** (async) | Reliable cross-browser automation with good async support. |
 | Browser agent | Playwright action tools driven by the brain's tool-calling loop | Turns a YAML goal into navigation/extraction actions. |
@@ -120,7 +120,7 @@ import os
 from openai import OpenAI
 
 client = OpenAI(
-    base_url="https://opencode.ai/inference/openai/v1",
+    base_url="https://opencode.ai/inference/go/openai/v1",
     api_key=os.environ["OPENCODE_API_KEY"],  # oc_sk_…
 )
 
@@ -133,7 +133,7 @@ response = client.chat.completions.create(
 ```yaml
 # config/jarvis.yml
 brain:
-  base_url: https://opencode.ai/inference/openai/v1
+  base_url: https://opencode.ai/inference/go/openai/v1
   model: deepseek-v4.1-flash
   api_key_env: OPENCODE_API_KEY
   check_interval_minutes: 15   # periodic full status check

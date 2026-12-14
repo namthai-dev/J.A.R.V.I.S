@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import json
+import uuid
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
+from jarvis import __version__
 from jarvis.config.schemas import BrainSettings
+
+JARVIS_USER_AGENT = f"jarvis/{__version__}"
 
 
 class LLMConfigError(RuntimeError):
@@ -39,20 +43,39 @@ class LLMClient:
         base_url: str,
         api_key: str | None = None,
         sdk_client: Any | None = None,
+        session_id: str | None = None,
+        user_agent: str = JARVIS_USER_AGENT,
     ) -> None:
         self.model = model
         self.base_url = base_url
+        self.session_id = session_id or f"jarvis-{uuid.uuid4().hex}"
+        self.user_agent = user_agent
         if sdk_client is not None:
             self._client = sdk_client
         else:
             from openai import AsyncOpenAI
 
-            self._client = AsyncOpenAI(base_url=base_url, api_key=api_key)
+            self._client = AsyncOpenAI(
+                base_url=base_url,
+                api_key=api_key,
+                default_headers={
+                    "User-Agent": user_agent,
+                    "x-opencode-session": self.session_id,
+                },
+            )
 
     async def chat(
-        self, messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None = None
+        self,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]] | None = None,
+        *,
+        session_id: str | None = None,
     ) -> ChatResponse:
-        kwargs: dict[str, Any] = {"model": self.model, "messages": messages}
+        kwargs: dict[str, Any] = {
+            "model": self.model,
+            "messages": messages,
+            "extra_headers": {"x-opencode-session": session_id or self.session_id},
+        }
         if tools:
             kwargs["tools"] = tools
         response = await self._client.chat.completions.create(**kwargs)

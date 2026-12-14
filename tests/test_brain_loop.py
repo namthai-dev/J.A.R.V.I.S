@@ -23,8 +23,10 @@ class FakeLLM:
         self.error = error
         self.calls = []
 
-    async def chat(self, messages, tools=None):
-        self.calls.append({"messages": copy.deepcopy(messages), "tools": tools})
+    async def chat(self, messages, tools=None, session_id=None):
+        self.calls.append(
+            {"messages": copy.deepcopy(messages), "tools": tools, "session_id": session_id}
+        )
         if self.error is not None:
             raise self.error
         if not self.responses:
@@ -165,6 +167,8 @@ async def test_cycle_executes_tool_and_writes_audit(env):
     assert brain.tools.chain_depth == 0
 
     first_call = llm.calls[0]
+    assert first_call["session_id"] == f"brain-{summary['cycle_id']}"
+    assert llm.calls[1]["session_id"] == f"brain-{summary['cycle_id']}"
     assert first_call["messages"][0]["role"] == "system"
     assert first_call["messages"][1]["role"] == "user"
     assert "example_news" in first_call["messages"][1]["content"]
