@@ -1,8 +1,9 @@
 id: github_ai_repos
-name: GitHub Active AI Repositories
+name: GitHub Tech Repositories
 enabled: true
 schedule: "0 */12 * * *"
 mode: api
+dedupe_fields: [url]
 
 api:
   base_url: https://api.github.com
@@ -17,10 +18,14 @@ api:
         q: "topic:ai stars:>500"
         sort: updated
         order: desc
-        per_page: 20
+        per_page: 30
       headers:
         User-Agent: jarvis/0.1.0
         Accept: application/vnd.github+json
+      incremental:
+        param: q
+        template: "{base} pushed:>{since_date}"
+        overlap_seconds: 3600
       extract:
         records_path: $.items
         fields:
@@ -33,3 +38,92 @@ api:
           topics: $.topics
           owner: $.owner.login
           updated_at: $.updated_at
+          created_at: $.created_at
+
+    - name: llm_repos
+      method: GET
+      path: /search/repositories
+      params:
+        q: "topic:llm stars:>300"
+        sort: updated
+        order: desc
+        per_page: 30
+      headers:
+        User-Agent: jarvis/0.1.0
+        Accept: application/vnd.github+json
+      incremental:
+        param: q
+        template: "{base} pushed:>{since_date}"
+        overlap_seconds: 3600
+      extract:
+        records_path: $.items
+        fields:
+          name: $.full_name
+          url: $.html_url
+          description: $.description
+          stars: $.stargazers_count
+          forks: $.forks_count
+          language: $.language
+          topics: $.topics
+          owner: $.owner.login
+          updated_at: $.updated_at
+          created_at: $.created_at
+
+    - name: security_repos
+      method: GET
+      path: /search/repositories
+      params:
+        q: "topic:security stars:>500"
+        sort: updated
+        order: desc
+        per_page: 30
+      headers:
+        User-Agent: jarvis/0.1.0
+        Accept: application/vnd.github+json
+      incremental:
+        param: q
+        template: "{base} pushed:>{since_date}"
+        overlap_seconds: 3600
+      extract:
+        records_path: $.items
+        fields:
+          name: $.full_name
+          url: $.html_url
+          description: $.description
+          stars: $.stargazers_count
+          forks: $.forks_count
+          language: $.language
+          topics: $.topics
+          owner: $.owner.login
+          updated_at: $.updated_at
+          created_at: $.created_at
+
+    - name: devtools_repos
+      method: GET
+      path: /search/repositories
+      params:
+        q: "topic:developer-tools stars:>300"
+        sort: updated
+        order: desc
+        per_page: 30
+      headers:
+        User-Agent: jarvis/0.1.0
+        Accept: application/vnd.github+json
+      incremental:
+        param: q
+        template: "{base} pushed:>{since_date}"
+        overlap_seconds: 3600
+      extract:
+        records_path: $.items
+        fields:
+          name: $.full_name
+          url: $.html_url
+          description: $.description
+          stars: $.stargazers_count
+          forks: $.forks_count
+          language: $.language
+          topics: $.topics
+          owner: $.owner.login
+          updated_at: $.updated_at
+          created_at: $.created_at
+

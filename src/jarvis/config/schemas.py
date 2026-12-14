@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import string
 from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
 
@@ -105,6 +106,54 @@ class ExtractSpec(BaseModel):
         return fields
 
 
+ALLOWED_INCREMENTAL_PLACEHOLDERS = {"since_unix", "since_iso", "since_date", "base"}
+
+
+class PaginationConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    param: str = Field(default="page", min_length=1)
+    start_page: int = Field(default=1, ge=0)
+    max_pages: int = Field(default=1, ge=1, le=50)
+    stop_on_empty: bool = True
+
+
+class IncrementalConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    param: str = Field(min_length=1)
+    template: str = Field(min_length=1)
+    overlap_seconds: int = Field(default=0, ge=0, le=604800)
+
+    @field_validator("template")
+    @classmethod
+    def _validate_template(cls, value: str) -> str:
+        try:
+            parsed = list(string.Formatter().parse(value))
+        except ValueError as exc:
+            raise ValueError(f"invalid incremental template: {exc}") from exc
+        placeholders: list[str] = []
+        for _, field_name, format_spec, conversion in parsed:
+            if field_name is None:
+                continue
+            if not field_name:
+                raise ValueError("incremental template contains an empty placeholder")
+            if format_spec or conversion:
+                raise ValueError(
+                    "incremental template placeholders must be plain names "
+                    "like {since_unix}"
+                )
+            placeholders.append(field_name)
+        if not placeholders:
+            raise ValueError("incremental template must contain at least one placeholder")
+        unknown = sorted(set(placeholders) - ALLOWED_INCREMENTAL_PLACEHOLDERS)
+        if unknown:
+            raise ValueError(
+                f"unknown incremental template placeholder(s): {', '.join(unknown)}"
+            )
+        return value
+
+
 class EndpointConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -115,6 +164,8 @@ class EndpointConfig(BaseModel):
     headers: dict[str, str] = Field(default_factory=dict)
     auth: AuthConfig | None = None
     extract: ExtractSpec
+    pagination: PaginationConfig | None = None
+    incremental: IncrementalConfig | None = None
 
 
 class ApiConfig(BaseModel):
@@ -165,8 +216,22 @@ class SourceConfig(BaseModel):
     enabled: bool = True
     schedule: str = "0 * * * *"
     mode: Literal["api", "browser", "auto"]
+    dedupe_fields: list[str] = Field(default_factory=list)
     api: ApiConfig | None = None
     browser: BrowserConfig | None = None
+
+    @field_validator("dedupe_fields")
+    @classmethod
+    def _validate_dedupe_fields(cls, fields: list[str]) -> list[str]:
+        cleaned: list[str] = []
+        for field in fields:
+            name = field.strip()
+            if not name:
+                raise ValueError("dedupe_fields entries must not be empty")
+            if name in cleaned:
+                raise ValueError(f"duplicate dedupe field: {name}")
+            cleaned.append(name)
+        return cleaned
 
     @field_validator("schedule")
     @classmethod
@@ -196,6 +261,22 @@ class BrainSettings(BaseModel):
     on_worker_complete: bool = True
     max_chain_depth: int = Field(default=5, ge=0)
     cooldown_seconds: float = Field(default=30.0, ge=0)
+    max_sources: int = Field(default=12, ge=1, le=100)
+    discovery_topics: list[str] = Field(
+        default_factory=lambda: [
+            "ai",
+            "machine learning",
+            "security",
+            "systems programming",
+            "web development",
+            "developer tools",
+        ]
+    )
+
+    @field_validator("discovery_topics")
+    @classmethod
+    def _validate_discovery_topics(cls, topics: list[str]) -> list[str]:
+        return [topic.strip() for topic in topics if topic.strip()]
 
     @field_validator("base_url")
     @classmethod

@@ -3,15 +3,19 @@
 from __future__ import annotations
 
 import inspect
+import json
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import httpx
+import jsonpath_ng
 import yaml
 from pydantic import ValidationError
 
+from jarvis.brain.client import JARVIS_USER_AGENT
 from jarvis.config.loader import (
     ConfigError,
     delete_source,
@@ -145,6 +149,31 @@ TOOL_SPECS: dict[str, ToolSpec] = {
         "Patch global settings (deep-merged into config/jarvis.yml), validate, and save.",
         {"patch": {**_OBJECT, "description": "Partial settings to merge."}},
         ("patch",),
+    ),
+    "discover_urls": ToolSpec(
+        "Search Hacker News and GitHub for public URLs, tools, and API resources matching "
+        "a query (useful for discovering new tech data sources).",
+        {
+            "query": _STRING,
+            "limit": {
+                **_INTEGER,
+                "description": "Maximum candidates to return (default 8, max 20).",
+            },
+        },
+        ("query",),
+    ),
+    "probe_endpoint": ToolSpec(
+        "Fetch a public HTTP(S) URL to inspect status, content type, and a preview of the "
+        "response, and optionally test a JSONPath expression before configuring a source.",
+        {
+            "url": _STRING,
+            "params": {**_OBJECT, "description": "Optional query parameters to send."},
+            "jsonpath": {
+                **_STRING,
+                "description": "Optional JSONPath to evaluate against a JSON response.",
+            },
+        },
+        ("url",),
     ),
 }
 
@@ -334,12 +363,18 @@ class ControlTools:
             raise ValueError(
                 f"source {source.id!r} already exists; use update_worker to modify it"
             )
+        settings = load_settings(self.config_dir)
+        if len(existing_ids) >= settings.brain.max_sources:
+            raise ValueError(
+                f"source limit reached: max_sources is {settings.brain.max_sources}; "
+                "remove or replace a source instead of adding another"
+            )
         path = save_source(self.config_dir, source)
 
         spawned: list[dict[str, Any]] = []
         warning: str | None = None
         if source.enabled:
-            instances = load_settings(self.config_dir).workers.default_instances
+            instances = settings.workers.default_instances
             if instances > 0:
                 try:
                     spawned = await self._call_supervisor(
@@ -425,3 +460,182 @@ class ControlTools:
             "settings": settings.model_dump(mode="json"),
             "warning": warning,
         }
+
+    # ---- discovery tools -------------------------------------------------
+
+    async def _tool_discover_urls(self, query: str, limit: int = 8) -> dict[str, Any]:
+        if not isinstance(query, str) or not query.strip():
+            raise ValueError("query must be a non-empty string")
+        limit = max(1, min(int(limit), 20))
+        headers = {"User-Agent": JARVIS_USER_AGENT, "Accept": "application/json"}
+        hn_candidates: list[dict[str, Any]] = []
+        gh_candidates: list[dict[str, Any]] = []
+        errors: list[str] = []
+        async with httpx.AsyncClient(
+            timeout=httpx.Timeout(15.0), headers=headers, follow_redirects=True
+        ) as client:
+            try:
+                response = await client.get(
+                    "https://hn.algolia.com/api/v1/search",
+                    params={
+                        "query": query,
+                        "tags": "story",
+                        "hitsPerPage": min(limit, 10),
+                    },
+                )
+                if response.status_code >= 400:
+                    raise RuntimeError(f"HTTP {response.status_code}")
+                payload = response.json()
+                for hit in payload.get("hits", [])[:limit]:
+                    title = hit.get("title")
+                    url = hit.get("url") or (
+                        f"https://news.ycombinator.com/item?id={hit.get('objectID')}"
+                    )
+                    if not title or not url:
+                        continue
+                    hn_candidates.append(
+                        {
+                            "source": "hacker_news",
+                            "title": title,
+                            "url": url,
+                            "description": None,
+                            "homepage": None,
+                            "points": hit.get("points"),
+                            "stars": None,
+                            "language": None,
+                            "created_at": hit.get("created_at"),
+                            "author": hit.get("author"),
+                        }
+                    )
+            except Exception as exc:
+                errors.append(f"hacker_news: {type(exc).__name__}: {exc}")
+            try:
+                response = await client.get(
+                    "https://api.github.com/search/repositories",
+                    params={
+                        "q": query,
+                        "sort": "stars",
+                        "order": "desc",
+                        "per_page": min(limit, 10),
+                    },
+                )
+                if response.status_code >= 400:
+                    raise RuntimeError(f"HTTP {response.status_code}")
+                payload = response.json()
+                for item in payload.get("items", [])[:limit]:
+                    name = item.get("full_name")
+                    url = item.get("html_url")
+                    if not name or not url:
+                        continue
+                    gh_candidates.append(
+                        {
+                            "source": "github",
+                            "title": name,
+                            "url": url,
+                            "description": item.get("description"),
+                            "homepage": item.get("homepage") or None,
+                            "points": None,
+                            "stars": item.get("stargazers_count"),
+                            "language": item.get("language"),
+                            "created_at": None,
+                            "author": None,
+                        }
+                    )
+            except Exception as exc:
+                errors.append(f"github: {type(exc).__name__}: {exc}")
+
+        interleaved: list[dict[str, Any]] = []
+        for index in range(max(len(hn_candidates), len(gh_candidates))):
+            if index < len(hn_candidates):
+                interleaved.append(hn_candidates[index])
+            if index < len(gh_candidates):
+                interleaved.append(gh_candidates[index])
+        seen: set[str] = set()
+        candidates: list[dict[str, Any]] = []
+        for candidate in interleaved:
+            url = str(candidate["url"])
+            if url in seen:
+                continue
+            seen.add(url)
+            candidates.append(candidate)
+            if len(candidates) >= limit:
+                break
+        return {"query": query, "candidates": candidates, "errors": errors}
+
+    async def _tool_probe_endpoint(
+        self,
+        url: str,
+        params: dict[str, Any] | None = None,
+        jsonpath: str | None = None,
+    ) -> dict[str, Any]:
+        if not isinstance(url, str) or not url.startswith(("http://", "https://")):
+            raise ValueError("url must start with http:// or https://")
+        if params is not None and not isinstance(params, dict):
+            raise ValueError("params must be an object")
+        expression = None
+        if jsonpath is not None:
+            try:
+                expression = jsonpath_ng.parse(jsonpath)
+            except Exception as exc:
+                raise ValueError(f"invalid JSONPath expression: {jsonpath!r} ({exc})") from exc
+        headers = {
+            "User-Agent": JARVIS_USER_AGENT,
+            "Accept": "application/json, text/plain;q=0.9, */*;q=0.8",
+        }
+        try:
+            async with httpx.AsyncClient(
+                timeout=httpx.Timeout(15.0), headers=headers, follow_redirects=True
+            ) as client:
+                response = await client.get(url, params=params or None)
+        except httpx.HTTPError as exc:
+            raise ValueError(f"request failed: {exc.__class__.__name__}: {exc}") from exc
+
+        result: dict[str, Any] = {
+            "url": str(response.url),
+            "status_code": response.status_code,
+            "content_type": response.headers.get("content-type", ""),
+        }
+        parsed_json: Any = None
+        is_json = False
+        try:
+            parsed_json = response.json()
+            is_json = True
+        except ValueError:
+            pass
+        if is_json:
+            if isinstance(parsed_json, list):
+                result["top_level"] = "array"
+                result["item_count"] = len(parsed_json)
+                sample: Any = parsed_json[:1]
+                if parsed_json and isinstance(parsed_json[0], dict):
+                    result["sample_keys"] = sorted(parsed_json[0].keys())[:50]
+            elif isinstance(parsed_json, dict):
+                result["top_level"] = "object"
+                result["keys"] = sorted(parsed_json.keys())[:50]
+                sample = parsed_json
+            else:
+                result["top_level"] = type(parsed_json).__name__
+                sample = parsed_json
+            result["preview"] = json.dumps(
+                sample, ensure_ascii=False, default=str
+            )[:3000]
+            if expression is not None:
+                matches = expression.find(parsed_json)
+                result["jsonpath"] = {
+                    "expression": jsonpath,
+                    "match_count": len(matches),
+                    "preview": json.dumps(
+                        [match.value for match in matches[:2]],
+                        ensure_ascii=False,
+                        default=str,
+                    )[:1500],
+                }
+        else:
+            result["preview"] = response.text[:2000]
+            if expression is not None:
+                result["jsonpath"] = {
+                    "expression": jsonpath,
+                    "match_count": 0,
+                    "error": "response is not JSON",
+                }
+        return result

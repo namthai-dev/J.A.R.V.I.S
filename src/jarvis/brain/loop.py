@@ -28,19 +28,47 @@ SYSTEM_PROMPT = """\
 You are the J.A.R.V.I.S brain, the autonomous operator of a personal data-collection system.
 Sources are declared as YAML files in config/sources/*.yml. Independent worker processes
 (managed by a supervisor process) crawl those sources on schedule via HTTP APIs or a
-browser agent, normalize and deduplicate records into data/records, and write run logs and
-raw captures under data/runs and data/raw.
+browser agent, normalize and deduplicate/upsert records into data/records, and write run
+logs and raw captures under data/runs and data/raw.
 
 Every wake-up you should:
 1. Observe — review the system observation supplied below and use inspect tools when you
    need more detail (runs, logs, records, configs, processes).
 2. Analyze — look for failed or empty runs, broken extraction mappings or schedules, stale
-   or disabled sources, missing sources the user needs, crashed or missing workers, and
-   configuration mistakes.
+   or disabled sources, low new-item yield (re-crawling the same top lists), crashed or
+   missing workers, configuration mistakes, and coverage gaps in the discovery topics.
 3. Act — use the control tools to repair or extend the system: update or add source YAML,
    change settings, trigger crawls, spawn/restart/scale/stop workers.
 4. Respond — finish with a concise summary of what you found and what you did, without
    calling further tools.
+
+Supported source-config fields (use ONLY these; do not invent others):
+- top-level: id, name, enabled, schedule (5-field cron), mode (api|browser|auto),
+  dedupe_fields (list of extracted field names forming a stable identity; records with the
+  same identity are updated in place instead of appended again), api, browser.
+- api: base_url, endpoints, timeout_seconds, max_retries, rate_limit_per_second.
+- endpoint: name, method (GET|POST), path, params, headers, auth,
+  extract {records_path, fields}, pagination {param, start_page, max_pages, stop_on_empty},
+  incremental {param, template, overlap_seconds}. Incremental template placeholders:
+  {since_unix}, {since_iso}, {since_date}, {base}. On the first run (no stored cursor)
+  the endpoint's base params are used unchanged.
+- browser: start_url, goal, credentials_env, output_schema,
+  guardrails {allowed_domains, max_steps, respect_robots_txt}.
+
+Coverage and discovery:
+- Watch for sources that yield few genuinely new items across runs. Prefer identity-based
+  dedupe_fields, pagination, and time-window incremental queries so repeated crawls find
+  new items instead of re-fetching the same top list.
+- Configured discovery topics are in the observation under settings.discovery_topics.
+  On timer-triggered cycles (and when coverage looks narrow), spend a small budget using
+  discover_urls with one of those topics to find candidate public tech data sources/URLs.
+  Verify promising candidates with probe_endpoint (including JSONPath tests) before adding
+  them. At most one or two new sources per cycle, and never exceed the source limit
+  configured in settings.brain.max_sources.
+- Only add public, unauthenticated, ToS-friendly JSON APIs with sensible schedules and
+  rate limits. Never invent config keys. If a tool returns a validation error, correct it
+  using only the documented fields above; if a feature is unsupported, stop and mention
+  the limitation instead of guessing more keys.
 
 Guidelines:
 - Fix root causes in source configuration rather than repeatedly triggering failing workers.
@@ -173,6 +201,7 @@ class Brain:
             "tool_calls": 0,
             "final_content": None,
             "error": None,
+            "warning": None,
             "audit_path": str(audit_path),
         }
 
@@ -194,6 +223,7 @@ class Brain:
                 error=None,
                 iterations=0,
                 tool_calls=0,
+                warning=None,
             )
 
         self.logger.info(
@@ -219,6 +249,7 @@ class Brain:
         final_content: str | None = None
         status = "ok"
         error: str | None = None
+        warning: str | None = None
 
         try:
             self.tools.chain_depth = chain_depth
@@ -304,6 +335,7 @@ class Brain:
                     f"Reached max tool iterations ({self.max_tool_iterations}) "
                     "without completing the cycle."
                 )
+                warning = "max_tool_iterations_reached"
                 self.auditor.log(
                     cycle_id,
                     {"type": "max_tool_iterations", "limit": self.max_tool_iterations},
@@ -322,6 +354,7 @@ class Brain:
             error=error,
             iterations=iterations,
             tool_calls=tool_calls_total,
+            warning=warning,
         )
 
     def _finish_summary(
@@ -334,6 +367,7 @@ class Brain:
         error: str | None,
         iterations: int,
         tool_calls: int,
+        warning: str | None = None,
     ) -> dict[str, Any]:
         finished_at = datetime.now(UTC)
         duration = round(max(0.0, (finished_at - started_at).total_seconds()), 3)
@@ -345,6 +379,7 @@ class Brain:
             tool_calls=tool_calls,
             final_content=final_content,
             error=error,
+            warning=warning,
         )
         cycle_id = summary["cycle_id"]
         self.auditor.log(
@@ -356,6 +391,7 @@ class Brain:
                 "iterations": iterations,
                 "tool_calls": tool_calls,
                 "error": error,
+                "warning": warning,
             },
         )
         self.auditor.append_index(summary)

@@ -16,6 +16,7 @@ from jarvis.logging_config import get_json_logger
 from jarvis.pipeline.normalize import make_record
 from jarvis.pipeline.store import FilesystemStore
 from jarvis.runs import RunStore
+from jarvis.state import StateStore
 
 BrowserFactory = Callable[[SourceConfig], Any]
 RunCallback = Callable[[dict[str, Any]], Any]
@@ -43,6 +44,7 @@ class CrawlRunner:
         self.on_run_complete = on_run_complete
         self.run_store = run_store or RunStore(self.data_dir)
         self.store = store or FilesystemStore(self.data_dir)
+        self.state_store = StateStore(self.data_dir)
         self.now = now or (lambda: datetime.now(UTC))
 
     async def run(
@@ -70,6 +72,7 @@ class CrawlRunner:
             "duration_seconds": None,
             "records_found": 0,
             "records_stored": 0,
+            "records_updated": 0,
             "records_duplicates": 0,
             "error": None,
             "fallback_reason": None,
@@ -108,12 +111,14 @@ class CrawlRunner:
                         run_id=run_id,
                         collected_at=collected_at,
                         via=result.via,
+                        dedupe_fields=source.dedupe_fields,
                     )
                     for record in result.records
                     if isinstance(record, dict)
                 ]
                 store_result = self.store.store(envelopes)
                 summary["records_stored"] = store_result.new
+                summary["records_updated"] = store_result.updated
                 summary["records_duplicates"] = store_result.duplicates
                 raw_path = self.run_store.save_raw(source.id, run_id, result.raw)
                 summary["raw_path"] = str(raw_path)
@@ -121,6 +126,7 @@ class CrawlRunner:
                 logger.info(
                     "records_stored",
                     records_stored=store_result.new,
+                    records_updated=store_result.updated,
                     records_duplicates=store_result.duplicates,
                 )
             except Exception as exc:  # a failed crawl is recorded, not fatal to the worker
@@ -145,6 +151,7 @@ class CrawlRunner:
                 run_id=run_id,
                 status=summary["status"],
                 records_stored=summary["records_stored"],
+                records_updated=summary["records_updated"],
                 records_duplicates=summary["records_duplicates"],
                 error=summary["error"],
             )
@@ -159,19 +166,23 @@ class CrawlRunner:
         self, source: SourceConfig, logger: Any
     ) -> tuple[CrawlResult, str | None]:
         if source.mode == "api":
-            return await ApiCrawler(source, env=self.env).crawl(), None
+            return await ApiCrawler(
+                source, env=self.env, state_store=self.state_store
+            ).crawl(), None
         if source.mode == "browser":
             return await self._crawl_with_browser(source), None
 
         # auto mode: try API first, fall back to browser agent on error or zero records
         try:
-            api_result = await ApiCrawler(source, env=self.env).crawl()
+            api_result = await ApiCrawler(
+                source, env=self.env, state_store=self.state_store
+            ).crawl()
         except CrawlError as exc:
             reason = f"api failed: {exc}"
             logger.warning("fallback_to_browser", reason=reason)
             return await self._crawl_with_browser(source), reason
 
-        if api_result.records:
+        if api_result.records or api_result.incremental_applied:
             return api_result, None
 
         reason = "api produced zero records"

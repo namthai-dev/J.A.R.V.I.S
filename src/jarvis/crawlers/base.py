@@ -39,3 +39,4 @@ class CrawlResult:
     records: list[dict[str, Any]]
     raw: list[RawCapture] = field(default_factory=list)
     via: str = "api"
+    incremental_applied: bool = False
