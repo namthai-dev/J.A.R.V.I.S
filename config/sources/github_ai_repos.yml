@@ -38,7 +38,7 @@ api:
         url: $.html_url
     incremental:
       param: q
-      template: '{base} pushed:>{since_date}'
+      template: '{base} pushed:>={since_date}'
       overlap_seconds: 7200
   - name: llm_repos
     method: GET
@@ -70,7 +70,7 @@ api:
         url: $.html_url
     incremental:
       param: q
-      template: '{base} pushed:>{since_date}'
+      template: '{base} pushed:>={since_date}'
       overlap_seconds: 7200
   - name: security_repos
     method: GET
@@ -102,7 +102,7 @@ api:
         url: $.html_url
     incremental:
       param: q
-      template: '{base} pushed:>{since_date}'
+      template: '{base} pushed:>={since_date}'
       overlap_seconds: 7200
   - name: devtools_repos
     method: GET
@@ -134,7 +134,7 @@ api:
         url: $.html_url
     incremental:
       param: q
-      template: '{base} pushed:>{since_date}'
+      template: '{base} pushed:>={since_date}'
       overlap_seconds: 7200
   - name: systems_repos
     method: GET
@@ -166,7 +166,7 @@ api:
         url: $.html_url
     incremental:
       param: q
-      template: '{base} pushed:>{since_date}'
+      template: '{base} pushed:>={since_date}'
       overlap_seconds: 7200
   timeout_seconds: 20.0
   max_retries: 3

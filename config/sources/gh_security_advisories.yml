@@ -42,7 +42,7 @@ api:
     incremental:
       param: published
       template: '{since_date}..2099-12-31'
-      overlap_seconds: 86400
+      overlap_seconds: 21600
   - name: updated_advisories
     method: GET
     path: /advisories
@@ -77,7 +77,7 @@ api:
     incremental:
       param: updated
       template: '{since_date}..2099-12-31'
-      overlap_seconds: 86400
+      overlap_seconds: 21600
   timeout_seconds: 20.0
   max_retries: 4
   rate_limit_per_second: 0.15

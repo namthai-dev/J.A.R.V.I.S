@@ -59,8 +59,13 @@ Coverage and discovery:
 - Watch for sources that yield few genuinely new items across runs. Prefer identity-based
   dedupe_fields, pagination, and time-window incremental queries so repeated crawls find
   new items instead of re-fetching the same top list.
+- If a crawl run is duplicate-heavy (duplicates are at least half of found records, or it
+  stored zero new records), treat this as a coverage-gap signal instead of accepting it:
+  explore new sources or fresh queries using discovery tools, and add validated new
+  sources when room remains under max_sources. If new_sources_allowed is 0, expand
+  existing sources with additional queries/endpoints/tags instead.
 - Configured discovery topics are in the observation under settings.discovery_topics.
-  On timer-triggered cycles (and when coverage looks narrow), spend a small budget using
+  On timer-triggered cycles and duplicate-heavy runs, spend a small budget using
   discover_urls with one of those topics to find candidate public tech data sources/URLs.
   Verify promising candidates with probe_endpoint (including JSONPath tests) before adding
   them. Stay within settings.brain.max_discovery_calls_per_cycle discover_urls/probe_endpoint
@@ -83,12 +88,59 @@ Guidelines:
 """
 
 
+DUPLICATE_RATE_THRESHOLD = 0.5
+
+
+def _is_duplicate_heavy(run: dict[str, Any]) -> bool:
+    found = int(run.get("records_found") or 0)
+    duplicates = int(run.get("records_duplicates") or 0)
+    stored = int(run.get("records_stored") or 0)
+    if found < 5:
+        return False
+    return duplicates / found >= DUPLICATE_RATE_THRESHOLD or stored == 0
+
+
+def build_coverage(
+    recent_runs: list[dict[str, Any]], *, source_count: int, max_sources: int
+) -> dict[str, Any]:
+    latest_by_source: dict[str, dict[str, Any]] = {}
+    for run in recent_runs:
+        source_id = run.get("source_id")
+        if source_id and source_id not in latest_by_source:
+            latest_by_source[source_id] = run
+    yields: dict[str, dict[str, Any]] = {}
+    duplicate_heavy: list[str] = []
+    for source_id, run in latest_by_source.items():
+        found = int(run.get("records_found") or 0)
+        stored = int(run.get("records_stored") or 0)
+        updated = int(run.get("records_updated") or 0)
+        duplicates = int(run.get("records_duplicates") or 0)
+        yields[source_id] = {
+            "run_id": run.get("run_id"),
+            "records_found": found,
+            "records_stored": stored,
+            "records_updated": updated,
+            "records_duplicates": duplicates,
+            "duplicate_rate": round(duplicates / found, 3) if found else None,
+            "new_item_rate": round(stored / found, 3) if found else None,
+        }
+        if _is_duplicate_heavy(run):
+            duplicate_heavy.append(source_id)
+    return {
+        "latest_run_yield": yields,
+        "duplicate_heavy_sources": sorted(duplicate_heavy),
+        "sources_configured": source_count,
+        "max_sources": max_sources,
+        "new_sources_allowed": max(0, max_sources - source_count),
+    }
+
+
 def build_user_prompt(
     *, reason: str, events: list[dict[str, Any]], chain_depth: int, observation: dict[str, Any]
 ) -> str:
     events_text = json.dumps(events, ensure_ascii=False, indent=2, default=str)
     observation_text = json.dumps(observation, ensure_ascii=False, indent=2, default=str)
-    return (
+    prompt = (
         f"You are waking up for a cycle.\n"
         f"Trigger: {reason}. Chain depth: {chain_depth}.\n"
         f"Completed worker events: {events_text}\n\n"
@@ -96,6 +148,32 @@ def build_user_prompt(
         "Analyze the system state, take any needed actions with the tools, and then reply "
         "with a concise summary of what you found and did."
     )
+    flagged_events = [event for event in events if _is_duplicate_heavy(event)]
+    if flagged_events:
+        details = ", ".join(
+            f"{event.get('source_id')} ({event.get('records_duplicates')} duplicates / "
+            f"{event.get('records_found')} found, {event.get('records_stored')} new)"
+            for event in flagged_events
+        )
+        prompt += (
+            f"\n\nCoverage signal: duplicate-heavy crawl(s) detected: {details}. "
+            "Treat this as a coverage gap: use discover_urls and probe_endpoint to explore "
+            "new data sources/URLs (or add fresh queries/endpoints/tags to existing "
+            "sources) and add validated new sources when room remains under max_sources."
+        )
+    else:
+        duplicate_sources = (
+            observation.get("coverage", {}).get("duplicate_heavy_sources", [])
+            if isinstance(observation, dict)
+            else []
+        )
+        if duplicate_sources:
+            prompt += (
+                "\n\nCoverage signal: latest runs are duplicate-heavy for: "
+                f"{', '.join(duplicate_sources)}. Explore new sources or fresh queries "
+                "with discover_urls/probe_endpoint instead of accepting the duplicates."
+            )
+    return prompt
 
 
 async def build_observation(
@@ -136,7 +214,15 @@ async def build_observation(
     except Exception as exc:
         observation["record_counts-error"] = str(exc)
 
-    observation["recent_runs"] = run_store.recent_runs(limit=10)
+    recent_runs = run_store.recent_runs(limit=20)
+    observation["recent_runs"] = recent_runs
+    configured_sources = observation.get("sources")
+    source_count = len(configured_sources) if isinstance(configured_sources, list) else 0
+    observation["coverage"] = build_coverage(
+        recent_runs,
+        source_count=source_count,
+        max_sources=settings.brain.max_sources,
+    )
     return observation
 
 

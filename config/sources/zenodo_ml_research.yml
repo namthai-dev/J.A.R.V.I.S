@@ -1,0 +1,109 @@
+id: zenodo_ml_research
+name: Zenodo Recent Machine Learning Research Records
+enabled: true
+schedule: 35 */12 * * *
+mode: api
+dedupe_fields:
+- record_id
+api:
+  base_url: https://zenodo.org/api
+  endpoints:
+  - name: ml_records
+    method: GET
+    path: /records
+    params:
+      q: machine learning artificial intelligence
+      sort: newest
+      size: 20
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      records_path: $.hits.hits
+      fields:
+        record_id: $.id
+        doi: $.doi
+        doi_url: $.doi_url
+        title: $.metadata.title
+        publication_date: $.metadata.publication_date
+        created: $.created
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+  - name: ai_records
+    method: GET
+    path: /records
+    params:
+      q: artificial intelligence deep learning
+      sort: newest
+      size: 20
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      records_path: $.hits.hits
+      fields:
+        record_id: $.id
+        doi: $.doi
+        doi_url: $.doi_url
+        title: $.metadata.title
+        publication_date: $.metadata.publication_date
+        created: $.created
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+  - name: security_records
+    method: GET
+    path: /records
+    params:
+      q: machine learning security
+      sort: newest
+      size: 20
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      records_path: $.hits.hits
+      fields:
+        record_id: $.id
+        doi: $.doi
+        doi_url: $.doi_url
+        title: $.metadata.title
+        publication_date: $.metadata.publication_date
+        created: $.created
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+  - name: nlp_records
+    method: GET
+    path: /records
+    params:
+      q: natural language processing large language model
+      sort: newest
+      size: 20
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      records_path: $.hits.hits
+      fields:
+        record_id: $.id
+        doi: $.doi
+        doi_url: $.doi_url
+        title: $.metadata.title
+        publication_date: $.metadata.publication_date
+        created: $.created
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+  timeout_seconds: 20.0
+  max_retries: 2
+  rate_limit_per_second: 0.5
