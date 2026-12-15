@@ -36,6 +36,7 @@ api:
       sort: createdAt
       direction: -1
       limit: 50
+      pipeline_tag: text-generation
     headers:
       User-Agent: jarvis/0.1.0
       Accept: application/json

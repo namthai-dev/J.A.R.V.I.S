@@ -63,8 +63,11 @@ Coverage and discovery:
   On timer-triggered cycles (and when coverage looks narrow), spend a small budget using
   discover_urls with one of those topics to find candidate public tech data sources/URLs.
   Verify promising candidates with probe_endpoint (including JSONPath tests) before adding
-  them. At most one or two new sources per cycle, and never exceed the source limit
-  configured in settings.brain.max_sources.
+  them. Stay within settings.brain.max_discovery_calls_per_cycle discover_urls/probe_endpoint
+  calls per cycle (default 8); after verifying candidates, add at most one or two sources
+  and trigger a newly added source at most once to validate it. Do not re-trigger
+  already-healthy workers during discovery cycles. If the discovery budget is exhausted,
+  stop probing and summarize. Never exceed settings.brain.max_sources.
 - Only add public, unauthenticated, ToS-friendly JSON APIs with sensible schedules and
   rate limits. Never invent config keys. If a tool returns a validation error, correct it
   using only the documented fields above; if a feature is unsupported, stop and mention
@@ -174,6 +177,7 @@ class Brain:
         self._server: IPCServer | None = None
         self._timer_task: asyncio.Task[Any] | None = None
         self._timer_interval: float | None = None
+        self._discovery_calls_this_cycle = 0
 
     # ---- cycle execution -------------------------------------------------
 
@@ -185,6 +189,7 @@ class Brain:
         chain_depth: int = 0,
     ) -> dict[str, Any]:
         events = list(events or [])
+        self._discovery_calls_this_cycle = 0
         cycle_id = self.auditor.new_cycle_id()
         started_at = datetime.now(UTC)
         audit_path = self.auditor.audit_path(cycle_id)
@@ -199,6 +204,7 @@ class Brain:
             "duration_seconds": None,
             "iterations": 0,
             "tool_calls": 0,
+            "discovery_calls": 0,
             "final_content": None,
             "error": None,
             "warning": None,
@@ -346,6 +352,7 @@ class Brain:
             self.auditor.log(cycle_id, {"type": "cycle_failed", "error": error})
             self.logger.error("cycle_failed", cycle_id=cycle_id, error=error)
 
+        summary["discovery_calls"] = self._discovery_calls_this_cycle
         return self._finish_summary(
             summary,
             started_at=started_at,
@@ -390,6 +397,7 @@ class Brain:
                 "final_content": final_content,
                 "iterations": iterations,
                 "tool_calls": tool_calls,
+                "discovery_calls": summary.get("discovery_calls", 0),
                 "error": error,
                 "warning": warning,
             },
@@ -412,7 +420,21 @@ class Brain:
             payload = {"error": f"invalid JSON arguments for {call.name}: {call.parse_error}"}
         elif call.name not in self.tools.tool_names():
             payload = {"error": f"unknown tool: {call.name}"}
+        elif (
+            call.name in {"discover_urls", "probe_endpoint"}
+            and self._discovery_calls_this_cycle
+            >= self.settings.brain.max_discovery_calls_per_cycle
+        ):
+            payload = {
+                "error": (
+                    "discovery budget exhausted for this cycle "
+                    f"(max {self.settings.brain.max_discovery_calls_per_cycle} "
+                    "discover_urls/probe_endpoint calls); finish with a summary."
+                )
+            }
         else:
+            if call.name in {"discover_urls", "probe_endpoint"}:
+                self._discovery_calls_this_cycle += 1
             try:
                 payload = await self.tools.call(call.name, call.arguments)
             except Exception as exc:

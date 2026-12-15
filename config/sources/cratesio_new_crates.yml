@@ -1,0 +1,84 @@
+id: cratesio_new_crates
+name: crates.io New & Notable Rust Crates
+enabled: true
+schedule: 10 */8 * * *
+mode: api
+dedupe_fields:
+- crate_id
+api:
+  base_url: https://crates.io/api/v1
+  endpoints:
+  - name: new_crates
+    method: GET
+    path: /crates
+    params:
+      sort: new
+      per_page: 50
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      records_path: $.crates
+      fields:
+        crate_id: $.id
+        name: $.name
+        description: $.description
+        max_version: $.max_version
+        downloads: $.downloads
+        recent_downloads: $.recent_downloads
+        created_at: $.created_at
+        updated_at: $.updated_at
+        repository: $.repository
+        homepage: $.homepage
+        documentation: $.documentation
+  - name: new_cli_tools
+    method: GET
+    path: /crates
+    params:
+      category: command-line-utilities
+      sort: new
+      per_page: 30
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      records_path: $.crates
+      fields:
+        crate_id: $.id
+        name: $.name
+        description: $.description
+        max_version: $.max_version
+        downloads: $.downloads
+        recent_downloads: $.recent_downloads
+        created_at: $.created_at
+        updated_at: $.updated_at
+        repository: $.repository
+        homepage: $.homepage
+        documentation: $.documentation
+  - name: new_embedded_crates
+    method: GET
+    path: /crates
+    params:
+      category: embedded
+      sort: new
+      per_page: 30
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      records_path: $.crates
+      fields:
+        crate_id: $.id
+        name: $.name
+        description: $.description
+        max_version: $.max_version
+        downloads: $.downloads
+        recent_downloads: $.recent_downloads
+        created_at: $.created_at
+        updated_at: $.updated_at
+        repository: $.repository
+        homepage: $.homepage
+        documentation: $.documentation
+  timeout_seconds: 20.0
+  max_retries: 3
+  rate_limit_per_second: 1.0

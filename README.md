@@ -378,6 +378,8 @@ All roadmap milestones are implemented:
 - The brain can research coverage gaps with `discover_urls` (Hacker News + GitHub search)
   and validate candidates with `probe_endpoint` (HTTP status/content preview/JSONPath
   tests) before adding new public JSON API sources. Total configured sources are capped by
-  `brain.max_sources` (default 12).
+  `brain.max_sources` (default 12). Per-cycle discovery calls are bounded by
+  `brain.max_discovery_calls_per_cycle` (default 8), and `brain.max_chain_depth`
+  limits self-triggered worker-completion chains.
 - Run in the background with `make up` and stop with `make down`; logs live under
   `data/logs/`.

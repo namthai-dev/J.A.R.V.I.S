@@ -1,0 +1,46 @@
+id: stackoverflow_questions
+name: Stack Overflow Recent Top Questions
+enabled: true
+schedule: 20 */6 * * *
+mode: api
+dedupe_fields:
+- question_id
+api:
+  base_url: https://api.stackexchange.com/2.3
+  endpoints:
+  - name: top_recent_questions
+    method: GET
+    path: /questions
+    params:
+      order: desc
+      pagesize: 100
+      site: stackoverflow
+      sort: creation
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      records_path: $.items
+      fields:
+        answer_count: $.answer_count
+        creation_date: $.creation_date
+        is_answered: $.is_answered
+        link: $.link
+        owner: $.owner.display_name
+        question_id: $.question_id
+        score: $.score
+        tags: $.tags
+        title: $.title
+        view_count: $.view_count
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: fromdate
+      template: '{since_unix}'
+      overlap_seconds: 3600
+  timeout_seconds: 30.0
+  max_retries: 2
+  rate_limit_per_second: 0.05

@@ -1,56 +1,56 @@
 id: hn_frontpage
 name: Hacker News Front Page & Rising Stories
 enabled: true
-schedule: "0 */6 * * *"
+schedule: 0 */6 * * *
 mode: api
-dedupe_fields: [object_id]
-
+dedupe_fields:
+- object_id
 api:
   base_url: https://hn.algolia.com/api/v1
-  timeout_seconds: 20
-  max_retries: 3
-  rate_limit_per_second: 2
   endpoints:
-    - name: front_page
-      method: GET
-      path: /search
-      params:
-        tags: front_page
-        hitsPerPage: 30
-      headers:
-        User-Agent: jarvis/0.1.0
-        Accept: application/json
-      extract:
-        records_path: $.hits
-        fields:
-          title: $.title
-          url: $.url
-          points: $.points
-          num_comments: $.num_comments
-          author: $.author
-          created_at: $.created_at
-          object_id: $.objectID
-    - name: rising_stories
-      method: GET
-      path: /search_by_date
-      params:
-        tags: story
-        numericFilters: "points>100"
-        hitsPerPage: 30
-      headers:
-        User-Agent: jarvis/0.1.0
-        Accept: application/json
-      incremental:
-        param: numericFilters
-        template: "{base},created_at_i>{since_unix}"
-        overlap_seconds: 300
-      extract:
-        records_path: $.hits
-        fields:
-          title: $.title
-          url: $.url
-          points: $.points
-          num_comments: $.num_comments
-          author: $.author
-          created_at: $.created_at
-          object_id: $.objectID
+  - name: front_page
+    method: GET
+    path: /search
+    params:
+      tags: front_page
+      hitsPerPage: 30
+    headers:
+      User-Agent: jarvis/0.1.0
+      Accept: application/json
+    extract:
+      records_path: $.hits
+      fields:
+        title: $.title
+        url: $.url
+        points: $.points
+        num_comments: $.num_comments
+        author: $.author
+        created_at: $.created_at
+        object_id: $.objectID
+  - name: rising_stories
+    method: GET
+    path: /search_by_date
+    params:
+      tags: story
+      numericFilters: points>50
+      hitsPerPage: 30
+    headers:
+      User-Agent: jarvis/0.1.0
+      Accept: application/json
+    extract:
+      records_path: $.hits
+      fields:
+        title: $.title
+        url: $.url
+        points: $.points
+        num_comments: $.num_comments
+        author: $.author
+        created_at: $.created_at
+        object_id: $.objectID
+    incremental:
+      param: numericFilters
+      template: '{base},created_at_i>{since_unix}'
+      overlap_seconds: 300
+  timeout_seconds: 20.0
+  max_retries: 3
+  rate_limit_per_second: 2.0
