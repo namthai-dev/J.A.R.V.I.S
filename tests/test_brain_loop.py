@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from jarvis.brain.client import ChatResponse, ToolCall
-from jarvis.brain.loop import Brain
+from jarvis.brain.loop import Brain, build_user_prompt
 from jarvis.brain.tools import ControlTools
 from jarvis.config.loader import save_settings, save_source
 from jarvis.config.schemas import JarvisSettings, SourceConfig
@@ -180,6 +180,7 @@ async def test_cycle_executes_tool_and_writes_audit(env):
         "discover_urls",
         "probe_endpoint",
         "max_discovery_calls_per_cycle",
+        "duplicate-heavy",
     ):
         assert expected in system_prompt
     assert first_call["messages"][1]["role"] == "user"
@@ -471,3 +472,44 @@ async def test_cycle_enforces_discovery_tool_budget(env):
     ]
     assert len(tool_messages) == 3
     assert "discovery budget exhausted" in tool_messages[2]["content"]
+
+
+def test_user_prompt_flags_duplicate_heavy_events():
+    prompt = build_user_prompt(
+        reason="worker_completed",
+        events=[
+            {
+                "source_id": "lobsters_hottest",
+                "records_found": 50,
+                "records_stored": 0,
+                "records_updated": 4,
+                "records_duplicates": 46,
+            }
+        ],
+        chain_depth=1,
+        observation={"coverage": {"duplicate_heavy_sources": []}},
+    )
+    assert "Coverage signal" in prompt
+    assert "lobsters_hottest" in prompt
+    assert "discover_urls" in prompt
+
+
+async def test_observation_flags_duplicate_heavy_sources(env):
+    env["run_store"].append_index(
+        {
+            "run_id": "example_news-duplicate-run",
+            "source_id": "example_news",
+            "status": "ok",
+            "records_found": 20,
+            "records_stored": 0,
+            "records_updated": 0,
+            "records_duplicates": 20,
+        }
+    )
+    llm = FakeLLM([ChatResponse(content="Noted.", tool_calls=[])])
+    brain = make_brain(env, llm)
+    await brain.run_cycle(reason="timer")
+    user_prompt = llm.calls[0]["messages"][1]["content"]
+    assert '"duplicate_heavy_sources"' in user_prompt
+    assert "example_news" in user_prompt
+    assert "Coverage signal" in user_prompt

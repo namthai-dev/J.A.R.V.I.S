@@ -1,0 +1,40 @@
+id: crossref_ai_research
+name: Crossref Recent AI & ML Journal Articles
+enabled: true
+schedule: 5 */12 * * *
+mode: api
+dedupe_fields:
+- doi
+api:
+  base_url: https://api.crossref.org
+  endpoints:
+  - name: ai_ml_works
+    method: GET
+    path: /works
+    params:
+      filter: type:journal-article
+      query: machine learning artificial intelligence large language model
+      rows: 50
+      sort: published
+      order: desc
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      records_path: $.message.items
+      fields:
+        doi: $.DOI
+        title: $.title[0]
+        container: $.container-title[0]
+        publisher: $.publisher
+        type: $.type
+        url: $.URL
+        page: $.page
+        volume: $.volume
+    incremental:
+      param: filter
+      template: '{base},from-pub-date:{since_date}'
+      overlap_seconds: 86400
+  timeout_seconds: 20.0
+  max_retries: 2
+  rate_limit_per_second: 0.5

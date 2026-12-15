@@ -1,0 +1,71 @@
+id: gitlab_new_projects
+name: GitLab New Machine Learning and Security Projects
+enabled: true
+schedule: 20 */8 * * *
+mode: api
+dedupe_fields:
+- project_id
+api:
+  base_url: https://gitlab.com/api/v4
+  endpoints:
+  - name: ml_projects
+    method: GET
+    path: /projects
+    params:
+      search: machine learning
+      order_by: created_at
+      sort: desc
+      per_page: 20
+      simple: true
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      records_path: $
+      fields:
+        project_id: $.id
+        name: $.name_with_namespace
+        description: $.description
+        created_at: $.created_at
+        last_activity_at: $.last_activity_at
+        stars: $.star_count
+        forks: $.forks_count
+        web_url: $.web_url
+        path_with_namespace: $.path_with_namespace
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+  - name: security_projects
+    method: GET
+    path: /projects
+    params:
+      search: security
+      order_by: created_at
+      sort: desc
+      per_page: 20
+      simple: true
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      records_path: $
+      fields:
+        project_id: $.id
+        name: $.name_with_namespace
+        description: $.description
+        created_at: $.created_at
+        last_activity_at: $.last_activity_at
+        stars: $.star_count
+        forks: $.forks_count
+        web_url: $.web_url
+        path_with_namespace: $.path_with_namespace
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+  timeout_seconds: 20.0
+  max_retries: 3
+  rate_limit_per_second: 0.5

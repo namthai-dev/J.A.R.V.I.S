@@ -1,7 +1,7 @@
 id: openalex_ai_research
 name: OpenAlex Recent AI & ML Research Works
 enabled: true
-schedule: 45 */12 * * *
+schedule: 45 */18 * * *
 mode: api
 dedupe_fields:
 - work_id
@@ -41,7 +41,7 @@ api:
       stop_on_empty: true
     incremental:
       param: filter
-      template: '{base},from_publication_date:{since_date}'
+      template: '{base},from_created_date:{since_date}'
       overlap_seconds: 3600
   - name: ml_works
     method: GET
@@ -76,8 +76,8 @@ api:
       stop_on_empty: true
     incremental:
       param: filter
-      template: '{base},from_publication_date:{since_date}'
+      template: '{base},from_created_date:{since_date}'
       overlap_seconds: 3600
   timeout_seconds: 20.0
-  max_retries: 3
-  rate_limit_per_second: 1.0
+  max_retries: 4
+  rate_limit_per_second: 0.05
