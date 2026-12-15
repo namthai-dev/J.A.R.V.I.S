@@ -99,7 +99,7 @@ OpenAI-compatible client.
 |---|---|---|
 | Language / runtime | **Python 3.15**, project-local `.venv` | Requested baseline; modern asyncio and typing. |
 | Config / validation | **YAML** + **Pydantic v2** (`pydantic-settings`) | Human-editable source configs with strict schema validation and clear errors. |
-| LLM brain | **openai** Python SDK against the OpenAI-compatible endpoint `https://opencode.ai/inference/go/openai/v1`, default model `deepseek-v4.1-flash` (`OPENCODE_API_KEY`) | One brain powers browser navigation and autonomous system control; standard SDK with no vendor lock-in. |
+| LLM brain | **openai** Python SDK against the OpenAI-compatible endpoint `https://opencode.ai/inference/go/openai/v1`, default model `muse-ember-1.1-free` with fallback `deepseek-v4.1-flash` (`OPENCODE_API_KEY`) | One brain powers browser navigation and autonomous system control; standard SDK with no vendor lock-in. |
 | HTTP client | **httpx** (async) + **tenacity** | Fast async requests, connection pooling, declarative retries/backoff. |
 | Browser automation | **Playwright** (async) | Reliable cross-browser automation with good async support. |
 | Browser agent | Playwright action tools driven by the brain's tool-calling loop | Turns a YAML goal into navigation/extraction actions. |
@@ -356,7 +356,7 @@ All roadmap milestones are implemented:
 3. **API crawler worker** — async `httpx` fetcher with retries, rate
    limiting, JSONPath extraction, normalization, dedupe, JSONL storage,
    raw captures, and structured run logs.
-4. **Brain loop** — OpenAI-compatible client (`deepseek-v4.1-flash`),
+4. **Brain loop** — OpenAI-compatible client (`muse-ember-1.1-free` with fallback `deepseek-v4.1-flash`),
    periodic status check + worker-completion wakeups, chain-depth and
    cooldown guards, full control tool set, validation/snapshots, and
    audit logging under `data/runs/brain/`.
