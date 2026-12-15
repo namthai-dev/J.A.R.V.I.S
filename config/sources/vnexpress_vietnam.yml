@@ -1,28 +1,13 @@
 id: vnexpress_vietnam
 name: VnExpress Vietnam News
 enabled: true
-schedule: 5 */2 * * *
+schedule: 5 */12 * * *
 mode: api
 dedupe_fields:
 - url
 api:
   base_url: https://vnexpress.net
   endpoints:
-  - name: latest
-    method: GET
-    path: /rss/tin-moi-nhat.rss
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
   - name: thoi_su
     method: GET
     path: /rss/thoi-su.rss
@@ -56,6 +41,246 @@ api:
   - name: khoa_hoc_cong_nghe
     method: GET
     path: /rss/khoa-hoc-cong-nghe.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: the_gioi
+    method: GET
+    path: /rss/the-gioi.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: the_thao
+    method: GET
+    path: /rss/the-thao.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: phap_luat
+    method: GET
+    path: /rss/phap-luat.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: giao_duc
+    method: GET
+    path: /rss/giao-duc.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: doi_song
+    method: GET
+    path: /rss/doi-song.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: giai_tri
+    method: GET
+    path: /rss/giai-tri.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: du_lich
+    method: GET
+    path: /rss/du-lich.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: suc_khoe
+    method: GET
+    path: /rss/suc-khoe.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: oto_xe_may
+    method: GET
+    path: /rss/oto-xe-may.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: bat_dong_san
+    method: GET
+    path: /rss/bat-dong-san.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: goc_nhin
+    method: GET
+    path: /rss/goc-nhin.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: giao_thong
+    method: GET
+    path: /rss/giao-thong.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: van_hoa
+    method: GET
+    path: /rss/van-hoa.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: chuyen_doi_so
+    method: GET
+    path: /rss/chuyen-doi-so.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: tin_noi_bat
+    method: GET
+    path: /rss/tin-noi-bat.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: tin_moi_nhat
+    method: GET
+    path: /rss/tin-moi-nhat.rss
     params: {}
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)

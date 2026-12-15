@@ -1,7 +1,7 @@
 id: openrouter_models
 name: OpenRouter LLM Model Catalog
 enabled: true
-schedule: 25 */12 * * *
+schedule: 25 5 * * *
 mode: api
 dedupe_fields:
 - model_id
@@ -16,6 +16,7 @@ api:
       User-Agent: jarvis/0.1.0
       Accept: application/json
     extract:
+      format: json
       records_path: $.data
       fields:
         model_id: $.id

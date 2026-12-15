@@ -1,0 +1,97 @@
+id: arxiv_ai_ml_papers
+name: arXiv Recent AI & ML Papers
+enabled: true
+schedule: 10 */6 * * *
+mode: api
+dedupe_fields:
+- paper_id
+api:
+  base_url: https://export.arxiv.org
+  endpoints:
+  - name: ai_ml_recent
+    method: GET
+    path: /api/query
+    params:
+      search_query: cat:cs.AI OR cat:cs.LG OR cat:cs.CL OR cat:cs.CV
+      start: 0
+      max_results: 50
+      sortBy: submittedDate
+      sortOrder: descending
+    headers:
+      User-Agent: jarvis/0.1.0
+      Accept: application/atom+xml
+    extract:
+      format: atom
+      fields:
+        title: title
+        url: id
+        paper_id: id
+        published_at: published
+        updated_at: updated
+        summary: summary
+  - name: ai_ml_recent_offset50
+    method: GET
+    path: /api/query
+    params:
+      search_query: cat:cs.AI OR cat:cs.LG OR cat:cs.CL OR cat:cs.CV
+      start: 50
+      max_results: 50
+      sortBy: submittedDate
+      sortOrder: descending
+    headers:
+      User-Agent: jarvis/0.1.0
+      Accept: application/atom+xml
+    extract:
+      format: atom
+      fields:
+        title: title
+        url: id
+        paper_id: id
+        published_at: published
+        updated_at: updated
+        summary: summary
+  - name: arxiv_security_systems
+    method: GET
+    path: /api/query
+    params:
+      search_query: cat:cs.CR OR cat:cs.OS OR cat:cs.DC OR cat:cs.AR
+      start: 0
+      max_results: 50
+      sortBy: submittedDate
+      sortOrder: descending
+    headers:
+      User-Agent: jarvis/0.1.0
+      Accept: application/atom+xml
+    extract:
+      format: atom
+      fields:
+        title: title
+        url: id
+        paper_id: id
+        published_at: published
+        updated_at: updated
+        summary: summary
+  - name: arxiv_neuro_stat_ml
+    method: GET
+    path: /api/query
+    params:
+      search_query: cat:cs.NE OR cat:stat.ML OR cat:cs.RO
+      start: 0
+      max_results: 50
+      sortBy: submittedDate
+      sortOrder: descending
+    headers:
+      User-Agent: jarvis/0.1.0
+      Accept: application/atom+xml
+    extract:
+      format: atom
+      fields:
+        title: title
+        url: id
+        paper_id: id
+        published_at: published
+        updated_at: updated
+        summary: summary
+  timeout_seconds: 20.0
+  max_retries: 2
+  rate_limit_per_second: 0.3

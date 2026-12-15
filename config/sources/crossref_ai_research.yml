@@ -14,11 +14,14 @@ api:
     params:
       filter: type:journal-article
       query: machine learning artificial intelligence large language model
-      rows: 50
+      rows: 100
+      sort: created
+      order: desc
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
     extract:
+      format: json
       records_path: $.message.items
       fields:
         doi: $.DOI
@@ -31,7 +34,7 @@ api:
         volume: $.volume
     incremental:
       param: filter
-      template: '{base},from-pub-date:{since_date}'
+      template: '{base},from-created-date:{since_date}'
       overlap_seconds: 86400
   timeout_seconds: 20.0
   max_retries: 2

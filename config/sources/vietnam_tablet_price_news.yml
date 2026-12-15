@@ -1,0 +1,221 @@
+id: vietnam_tablet_price_news
+name: Vietnam Tablet Price & News - iPad Air M4, iPad Pro M2, Xiaomi Pad 8 Pro, Galaxy
+  Tab S11/S10+
+enabled: true
+schedule: 20 */12 * * *
+mode: api
+dedupe_fields:
+- guid
+api:
+  base_url: https://news.google.com
+  endpoints:
+  - name: tablets_vietnam_price_vi
+    method: GET
+    path: /rss/search
+    params:
+      q: '"iPad Air" giá Việt Nam OR "Galaxy Tab S11" giá OR "Xiaomi Pad 8 Pro" giá'
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  - name: ipad_air_m4
+    method: GET
+    path: /rss/search
+    params:
+      q: '"iPad Air M4"'
+      hl: en
+      gl: VN
+      ceid: VN:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  - name: ipad_pro_m2
+    method: GET
+    path: /rss/search
+    params:
+      q: '"iPad Pro M2"'
+      hl: en
+      gl: VN
+      ceid: VN:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  - name: xiaomi_pad_8_pro
+    method: GET
+    path: /rss/search
+    params:
+      q: '"Xiaomi Pad 8 Pro"'
+      hl: en
+      gl: VN
+      ceid: VN:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  - name: samsung_galaxy_tab_s11
+    method: GET
+    path: /rss/search
+    params:
+      q: '"Galaxy Tab S11"'
+      hl: en
+      gl: VN
+      ceid: VN:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  - name: samsung_galaxy_tab_s10_plus
+    method: GET
+    path: /rss/search
+    params:
+      q: '"Galaxy Tab S10+" OR "Galaxy Tab S10 Plus"'
+      hl: en
+      gl: VN
+      ceid: VN:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  - name: ipad_pro_m4_m5
+    method: GET
+    path: /rss/search
+    params:
+      q: '"iPad Pro M4" OR "iPad Pro M5"'
+      hl: en
+      gl: VN
+      ceid: VN:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  - name: tablets_vi_new_models
+    method: GET
+    path: /rss/search
+    params:
+      q: '"Xiaomi Pad 8" OR "Galaxy Tab S11 Ultra" OR "OnePlus Pad" giá'
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  - name: galaxy_tab_s11ultra_xiaomi_pad7_vi
+    method: GET
+    path: /rss/search
+    params:
+      q: '"Galaxy Tab S11 Ultra" giá OR "Xiaomi Pad 7" giá'
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  timeout_seconds: 20.0
+  max_retries: 2
+  rate_limit_per_second: 0.5

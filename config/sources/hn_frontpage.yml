@@ -18,6 +18,7 @@ api:
       Accept: application/json
       User-Agent: jarvis/0.1.0
     extract:
+      format: json
       records_path: $.hits
       fields:
         author: $.author
@@ -43,6 +44,7 @@ api:
       Accept: application/json
       User-Agent: jarvis/0.1.0
     extract:
+      format: json
       records_path: $.hits
       fields:
         author: $.author
@@ -56,6 +58,160 @@ api:
       param: numericFilters
       template: '{base},created_at_i>{since_unix}'
       overlap_seconds: 300
+  - name: show_hn_recent
+    method: GET
+    path: /search_by_date
+    params:
+      tags: show_hn
+      numericFilters: points>5
+      hitsPerPage: 30
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.hits
+      fields:
+        author: $.author
+        created_at: $.created_at
+        num_comments: $.num_comments
+        object_id: $.objectID
+        points: $.points
+        title: $.title
+        url: $.url
+    incremental:
+      param: numericFilters
+      template: '{base},created_at_i>{since_unix}'
+      overlap_seconds: 3600
+  - name: ask_hn_recent
+    method: GET
+    path: /search_by_date
+    params:
+      tags: ask_hn
+      numericFilters: points>20
+      hitsPerPage: 30
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.hits
+      fields:
+        author: $.author
+        created_at: $.created_at
+        num_comments: $.num_comments
+        object_id: $.objectID
+        points: $.points
+        title: $.title
+        url: $.url
+    incremental:
+      param: numericFilters
+      template: '{base},created_at_i>{since_unix}'
+      overlap_seconds: 3600
+  - name: ai_recent
+    method: GET
+    path: /search_by_date
+    params:
+      query: artificial intelligence
+      tags: story
+      numericFilters: points>20
+      hitsPerPage: 30
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.hits
+      fields:
+        author: $.author
+        created_at: $.created_at
+        num_comments: $.num_comments
+        object_id: $.objectID
+        points: $.points
+        title: $.title
+        url: $.url
+    incremental:
+      param: numericFilters
+      template: '{base},created_at_i>{since_unix}'
+      overlap_seconds: 3600
+  - name: ml_recent
+    method: GET
+    path: /search_by_date
+    params:
+      query: machine learning
+      tags: story
+      numericFilters: points>20
+      hitsPerPage: 30
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.hits
+      fields:
+        author: $.author
+        created_at: $.created_at
+        num_comments: $.num_comments
+        object_id: $.objectID
+        points: $.points
+        title: $.title
+        url: $.url
+    incremental:
+      param: numericFilters
+      template: '{base},created_at_i>{since_unix}'
+      overlap_seconds: 3600
+  - name: security_recent
+    method: GET
+    path: /search_by_date
+    params:
+      query: security vulnerability
+      tags: story
+      numericFilters: points>20
+      hitsPerPage: 30
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.hits
+      fields:
+        author: $.author
+        created_at: $.created_at
+        num_comments: $.num_comments
+        object_id: $.objectID
+        points: $.points
+        title: $.title
+        url: $.url
+    incremental:
+      param: numericFilters
+      template: '{base},created_at_i>{since_unix}'
+      overlap_seconds: 3600
+  - name: vietnam_recent
+    method: GET
+    path: /search_by_date
+    params:
+      query: vietnam
+      tags: story
+      numericFilters: points>20
+      hitsPerPage: 30
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.hits
+      fields:
+        author: $.author
+        created_at: $.created_at
+        num_comments: $.num_comments
+        object_id: $.objectID
+        points: $.points
+        title: $.title
+        url: $.url
+    incremental:
+      param: numericFilters
+      template: '{base},created_at_i>{since_unix}'
+      overlap_seconds: 3600
   timeout_seconds: 20.0
   max_retries: 3
   rate_limit_per_second: 2.0
