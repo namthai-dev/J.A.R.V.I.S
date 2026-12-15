@@ -17,9 +17,12 @@ from jarvis.pipeline.store import StoreError
 from jarvis.runs import RunNotFoundError
 from jarvis.web.data import (
     flatten_records,
+    generate_daily_insight,
     get_cycle_detail,
     get_investigation_request,
+    get_latest_insight,
     get_logs,
+    get_recent_insights,
     get_recent_investigations,
     get_records,
     get_run_detail,
@@ -728,9 +731,115 @@ def callout(title: str, message: str, *, bad: bool = False) -> None:
     )
 
 
-def render_overview(dashboard: dict[str, Any], settings: Any) -> None:
+def render_daily_insight(config_dir: Path, data_dir: Path) -> None:
+    today = datetime.now(UTC).strftime("%Y-%m-%d")
+    latest = get_latest_insight(data_dir)
+    generation_error: str | None = None
+    attempted_key = f"jv_insight_attempted_{today}"
+
+    header_col, action_col = st.columns([4, 1.1], gap="medium")
+    with header_col:
+        section_head(
+            "Daily insight",
+            "AI briefing synthesized from the records collected across all sources",
+        )
+    with action_col:
+        st.markdown('<div style="height:1.35rem"></div>', unsafe_allow_html=True)
+        regenerate = st.button(
+            "Regenerate insight",
+            key="jv_insight_regenerate",
+            width="stretch",
+            help="Generate a fresh insight from the current stored data",
+        )
+
+    if regenerate:
+        st.session_state[attempted_key] = True
+        with st.spinner("Generating insight from collected data…"):
+            try:
+                latest = generate_daily_insight(config_dir, data_dir, force=True)
+            except Exception as exc:
+                generation_error = f"{type(exc).__name__}: {exc}"
+    elif not st.session_state.get(attempted_key) and (
+        latest is None or latest.get("date") != today
+    ):
+        st.session_state[attempted_key] = True
+        with st.spinner("Generating today's insight from collected data…"):
+            try:
+                latest = generate_daily_insight(config_dir, data_dir)
+            except Exception as exc:
+                generation_error = f"{type(exc).__name__}: {exc}"
+
+    if generation_error:
+        hint = ""
+        if "OPENCODE_API_KEY" in generation_error or "api_key" in generation_error.lower():
+            hint = " Export OPENCODE_API_KEY in the shell running `make web` and regenerate."
+        callout("Insight generation failed", generation_error + hint, bad=True)
+
+    if latest is None:
+        st.markdown(
+            '<div class="jv-empty">No insight has been generated yet. Use '
+            '"Regenerate insight" to build one from the collected data.</div>',
+            unsafe_allow_html=True,
+        )
+        return
+
+    stats = latest.get("stats") or {}
+    kv = "".join(
+        f'<div class="jv-kv-item"><div class="jv-kv-label">{esc(label)}</div>'
+        f'<div class="jv-kv-value">{esc(value)}</div></div>'
+        for label, value in (
+            ("Date", latest.get("date")),
+            ("Generated", fmt_time(latest.get("generated_at"))),
+            ("Model", latest.get("model") or "—"),
+            ("Sources", fmt_int(stats.get("sources"))),
+            (
+                "In 24h window",
+                f"{fmt_int(stats.get('records_in_window'))} / "
+                f"{fmt_int(stats.get('records_total'))} total",
+            ),
+            ("Records reviewed", fmt_int(stats.get("records_used"))),
+            ("Failed crawls", fmt_int(stats.get("runs_failed"))),
+        )
+    )
+    st.markdown(f'<div class="jv-panel"><div class="jv-kv">{kv}</div></div>', unsafe_allow_html=True)
+    if latest.get("date") != today:
+        st.markdown(
+            f'<div class="jv-list-sub" style="margin:.5rem 0 .2rem">Showing the insight from '
+            f'{esc(latest.get("date"))} — today\'s insight is not available yet.</div>',
+            unsafe_allow_html=True,
+        )
+    with st.container(border=True):
+        st.markdown(str(latest.get("content") or ""))
+
+    history = get_recent_insights(data_dir, limit=14)
+    if len(history) > 1:
+        with st.expander(f"Insight history ({len(history)} days)", expanded=False):
+            rows = []
+            for item in history:
+                item_stats = item.get("stats") or {}
+                rows.append(
+                    {
+                        "date": item.get("date"),
+                        "generated_at": fmt_time(item.get("generated_at")),
+                        "headline": item.get("headline"),
+                        "model": item.get("model") or "—",
+                        "records_used": item_stats.get("records_used"),
+                        "records_in_window": item_stats.get("records_in_window"),
+                    }
+                )
+            st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+
+
+def render_overview(
+    dashboard: dict[str, Any],
+    settings: Any,
+    config_dir: Path,
+    data_dir: Path,
+) -> None:
     if dashboard.get("sources_error"):
         callout("Source configs could not be loaded", str(dashboard["sources_error"]), bad=True)
+
+    render_daily_insight(config_dir, data_dir)
 
     rows = sorted(
         dashboard.get("sources") or [],
@@ -1427,7 +1536,7 @@ def main() -> None:
     render_hero(dashboard)
 
     if view == "Overview":
-        render_overview(dashboard, settings)
+        render_overview(dashboard, settings, config_dir, data_dir)
     elif view == "Chat":
         render_chat(data_dir)
     elif view == "Records":

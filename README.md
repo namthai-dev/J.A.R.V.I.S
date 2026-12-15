@@ -346,7 +346,7 @@ mypy src
 
 ## Web app
 
-`make web` launches the Streamlit observatory at http://localhost:8501 (override with `PORT=...`). Views: Overview, Records (search, export CSV/JSON), Crawls (run logs + raw captures), Brain (cycle audit trail), and Sources (YAML, processes, settings, logs).
+`make web` launches the Streamlit observatory at http://localhost:8501 (override with `PORT=...`). Views: Overview (daily AI insight with on-demand regeneration, sources, latest crawls, brain pulse), Records (search, export CSV/JSON), Crawls (run logs + raw captures), Brain (cycle audit trail), and Sources (YAML, processes, settings, logs). Daily insights are cached under `data/insights/`.
 
 ## Status
 

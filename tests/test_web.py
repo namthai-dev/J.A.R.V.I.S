@@ -1,4 +1,5 @@
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 
 from jarvis.brain.audit import BrainAuditor
@@ -361,6 +362,36 @@ def test_source_yaml_and_logs(tmp_path: Path):
     logs = get_logs(data_dir)
     assert "supervisor_started" in logs["supervisor"]
     assert "brain_started" in logs["brain"]
+
+
+def test_daily_insight_helpers(tmp_path: Path):
+    from jarvis.brain.client import ChatResponse
+    from jarvis.web.data import (
+        generate_daily_insight,
+        get_latest_insight,
+        get_recent_insights,
+    )
+
+    config_dir, data_dir = build_web_env(tmp_path)
+    assert get_latest_insight(data_dir) is None
+    assert get_recent_insights(data_dir) == []
+
+    class FakeLLM:
+        last_model_used = "fake-model"
+
+        async def chat(self, messages, tools=None, *, session_id=None):
+            return ChatResponse(content="### News digest\n\n- Alpha Story", tool_calls=[])
+
+    record = generate_daily_insight(
+        config_dir,
+        data_dir,
+        now=datetime(2026, 12, 15, 12, 0, tzinfo=UTC),
+        llm=FakeLLM(),
+    )
+    assert record["date"] == "2026-12-15"
+    assert record["headline"] == "News digest"
+    assert get_latest_insight(data_dir) == record
+    assert get_recent_insights(data_dir, limit=5) == [record]
 
 
 def test_submit_investigation_request_marks_failed_when_brain_unavailable(tmp_path: Path):
