@@ -1,63 +1,38 @@
 id: devto_top_articles
 name: DEV Community Articles
 enabled: true
-schedule: 0 */6 * * *
+schedule: 15 */8 * * *
 mode: api
 dedupe_fields:
 - url
 api:
   base_url: https://dev.to/api
   endpoints:
-  - name: top_articles
-    method: GET
-    path: /articles
-    params:
-      top: 7
-      per_page: 20
-    headers:
-      User-Agent: jarvis/0.1.0
-      Accept: application/json
-    extract:
-      records_path: $
-      fields:
-        id: $.id
-        title: $.title
-        url: $.url
-        author: $.user.name
-        reactions: $.positive_reactions_count
-        comments: $.comments_count
-        published_at: $.published_at
-        tags: $.tag_list
-        reading_time_minutes: $.reading_time_minutes
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
   - name: latest_articles
     method: GET
     path: /articles/latest
     params:
       per_page: 30
     headers:
-      User-Agent: jarvis/0.1.0
       Accept: application/json
+      User-Agent: jarvis/0.1.0
     extract:
+      format: json
       records_path: $
       fields:
+        author: $.user.name
+        comments: $.comments_count
         id: $.id
+        published_at: $.published_at
+        reactions: $.positive_reactions_count
+        reading_time_minutes: $.reading_time_minutes
+        tags: $.tag_list
         title: $.title
         url: $.url
-        author: $.user.name
-        reactions: $.positive_reactions_count
-        comments: $.comments_count
-        published_at: $.published_at
-        tags: $.tag_list
-        reading_time_minutes: $.reading_time_minutes
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 3
       stop_on_empty: true
   - name: latest_ai
     method: GET
@@ -66,101 +41,21 @@ api:
       per_page: 30
       tag: ai
     headers:
-      User-Agent: jarvis/0.1.0
       Accept: application/json
+      User-Agent: jarvis/0.1.0
     extract:
+      format: json
       records_path: $
       fields:
+        author: $.user.name
+        comments: $.comments_count
         id: $.id
+        published_at: $.published_at
+        reactions: $.positive_reactions_count
+        reading_time_minutes: $.reading_time_minutes
+        tags: $.tag_list
         title: $.title
         url: $.url
-        author: $.user.name
-        reactions: $.positive_reactions_count
-        comments: $.comments_count
-        published_at: $.published_at
-        tags: $.tag_list
-        reading_time_minutes: $.reading_time_minutes
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 2
-      stop_on_empty: true
-  - name: tag_ai
-    method: GET
-    path: /articles
-    params:
-      top: 7
-      per_page: 20
-      tag: ai
-    headers:
-      User-Agent: jarvis/0.1.0
-      Accept: application/json
-    extract:
-      records_path: $
-      fields:
-        id: $.id
-        title: $.title
-        url: $.url
-        author: $.user.name
-        reactions: $.positive_reactions_count
-        comments: $.comments_count
-        published_at: $.published_at
-        tags: $.tag_list
-        reading_time_minutes: $.reading_time_minutes
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-  - name: tag_webdev
-    method: GET
-    path: /articles
-    params:
-      top: 7
-      per_page: 20
-      tag: webdev
-    headers:
-      User-Agent: jarvis/0.1.0
-      Accept: application/json
-    extract:
-      records_path: $
-      fields:
-        id: $.id
-        title: $.title
-        url: $.url
-        author: $.user.name
-        reactions: $.positive_reactions_count
-        comments: $.comments_count
-        published_at: $.published_at
-        tags: $.tag_list
-        reading_time_minutes: $.reading_time_minutes
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-  - name: tag_security
-    method: GET
-    path: /articles
-    params:
-      top: 7
-      per_page: 20
-      tag: security
-    headers:
-      User-Agent: jarvis/0.1.0
-      Accept: application/json
-    extract:
-      records_path: $
-      fields:
-        id: $.id
-        title: $.title
-        url: $.url
-        author: $.user.name
-        reactions: $.positive_reactions_count
-        comments: $.comments_count
-        published_at: $.published_at
-        tags: $.tag_list
-        reading_time_minutes: $.reading_time_minutes
     pagination:
       param: page
       start_page: 1
@@ -173,24 +68,25 @@ api:
       per_page: 30
       tag: machinelearning
     headers:
-      User-Agent: jarvis/0.1.0
       Accept: application/json
+      User-Agent: jarvis/0.1.0
     extract:
+      format: json
       records_path: $
       fields:
+        author: $.user.name
+        comments: $.comments_count
         id: $.id
+        published_at: $.published_at
+        reactions: $.positive_reactions_count
+        reading_time_minutes: $.reading_time_minutes
+        tags: $.tag_list
         title: $.title
         url: $.url
-        author: $.user.name
-        reactions: $.positive_reactions_count
-        comments: $.comments_count
-        published_at: $.published_at
-        tags: $.tag_list
-        reading_time_minutes: $.reading_time_minutes
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 1
       stop_on_empty: true
   - name: latest_rust
     method: GET
@@ -199,24 +95,25 @@ api:
       per_page: 30
       tag: rust
     headers:
-      User-Agent: jarvis/0.1.0
       Accept: application/json
+      User-Agent: jarvis/0.1.0
     extract:
+      format: json
       records_path: $
       fields:
+        author: $.user.name
+        comments: $.comments_count
         id: $.id
+        published_at: $.published_at
+        reactions: $.positive_reactions_count
+        reading_time_minutes: $.reading_time_minutes
+        tags: $.tag_list
         title: $.title
         url: $.url
-        author: $.user.name
-        reactions: $.positive_reactions_count
-        comments: $.comments_count
-        published_at: $.published_at
-        tags: $.tag_list
-        reading_time_minutes: $.reading_time_minutes
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 1
       stop_on_empty: true
   - name: latest_python
     method: GET
@@ -225,24 +122,25 @@ api:
       per_page: 30
       tag: python
     headers:
-      User-Agent: jarvis/0.1.0
       Accept: application/json
+      User-Agent: jarvis/0.1.0
     extract:
+      format: json
       records_path: $
       fields:
+        author: $.user.name
+        comments: $.comments_count
         id: $.id
+        published_at: $.published_at
+        reactions: $.positive_reactions_count
+        reading_time_minutes: $.reading_time_minutes
+        tags: $.tag_list
         title: $.title
         url: $.url
-        author: $.user.name
-        reactions: $.positive_reactions_count
-        comments: $.comments_count
-        published_at: $.published_at
-        tags: $.tag_list
-        reading_time_minutes: $.reading_time_minutes
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 1
       stop_on_empty: true
   - name: latest_go
     method: GET
@@ -251,24 +149,25 @@ api:
       per_page: 30
       tag: go
     headers:
-      User-Agent: jarvis/0.1.0
       Accept: application/json
+      User-Agent: jarvis/0.1.0
     extract:
+      format: json
       records_path: $
       fields:
+        author: $.user.name
+        comments: $.comments_count
         id: $.id
+        published_at: $.published_at
+        reactions: $.positive_reactions_count
+        reading_time_minutes: $.reading_time_minutes
+        tags: $.tag_list
         title: $.title
         url: $.url
-        author: $.user.name
-        reactions: $.positive_reactions_count
-        comments: $.comments_count
-        published_at: $.published_at
-        tags: $.tag_list
-        reading_time_minutes: $.reading_time_minutes
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 1
       stop_on_empty: true
   - name: latest_llm
     method: GET
@@ -277,24 +176,321 @@ api:
       per_page: 30
       tag: llm
     headers:
-      User-Agent: jarvis/0.1.0
       Accept: application/json
+      User-Agent: jarvis/0.1.0
     extract:
+      format: json
       records_path: $
       fields:
+        author: $.user.name
+        comments: $.comments_count
         id: $.id
+        published_at: $.published_at
+        reactions: $.positive_reactions_count
+        reading_time_minutes: $.reading_time_minutes
+        tags: $.tag_list
         title: $.title
         url: $.url
-        author: $.user.name
-        reactions: $.positive_reactions_count
-        comments: $.comments_count
-        published_at: $.published_at
-        tags: $.tag_list
-        reading_time_minutes: $.reading_time_minutes
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 1
+      stop_on_empty: true
+  - name: latest_cybersecurity
+    method: GET
+    path: /articles/latest
+    params:
+      per_page: 30
+      tag: cybersecurity
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.user.name
+        comments: $.comments_count
+        id: $.id
+        published_at: $.published_at
+        reactions: $.positive_reactions_count
+        reading_time_minutes: $.reading_time_minutes
+        tags: $.tag_list
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: latest_opensource
+    method: GET
+    path: /articles/latest
+    params:
+      per_page: 30
+      tag: opensource
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.user.name
+        comments: $.comments_count
+        id: $.id
+        published_at: $.published_at
+        reactions: $.positive_reactions_count
+        reading_time_minutes: $.reading_time_minutes
+        tags: $.tag_list
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: latest_devops
+    method: GET
+    path: /articles/latest
+    params:
+      per_page: 30
+      tag: devops
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.user.name
+        comments: $.comments_count
+        id: $.id
+        published_at: $.published_at
+        reactions: $.positive_reactions_count
+        reading_time_minutes: $.reading_time_minutes
+        tags: $.tag_list
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: latest_typescript
+    method: GET
+    path: /articles/latest
+    params:
+      per_page: 30
+      tag: typescript
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.user.name
+        comments: $.comments_count
+        id: $.id
+        published_at: $.published_at
+        reactions: $.positive_reactions_count
+        reading_time_minutes: $.reading_time_minutes
+        tags: $.tag_list
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: latest_javascript
+    method: GET
+    path: /articles/latest
+    params:
+      per_page: 30
+      tag: javascript
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.user.name
+        comments: $.comments_count
+        id: $.id
+        published_at: $.published_at
+        reactions: $.positive_reactions_count
+        reading_time_minutes: $.reading_time_minutes
+        tags: $.tag_list
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: latest_kubernetes
+    method: GET
+    path: /articles/latest
+    params:
+      per_page: 30
+      tag: kubernetes
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.user.name
+        comments: $.comments_count
+        id: $.id
+        published_at: $.published_at
+        reactions: $.positive_reactions_count
+        reading_time_minutes: $.reading_time_minutes
+        tags: $.tag_list
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: latest_webdev
+    method: GET
+    path: /articles/latest
+    params:
+      per_page: 30
+      tag: webdev
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.user.name
+        comments: $.comments_count
+        id: $.id
+        published_at: $.published_at
+        reactions: $.positive_reactions_count
+        reading_time_minutes: $.reading_time_minutes
+        tags: $.tag_list
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: latest_security
+    method: GET
+    path: /articles/latest
+    params:
+      per_page: 30
+      tag: security
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.user.name
+        comments: $.comments_count
+        id: $.id
+        published_at: $.published_at
+        reactions: $.positive_reactions_count
+        reading_time_minutes: $.reading_time_minutes
+        tags: $.tag_list
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: latest_docker
+    method: GET
+    path: /articles/latest
+    params:
+      per_page: 30
+      tag: docker
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.user.name
+        comments: $.comments_count
+        id: $.id
+        published_at: $.published_at
+        reactions: $.positive_reactions_minutes
+        tags: $.tag_list
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: latest_agents
+    method: GET
+    path: /articles/latest
+    params:
+      per_page: 30
+      tag: agents
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.user.name
+        comments: $.comments_count
+        id: $.id
+        published_at: $.published_at
+        reactions: $.positive_reactions_count
+        reading_time_minutes: $.reading_time_minutes
+        tags: $.tag_list
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: latest_promptengineering
+    method: GET
+    path: /articles/latest
+    params:
+      per_page: 30
+      tag: promptengineering
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.user.name
+        comments: $.comments_count
+        id: $.id
+        published_at: $.published_at
+        reactions: $.positive_reactions_count
+        reading_time_minutes: $.reading_time_minutes
+        tags: $.tag_list
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
       stop_on_empty: true
   timeout_seconds: 20.0
   max_retries: 3

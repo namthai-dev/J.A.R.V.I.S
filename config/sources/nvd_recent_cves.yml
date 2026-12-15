@@ -1,0 +1,36 @@
+id: nvd_recent_cves
+name: NVD Recent CVEs
+enabled: true
+schedule: 55 */6 * * *
+mode: api
+dedupe_fields:
+- cve_id
+api:
+  base_url: https://services.nvd.nist.gov
+  endpoints:
+  - name: recent_cves
+    method: GET
+    path: /rest/json/cves/2.0
+    params:
+      resultsPerPage: 100
+      startIndex: 0
+    headers:
+      User-Agent: jarvis/0.1.0
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $.vulnerabilities
+      fields:
+        cve_id: $.cve.id
+        published: $.cve.published
+        last_modified: $.cve.lastModified
+        status: $.cve.vulnStatus
+        source: $.cve.sourceIdentifier
+        description: $.cve.descriptions[0].value
+    incremental:
+      param: pubStartDate
+      template: '{since_iso}'
+      overlap_seconds: 21600
+  timeout_seconds: 30.0
+  max_retries: 2
+  rate_limit_per_second: 0.1

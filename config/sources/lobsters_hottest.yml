@@ -1,7 +1,7 @@
 id: lobsters_hottest
 name: Lobsters Hottest & Newest Stories
 enabled: true
-schedule: 0 */6 * * *
+schedule: 30 */8 * * *
 mode: api
 dedupe_fields:
 - story_id
@@ -13,460 +13,480 @@ api:
     path: /hottest.json
     params: {}
     headers:
-      User-Agent: jarvis/0.1.0
       Accept: application/json
+      User-Agent: jarvis/0.1.0
     extract:
+      format: json
       records_path: $
       fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
         title: $.title
         url: $.url
-        score: $.score
-        author: $.submitter_user
-        created_at: $.created_at
-        comments_url: $.comments_url
-        tags: $.tags
-        story_id: $.short_id
     pagination:
       param: page
       start_page: 1
-      max_pages: 1
+      max_pages: 2
       stop_on_empty: true
   - name: newest
     method: GET
     path: /newest.json
     params: {}
     headers:
-      User-Agent: jarvis/0.1.0
       Accept: application/json
+      User-Agent: jarvis/0.1.0
     extract:
+      format: json
       records_path: $
       fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
         title: $.title
         url: $.url
-        score: $.score
-        author: $.submitter_user
-        created_at: $.created_at
-        comments_url: $.comments_url
-        tags: $.tags
-        story_id: $.short_id
     pagination:
       param: page
       start_page: 1
-      max_pages: 4
+      max_pages: 2
       stop_on_empty: true
-  - name: tag_ai
+  - name: tag_show
     method: GET
-    path: /t/ai.json
+    path: /t/show.json
     params: {}
     headers:
-      User-Agent: jarvis/0.1.0
       Accept: application/json
+      User-Agent: jarvis/0.1.0
     extract:
+      format: json
       records_path: $
       fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
         title: $.title
         url: $.url
-        score: $.score
-        author: $.submitter_user
-        created_at: $.created_at
-        comments_url: $.comments_url
-        tags: $.tags
-        story_id: $.short_id
     pagination:
       param: page
       start_page: 1
-      max_pages: 3
-      stop_on_empty: true
-  - name: tag_security
-    method: GET
-    path: /t/security.json
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0
-      Accept: application/json
-    extract:
-      records_path: $
-      fields:
-        title: $.title
-        url: $.url
-        score: $.score
-        author: $.submitter_user
-        created_at: $.created_at
-        comments_url: $.comments_url
-        tags: $.tags
-        story_id: $.short_id
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 3
-      stop_on_empty: true
-  - name: tag_compilers
-    method: GET
-    path: /t/compilers.json
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0
-      Accept: application/json
-    extract:
-      records_path: $
-      fields:
-        title: $.title
-        url: $.url
-        score: $.score
-        author: $.submitter_user
-        created_at: $.created_at
-        comments_url: $.comments_url
-        tags: $.tags
-        story_id: $.short_id
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 3
-      stop_on_empty: true
-  - name: tag_rust
-    method: GET
-    path: /t/rust.json
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0
-      Accept: application/json
-    extract:
-      records_path: $
-      fields:
-        title: $.title
-        url: $.url
-        score: $.score
-        author: $.submitter_user
-        created_at: $.created_at
-        comments_url: $.comments_url
-        tags: $.tags
-        story_id: $.short_id
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 3
-      stop_on_empty: true
-  - name: tag_cryptography
-    method: GET
-    path: /t/cryptography.json
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0
-      Accept: application/json
-    extract:
-      records_path: $
-      fields:
-        title: $.title
-        url: $.url
-        score: $.score
-        author: $.submitter_user
-        created_at: $.created_at
-        comments_url: $.comments_url
-        tags: $.tags
-        story_id: $.short_id
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 3
-      stop_on_empty: true
-  - name: tag_go
-    method: GET
-    path: /t/go.json
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0
-      Accept: application/json
-    extract:
-      records_path: $
-      fields:
-        title: $.title
-        url: $.url
-        score: $.score
-        author: $.submitter_user
-        created_at: $.created_at
-        comments_url: $.comments_url
-        tags: $.tags
-        story_id: $.short_id
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 3
-      stop_on_empty: true
-  - name: tag_osdev
-    method: GET
-    path: /t/osdev.json
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0
-      Accept: application/json
-    extract:
-      records_path: $
-      fields:
-        title: $.title
-        url: $.url
-        score: $.score
-        author: $.submitter_user
-        created_at: $.created_at
-        comments_url: $.comments_url
-        tags: $.tags
-        story_id: $.short_id
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 3
-      stop_on_empty: true
-  - name: tag_virtualization
-    method: GET
-    path: /t/virtualization.json
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0
-      Accept: application/json
-    extract:
-      records_path: $
-      fields:
-        title: $.title
-        url: $.url
-        score: $.score
-        author: $.submitter_user
-        created_at: $.created_at
-        comments_url: $.comments_url
-        tags: $.tags
-        story_id: $.short_id
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 3
-      stop_on_empty: true
-  - name: tag_linux
-    method: GET
-    path: /t/linux.json
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0
-      Accept: application/json
-    extract:
-      records_path: $
-      fields:
-        title: $.title
-        url: $.url
-        score: $.score
-        author: $.submitter_user
-        created_at: $.created_at
-        comments_url: $.comments_url
-        tags: $.tags
-        story_id: $.short_id
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 3
-      stop_on_empty: true
-  - name: tag_python
-    method: GET
-    path: /t/python.json
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0
-      Accept: application/json
-    extract:
-      records_path: $
-      fields:
-        title: $.title
-        url: $.url
-        score: $.score
-        author: $.submitter_user
-        created_at: $.created_at
-        comments_url: $.comments_url
-        tags: $.tags
-        story_id: $.short_id
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 3
-      stop_on_empty: true
-  - name: tag_databases
-    method: GET
-    path: /t/databases.json
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0
-      Accept: application/json
-    extract:
-      records_path: $
-      fields:
-        title: $.title
-        url: $.url
-        score: $.score
-        author: $.submitter_user
-        created_at: $.created_at
-        comments_url: $.comments_url
-        tags: $.tags
-        story_id: $.short_id
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 3
-      stop_on_empty: true
-  - name: tag_networking
-    method: GET
-    path: /t/networking.json
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0
-      Accept: application/json
-    extract:
-      records_path: $
-      fields:
-        title: $.title
-        url: $.url
-        score: $.score
-        author: $.submitter_user
-        created_at: $.created_at
-        comments_url: $.comments_url
-        tags: $.tags
-        story_id: $.short_id
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 3
-      stop_on_empty: true
-  - name: tag_devops
-    method: GET
-    path: /t/devops.json
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0
-      Accept: application/json
-    extract:
-      records_path: $
-      fields:
-        title: $.title
-        url: $.url
-        score: $.score
-        author: $.submitter_user
-        created_at: $.created_at
-        comments_url: $.comments_url
-        tags: $.tags
-        story_id: $.short_id
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 3
-      stop_on_empty: true
-  - name: tag_ml
-    method: GET
-    path: /t/ml.json
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0
-      Accept: application/json
-    extract:
-      records_path: $
-      fields:
-        title: $.title
-        url: $.url
-        score: $.score
-        author: $.submitter_user
-        created_at: $.created_at
-        comments_url: $.comments_url
-        tags: $.tags
-        story_id: $.short_id
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 3
-      stop_on_empty: true
-  - name: tag_plt
-    method: GET
-    path: /t/plt.json
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0
-      Accept: application/json
-    extract:
-      records_path: $
-      fields:
-        title: $.title
-        url: $.url
-        score: $.score
-        author: $.submitter_user
-        created_at: $.created_at
-        comments_url: $.comments_url
-        tags: $.tags
-        story_id: $.short_id
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 3
-      stop_on_empty: true
-  - name: tag_privacy
-    method: GET
-    path: /t/privacy.json
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0
-      Accept: application/json
-    extract:
-      records_path: $
-      fields:
-        title: $.title
-        url: $.url
-        score: $.score
-        author: $.submitter_user
-        created_at: $.created_at
-        comments_url: $.comments_url
-        tags: $.tags
-        story_id: $.short_id
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 3
-      stop_on_empty: true
-  - name: tag_hardware
-    method: GET
-    path: /t/hardware.json
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0
-      Accept: application/json
-    extract:
-      records_path: $
-      fields:
-        title: $.title
-        url: $.url
-        score: $.score
-        author: $.submitter_user
-        created_at: $.created_at
-        comments_url: $.comments_url
-        tags: $.tags
-        story_id: $.short_id
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 3
+      max_pages: 1
       stop_on_empty: true
   - name: tag_programming
     method: GET
     path: /t/programming.json
     params: {}
     headers:
-      User-Agent: jarvis/0.1.0
       Accept: application/json
+      User-Agent: jarvis/0.1.0
     extract:
+      format: json
       records_path: $
       fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
         title: $.title
         url: $.url
-        score: $.score
-        author: $.submitter_user
-        created_at: $.created_at
-        comments_url: $.comments_url
-        tags: $.tags
-        story_id: $.short_id
     pagination:
       param: page
       start_page: 1
-      max_pages: 3
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_ai
+    method: GET
+    path: /t/ai.json
+    params: {}
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_security
+    method: GET
+    path: /t/security.json
+    params: {}
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_rust
+    method: GET
+    path: /t/rust.json
+    params: {}
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_linux
+    method: GET
+    path: /t/linux.json
+    params: {}
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_python
+    method: GET
+    path: /t/python.json
+    params: {}
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_databases
+    method: GET
+    path: /t/databases.json
+    params: {}
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_web
+    method: GET
+    path: /t/web.json
+    params: {}
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_go
+    method: GET
+    path: /t/go.json
+    params: {}
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_c
+    method: GET
+    path: /t/c.json
+    params: {}
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_hardware
+    method: GET
+    path: /t/hardware.json
+    params: {}
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_compilers
+    method: GET
+    path: /t/compilers.json
+    params: {}
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_networking
+    method: GET
+    path: /t/networking.json
+    params: {}
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_privacy
+    method: GET
+    path: /t/privacy.json
+    params: {}
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_javascript
+    method: GET
+    path: /t/javascript.json
+    params: {}
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_science
+    method: GET
+    path: /t/science.json
+    params: {}
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_devops
+    method: GET
+    path: /t/devops.json
+    params: {}
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
       stop_on_empty: true
   timeout_seconds: 20.0
   max_retries: 3

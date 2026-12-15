@@ -17,6 +17,7 @@ from jarvis.brain.client import ChatResponse, LLMClient, ToolCall, create_llm_cl
 from jarvis.brain.tools import ControlTools
 from jarvis.config.loader import ConfigError, load_settings, load_sources
 from jarvis.config.schemas import JarvisSettings
+from jarvis.investigations import InvestigationStore
 from jarvis.ipc import IPCServer
 from jarvis.logging_config import configure_process_logging
 from jarvis.paths import brain_events_socket
@@ -48,7 +49,8 @@ Supported source-config fields (use ONLY these; do not invent others):
   same identity are updated in place instead of appended again), api, browser.
 - api: base_url, endpoints, timeout_seconds, max_retries, rate_limit_per_second.
 - endpoint: name, method (GET|POST), path, params, headers, auth,
-  extract {records_path, fields}, pagination {param, start_page, max_pages, stop_on_empty},
+  extract {format (json|rss|atom, default json), records_path (json only), fields},
+  pagination {param, start_page, max_pages, stop_on_empty},
   incremental {param, template, overlap_seconds}. Incremental template placeholders:
   {since_unix}, {since_iso}, {since_date}, {base}. On the first run (no stored cursor)
   the endpoint's base params are used unchanged.
@@ -73,10 +75,14 @@ Coverage and discovery:
   and trigger a newly added source at most once to validate it. Do not re-trigger
   already-healthy workers during discovery cycles. If the discovery budget is exhausted,
   stop probing and summarize. Never exceed settings.brain.max_sources.
-- Only add public, unauthenticated, ToS-friendly JSON APIs with sensible schedules and
-  rate limits. Never invent config keys. If a tool returns a validation error, correct it
-  using only the documented fields above; if a feature is unsupported, stop and mention
-  the limitation instead of guessing more keys.
+- Explicit user investigation requests (event type investigation_request) are top
+  priority: find and add a validated public JSON API or RSS/Atom feed source for the
+  requested topic, even when existing sources are healthy. Add one or two sources for the
+  request, trigger each once to verify it, and report the source ids and findings.
+- Only add public, unauthenticated, ToS-friendly JSON APIs or RSS/Atom feeds with sensible
+  schedules and rate limits. Never invent config keys. If a tool returns a validation
+  error, correct it using only the documented fields above; if a feature is unsupported,
+  stop and mention the limitation instead of guessing more keys.
 
 Guidelines:
 - Fix root causes in source configuration rather than repeatedly triggering failing workers.
@@ -148,6 +154,29 @@ def build_user_prompt(
         "Analyze the system state, take any needed actions with the tools, and then reply "
         "with a concise summary of what you found and did."
     )
+    investigation_events = [
+        event
+        for event in events
+        if isinstance(event, dict) and event.get("type") == "investigation_request"
+    ]
+    if investigation_events:
+        topics = "; ".join(
+            f"{event.get('topic')} (request_id={event.get('request_id')})"
+            for event in investigation_events
+        )
+        prompt += (
+            f"\n\nUser investigation request(s): {topics}.\n"
+            "This is an explicit user request to investigate a topic and add a data source. "
+            "Do not simply conclude that nothing needs attention: use discover_urls with "
+            "queries about the requested topic and probe_endpoint to find and validate at "
+            "least one public, ToS-friendly JSON API or RSS/Atom feed source. Add a validated "
+            "source with add_worker (use format: rss for RSS/Atom feeds, dedupe_fields, a "
+            "sensible schedule and rate limit, and extract fields) — or, if max_sources is "
+            "reached, add topic-specific queries/endpoints to an existing relevant source via "
+            "update_worker — then trigger the new or updated source once to verify it. In your "
+            "final summary report the source id(s), validation results, and what data the "
+            "worker will crawl."
+        )
     flagged_events = [event for event in events if _is_duplicate_heavy(event)]
     if flagged_events:
         details = ", ".join(
@@ -253,6 +282,7 @@ class Brain:
             env=self.env,
         )
         self.auditor = auditor or BrainAuditor(self.data_dir)
+        self.investigations = InvestigationStore(self.data_dir)
         self.max_tool_iterations = max_tool_iterations
         self.logger = configure_process_logging()
         self._shutdown_event = asyncio.Event()
@@ -275,6 +305,13 @@ class Brain:
         chain_depth: int = 0,
     ) -> dict[str, Any]:
         events = list(events or [])
+        investigation_requests = [
+            event
+            for event in events
+            if isinstance(event, dict)
+            and event.get("type") == "investigation_request"
+            and event.get("request_id")
+        ]
         self._discovery_calls_this_cycle = 0
         cycle_id = self.auditor.new_cycle_id()
         started_at = datetime.now(UTC)
@@ -297,6 +334,16 @@ class Brain:
             "audit_path": str(audit_path),
         }
 
+        for request in investigation_requests:
+            try:
+                self.investigations.mark_running(str(request["request_id"]), cycle_id)
+            except Exception as exc:
+                self.logger.warning(
+                    "investigation_update_failed",
+                    request_id=request.get("request_id"),
+                    error=str(exc),
+                )
+
         if chain_depth > self.settings.brain.max_chain_depth:
             self.auditor.log(
                 cycle_id,
@@ -307,7 +354,7 @@ class Brain:
                     "max_chain_depth": self.settings.brain.max_chain_depth,
                 },
             )
-            return self._finish_summary(
+            skipped_summary = self._finish_summary(
                 summary,
                 started_at=started_at,
                 status="skipped",
@@ -317,6 +364,8 @@ class Brain:
                 tool_calls=0,
                 warning=None,
             )
+            self._finish_investigations(investigation_requests, skipped_summary)
+            return skipped_summary
 
         self.logger.info(
             "cycle_started",
@@ -439,7 +488,7 @@ class Brain:
             self.logger.error("cycle_failed", cycle_id=cycle_id, error=error)
 
         summary["discovery_calls"] = self._discovery_calls_this_cycle
-        return self._finish_summary(
+        finished_summary = self._finish_summary(
             summary,
             started_at=started_at,
             status=status,
@@ -449,6 +498,8 @@ class Brain:
             tool_calls=tool_calls_total,
             warning=warning,
         )
+        self._finish_investigations(investigation_requests, finished_summary)
+        return finished_summary
 
     def _finish_summary(
         self,
@@ -500,6 +551,66 @@ class Brain:
         )
         return summary
 
+    def _collect_source_actions(self, cycle_id: str) -> tuple[list[str], list[str]]:
+        added: list[str] = []
+        updated: list[str] = []
+        path = self.auditor.audit_path(cycle_id)
+        if not path.exists():
+            return added, updated
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            if not line.strip():
+                continue
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if not isinstance(event, dict) or event.get("type") != "tool_call":
+                continue
+            name = event.get("name")
+            if name not in {"add_worker", "update_worker"}:
+                continue
+            try:
+                result = json.loads(str(event.get("content") or ""))
+            except (json.JSONDecodeError, TypeError):
+                continue
+            if not isinstance(result, dict) or result.get("error"):
+                continue
+            source_id = result.get("source_id")
+            if not isinstance(source_id, str) or not source_id:
+                continue
+            bucket = added if name == "add_worker" else updated
+            if source_id not in bucket:
+                bucket.append(source_id)
+        return added, updated
+
+    def _finish_investigations(
+        self, requests: list[dict[str, Any]], summary: dict[str, Any]
+    ) -> None:
+        if not requests:
+            return
+        added, updated = self._collect_source_actions(str(summary.get("cycle_id") or ""))
+        for request in requests:
+            request_id = request.get("request_id")
+            if not request_id:
+                continue
+            try:
+                self.investigations.finish(
+                    str(request_id),
+                    cycle_id=str(summary.get("cycle_id")),
+                    response=summary.get("final_content"),
+                    error=summary.get("error"),
+                    cycle_status=str(summary.get("status")),
+                    warning=summary.get("warning"),
+                    sources_added=added,
+                    sources_updated=updated,
+                )
+            except Exception as exc:
+                self.logger.warning(
+                    "investigation_update_failed",
+                    request_id=str(request_id),
+                    error=str(exc),
+                )
+
     async def _execute_tool(self, call: ToolCall) -> str:
         payload: Any
         if call.parse_error:
@@ -542,6 +653,23 @@ class Brain:
             self.logger.warning("settings_reload_failed", error=str(exc))
 
     async def _handle_event(self, action: str, params: dict[str, Any]) -> dict[str, Any]:
+        if action == "investigate":
+            topic = params.get("topic")
+            request_id = params.get("request_id")
+            if not isinstance(topic, str) or not topic.strip():
+                raise ValueError("topic must be a non-empty string")
+            if not isinstance(request_id, str) or not request_id.strip():
+                raise ValueError("request_id must be a non-empty string")
+            self._pending_events.append(
+                {
+                    "type": "investigation_request",
+                    "request_id": request_id.strip(),
+                    "topic": topic.strip(),
+                    "received_at": datetime.now(UTC).isoformat(),
+                }
+            )
+            self._wake_event.set()
+            return {"accepted": True, "request_id": request_id.strip()}
         if action != "worker_completed":
             raise ValueError(f"unknown action: {action}")
         if not self.settings.brain.on_worker_complete:
@@ -602,9 +730,20 @@ class Brain:
         periodic = self._periodic_due
         self._periodic_due = False
         if events:
-            max_depth = max(int(event.get("chain_depth") or 0) for event in events)
+            has_investigation = any(
+                isinstance(event, dict)
+                and event.get("type") == "investigation_request"
+                for event in events
+            )
+            max_depth = (
+                0
+                if has_investigation
+                else max(int(event.get("chain_depth") or 0) for event in events)
+            )
             await self._run_and_refresh(
-                reason="worker_completed", events=events, chain_depth=max_depth
+                reason="investigation" if has_investigation else "worker_completed",
+                events=events,
+                chain_depth=max_depth,
             )
         elif periodic:
             await self._run_and_refresh(reason="timer", events=[], chain_depth=0)

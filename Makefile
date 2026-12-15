@@ -6,8 +6,9 @@ CONFIG_DIR ?= config
 DATA_DIR ?= data
 SOURCE ?= hn_frontpage
 LIMIT ?= 10
+PORT ?= 8501
 
-.PHONY: help install validate supervisor brain brain-once start up down trigger status records search test lint typecheck check
+.PHONY: help install validate supervisor brain brain-once start up down web trigger status records search test lint typecheck check
 
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -89,6 +90,10 @@ down: ## Stop background supervisor and brain
 			echo "$$name not running"; \
 		fi; \
 	done
+
+web: ## Launch the Streamlit web app on http://localhost:$(PORT)
+	JARVIS_CONFIG_DIR=$(abspath $(CONFIG_DIR)) JARVIS_DATA_DIR=$(abspath $(DATA_DIR)) \
+		$(PYTHON) -m streamlit run src/jarvis/web/app.py --server.port $(PORT)
 
 trigger: ## Trigger a crawl: make trigger [SOURCE=hn_frontpage] [INSTANCE=n]
 	$(JARVIS) trigger $(SOURCE) $(if $(INSTANCE),--instance $(INSTANCE),) --config-dir $(CONFIG_DIR) --data-dir $(DATA_DIR)

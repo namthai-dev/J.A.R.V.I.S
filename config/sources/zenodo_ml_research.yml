@@ -19,6 +19,7 @@ api:
       Accept: application/json
       User-Agent: jarvis/0.1.0
     extract:
+      format: json
       records_path: $.hits.hits
       fields:
         record_id: $.id
@@ -43,6 +44,7 @@ api:
       Accept: application/json
       User-Agent: jarvis/0.1.0
     extract:
+      format: json
       records_path: $.hits.hits
       fields:
         record_id: $.id
@@ -67,6 +69,7 @@ api:
       Accept: application/json
       User-Agent: jarvis/0.1.0
     extract:
+      format: json
       records_path: $.hits.hits
       fields:
         record_id: $.id
@@ -91,6 +94,32 @@ api:
       Accept: application/json
       User-Agent: jarvis/0.1.0
     extract:
+      format: json
+      records_path: $.hits.hits
+      fields:
+        record_id: $.id
+        doi: $.doi
+        doi_url: $.doi_url
+        title: $.metadata.title
+        publication_date: $.metadata.publication_date
+        created: $.created
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+  - name: computer_vision_records
+    method: GET
+    path: /records
+    params:
+      q: computer vision deep learning
+      sort: newest
+      size: 20
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
       records_path: $.hits.hits
       fields:
         record_id: $.id

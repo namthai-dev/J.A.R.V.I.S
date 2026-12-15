@@ -333,6 +333,7 @@ jarvis data sources                          # list sources and record counts
 jarvis data records example_news --limit 10  # inspect stored records
 jarvis data search "keyword"                 # search records across sources
 jarvis brain --once                          # run a single brain cycle (debugging)
+make web                                     # Streamlit web app at http://localhost:8501
 ```
 
 ## Tests and quality checks
@@ -342,6 +343,10 @@ pytest
 ruff check src tests
 mypy src
 ```
+
+## Web app
+
+`make web` launches the Streamlit observatory at http://localhost:8501 (override with `PORT=...`). Views: Overview, Records (search, export CSV/JSON), Crawls (run logs + raw captures), Brain (cycle audit trail), and Sources (YAML, processes, settings, logs).
 
 ## Status
 

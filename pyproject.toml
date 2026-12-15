@@ -16,7 +16,9 @@ dependencies = [
     "openai>=1.40",
     "playwright>=1.44",
     "pydantic>=2.7",
+    "pandas>=2.0",
     "pydantic-settings>=2.3",
+    "streamlit>=1.40",
     "pyyaml>=6.0",
     "structlog>=24.1",
     "tenacity>=8.2",
@@ -44,9 +46,13 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
+target-version = "py313"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/jarvis/web/app.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.13"
@@ -57,5 +63,5 @@ warn_redundant_casts = true
 no_implicit_optional = true
 
 [[tool.mypy.overrides]]
-module = ["apscheduler.*", "jsonschema", "yaml"]
+module = ["apscheduler.*", "jsonschema", "pandas", "yaml"]
 ignore_missing_imports = true

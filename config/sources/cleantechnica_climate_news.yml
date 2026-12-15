@@ -1,0 +1,28 @@
+id: cleantechnica_climate_news
+name: CleanTechnica Climate & Clean Energy News
+enabled: true
+schedule: 40 */4 * * *
+mode: api
+dedupe_fields:
+- url
+api:
+  base_url: https://cleantechnica.com
+  endpoints:
+  - name: main_feed
+    method: GET
+    path: /feed/
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  timeout_seconds: 20.0
+  max_retries: 3
+  rate_limit_per_second: 1.0

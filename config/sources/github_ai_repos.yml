@@ -24,6 +24,7 @@ api:
       token_env: GITHUB_TOKEN
       header: Authorization
     extract:
+      format: json
       records_path: $.items
       fields:
         created_at: $.created_at
@@ -56,6 +57,7 @@ api:
       token_env: GITHUB_TOKEN
       header: Authorization
     extract:
+      format: json
       records_path: $.items
       fields:
         created_at: $.created_at
@@ -88,6 +90,7 @@ api:
       token_env: GITHUB_TOKEN
       header: Authorization
     extract:
+      format: json
       records_path: $.items
       fields:
         created_at: $.created_at
@@ -120,6 +123,7 @@ api:
       token_env: GITHUB_TOKEN
       header: Authorization
     extract:
+      format: json
       records_path: $.items
       fields:
         created_at: $.created_at
@@ -152,6 +156,40 @@ api:
       token_env: GITHUB_TOKEN
       header: Authorization
     extract:
+      format: json
+      records_path: $.items
+      fields:
+        created_at: $.created_at
+        description: $.description
+        forks: $.forks_count
+        language: $.language
+        name: $.full_name
+        owner: $.owner.login
+        stars: $.stargazers_count
+        topics: $.topics
+        updated_at: $.updated_at
+        url: $.html_url
+    incremental:
+      param: q
+      template: '{base} pushed:>={since_date}'
+      overlap_seconds: 7200
+  - name: ml_repos
+    method: GET
+    path: /search/repositories
+    params:
+      order: desc
+      per_page: 30
+      q: topic:machine-learning stars:>300
+      sort: updated
+    headers:
+      Accept: application/vnd.github+json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: GITHUB_TOKEN
+      header: Authorization
+    extract:
+      format: json
       records_path: $.items
       fields:
         created_at: $.created_at

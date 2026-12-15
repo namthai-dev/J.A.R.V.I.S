@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+import yaml
 
 from jarvis.brain.client import ChatResponse, ToolCall
 from jarvis.brain.loop import Brain, build_user_prompt
@@ -513,3 +514,90 @@ async def test_observation_flags_duplicate_heavy_sources(env):
     assert '"duplicate_heavy_sources"' in user_prompt
     assert "example_news" in user_prompt
     assert "Coverage signal" in user_prompt
+
+
+async def test_investigate_event_queues_request(env):
+    brain = make_brain(env, FakeLLM())
+    response = await brain._handle_event(
+        "investigate", {"request_id": "req-123", "topic": "Vietnam robotics"}
+    )
+    assert response == {"accepted": True, "request_id": "req-123"}
+    assert brain._pending_events[-1]["type"] == "investigation_request"
+    assert brain._pending_events[-1]["topic"] == "Vietnam robotics"
+
+
+async def test_cycle_completes_investigation_and_records_added_source(env):
+    from jarvis.investigations import InvestigationStore
+
+    store = InvestigationStore(env["data_dir"])
+    request = store.submit("Vietnam robotics funding")
+    llm = FakeLLM(
+        [
+            ChatResponse(
+                content="Searching for a robotics funding source.",
+                tool_calls=[
+                    ToolCall(
+                        id="call_add",
+                        name="add_worker",
+                        arguments={
+                            "yaml": yaml.safe_dump(
+                                source_dict(source_id="robotics_funding")
+                            )
+                        },
+                    )
+                ],
+            ),
+            ChatResponse(
+                content="Added robotics_funding and validated it.", tool_calls=[]
+            ),
+        ]
+    )
+    brain = make_brain(env, llm)
+    summary = await brain.run_cycle(
+        reason="investigation",
+        events=[
+            {
+                "type": "investigation_request",
+                "request_id": request["id"],
+                "topic": request["topic"],
+            }
+        ],
+        chain_depth=0,
+    )
+    assert summary["status"] == "ok"
+    prompt = llm.calls[0]["messages"][1]["content"]
+    assert "User investigation request" in prompt
+    assert "Vietnam robotics funding" in prompt
+    assert "discover_urls" in prompt
+    assert "add_worker" in prompt
+
+    finished = store.get(request["id"])
+    assert finished["status"] == "completed"
+    assert finished["cycle_id"] == summary["cycle_id"]
+    assert finished["response"] == "Added robotics_funding and validated it."
+    assert finished["sources_added"] == ["robotics_funding"]
+    assert finished["error"] is None
+
+
+async def test_cycle_marks_investigation_failed_on_llm_error(env):
+    from jarvis.investigations import InvestigationStore
+
+    store = InvestigationStore(env["data_dir"])
+    request = store.submit("a topic")
+    llm = FakeLLM(error=RuntimeError("llm down"))
+    brain = make_brain(env, llm)
+    summary = await brain.run_cycle(
+        reason="investigation",
+        events=[
+            {
+                "type": "investigation_request",
+                "request_id": request["id"],
+                "topic": request["topic"],
+            }
+        ],
+        chain_depth=0,
+    )
+    assert summary["status"] == "failed"
+    finished = store.get(request["id"])
+    assert finished["status"] == "failed"
+    assert "llm down" in finished["error"]
