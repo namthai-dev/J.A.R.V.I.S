@@ -6,7 +6,14 @@ import pytest
 import respx
 
 from jarvis.config.schemas import SourceConfig
-from jarvis.crawlers.api import ApiCrawler, CrawlError, RateLimiter, extract_records
+from jarvis.crawlers.api import (
+    ApiCrawler,
+    CrawlError,
+    RateLimiter,
+    extract_feed_records,
+    extract_records,
+    parse_feed_document,
+)
 from jarvis.state import StateStore
 
 
@@ -377,3 +384,162 @@ class TestIncremental:
         crawler = ApiCrawler(source, env={}, state_store=state)
         with pytest.raises(CrawlError, match="state timestamp"):
             await crawler.crawl()
+
+
+RSS_XML = """<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Vietnam News</title>
+    <item>
+      <title>First story</title>
+      <link>https://example.com/first</link>
+      <pubDate>Mon, 15 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Summary one</description>
+      <guid>guid-1</guid>
+      <category>News</category>
+    </item>
+    <item>
+      <title>Second story</title>
+      <link>https://example.com/second</link>
+      <pubDate>Mon, 15 Dec 2026 01:00:00 +0000</pubDate>
+      <description>Summary two</description>
+      <guid>guid-2</guid>
+    </item>
+  </channel>
+</rss>
+"""
+
+ATOM_XML = """<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Atom News</title>
+  <entry>
+    <title>Atom story</title>
+    <link href="https://example.com/atom-story"/>
+    <updated>2026-12-15T00:00:00Z</updated>
+    <id>tag:example.com,2026:atom-story</id>
+    <summary>Atom summary</summary>
+  </entry>
+</feed>
+"""
+
+
+class TestFeedParsing:
+    def test_parses_rss_items(self):
+        items = parse_feed_document(RSS_XML)
+        assert len(items) == 2
+        assert items[0]["title"] == "First story"
+        assert items[0]["link"] == "https://example.com/first"
+        assert items[0]["category"] == "News"
+        spec = make_custom_source(
+            {
+                "extract": {
+                    "format": "rss",
+                    "fields": {
+                        "title": "title",
+                        "url": "link",
+                        "published_at": "pubDate",
+                        "summary": "description",
+                        "guid": "guid",
+                        "category": "category",
+                    },
+                }
+            }
+        ).api.endpoints[0].extract
+        records = extract_feed_records(items, spec)
+        assert records[0] == {
+            "title": "First story",
+            "url": "https://example.com/first",
+            "published_at": "Mon, 15 Dec 2026 00:00:00 +0000",
+            "summary": "Summary one",
+            "guid": "guid-1",
+            "category": "News",
+        }
+        assert records[1]["category"] is None
+
+    def test_parses_atom_entries_and_link_href(self):
+        items = parse_feed_document(ATOM_XML)
+        assert len(items) == 1
+        assert items[0]["link"] == "https://example.com/atom-story"
+        spec = make_custom_source(
+            {
+                "extract": {
+                    "format": "atom",
+                    "fields": {
+                        "title": "title",
+                        "url": "link",
+                        "published_at": "updated",
+                        "guid": "id",
+                        "summary": "summary",
+                    },
+                }
+            }
+        ).api.endpoints[0].extract
+        records = extract_feed_records(items, spec)
+        assert records == [
+            {
+                "title": "Atom story",
+                "url": "https://example.com/atom-story",
+                "published_at": "2026-12-15T00:00:00Z",
+                "guid": "tag:example.com,2026:atom-story",
+                "summary": "Atom summary",
+            }
+        ]
+
+    def test_invalid_xml_raises_crawl_error(self):
+        with pytest.raises(CrawlError, match="RSS"):
+            parse_feed_document("<rss><channel>")
+
+    @respx.mock
+    async def test_crawler_fetches_rss_feed(self):
+        respx.get("https://feeds.example.com/rss").mock(
+            return_value=httpx.Response(
+                200, text=RSS_XML, headers={"content-type": "application/xml"}
+            )
+        )
+        source = SourceConfig.model_validate(
+            {
+                "id": "vn_news",
+                "name": "Vietnam News",
+                "mode": "api",
+                "api": {
+                    "base_url": "https://feeds.example.com",
+                    "endpoints": [
+                        {
+                            "name": "rss",
+                            "path": "/rss",
+                            "extract": {
+                                "format": "rss",
+                                "fields": {
+                                    "title": "title",
+                                    "url": "link",
+                                    "published_at": "pubDate",
+                                },
+                            },
+                        }
+                    ],
+                },
+            }
+        )
+        result = await ApiCrawler(source, env={}).crawl()
+        assert [record["title"] for record in result.records] == [
+            "First story",
+            "Second story",
+        ]
+        assert result.raw[0].endpoint == "rss"
+        assert len(result.raw[0].body) == 2
+
+
+@respx.mock
+async def test_crawler_follows_redirects():
+    respx.get("https://api.example.com/v1/old").mock(
+        return_value=httpx.Response(
+            302, headers={"Location": "https://api.example.com/v1/items"}
+        )
+    )
+    route = respx.get("https://api.example.com/v1/items").mock(
+        return_value=httpx.Response(200, json={"items": [{"title": "Moved"}]})
+    )
+    source = make_custom_source({"path": "/old"})
+    result = await ApiCrawler(source, env={}).crawl()
+    assert result.records == [{"title": "Moved"}]
+    assert route.called

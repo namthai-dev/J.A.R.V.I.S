@@ -184,6 +184,33 @@ class TestSourceSchemas:
         with pytest.raises(ValidationError, match="duplicate"):
             SourceConfig.model_validate(api_source_dict(dedupe_fields=["a", "a"]))
 
+    def test_rss_extract_format(self):
+        data = api_source_dict()
+        data["api"]["endpoints"][0]["extract"] = {
+            "format": "rss",
+            "fields": {"title": "title", "url": "link", "published_at": "pubDate"},
+        }
+        source = SourceConfig.model_validate(data)
+        extract = source.api.endpoints[0].extract
+        assert extract.format == "rss"
+        assert extract.records_path is None
+
+        bad = api_source_dict()
+        bad["api"]["endpoints"][0]["extract"] = {
+            "format": "rss",
+            "fields": {"title": "bad path!"},
+        }
+        with pytest.raises(ValidationError, match="XML field"):
+            SourceConfig.model_validate(bad)
+
+        missing_path = api_source_dict()
+        missing_path["api"]["endpoints"][0]["extract"] = {
+            "format": "json",
+            "fields": {"title": "$.title"},
+        }
+        with pytest.raises(ValidationError, match="records_path"):
+            SourceConfig.model_validate(missing_path)
+
     def test_pagination_and_incremental_validation(self):
         data = api_source_dict()
         endpoint = data["api"]["endpoints"][0]

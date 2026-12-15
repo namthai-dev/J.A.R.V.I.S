@@ -32,7 +32,7 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 3
+      max_pages: 1
       stop_on_empty: true
   - name: latest_articles
     method: GET
@@ -110,7 +110,7 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 1
       stop_on_empty: true
   - name: tag_webdev
     method: GET
@@ -137,7 +137,7 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 1
       stop_on_empty: true
   - name: tag_security
     method: GET
@@ -146,6 +146,136 @@ api:
       top: 7
       per_page: 20
       tag: security
+    headers:
+      User-Agent: jarvis/0.1.0
+      Accept: application/json
+    extract:
+      records_path: $
+      fields:
+        id: $.id
+        title: $.title
+        url: $.url
+        author: $.user.name
+        reactions: $.positive_reactions_count
+        comments: $.comments_count
+        published_at: $.published_at
+        tags: $.tag_list
+        reading_time_minutes: $.reading_time_minutes
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: latest_machinelearning
+    method: GET
+    path: /articles/latest
+    params:
+      per_page: 30
+      tag: machinelearning
+    headers:
+      User-Agent: jarvis/0.1.0
+      Accept: application/json
+    extract:
+      records_path: $
+      fields:
+        id: $.id
+        title: $.title
+        url: $.url
+        author: $.user.name
+        reactions: $.positive_reactions_count
+        comments: $.comments_count
+        published_at: $.published_at
+        tags: $.tag_list
+        reading_time_minutes: $.reading_time_minutes
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+  - name: latest_rust
+    method: GET
+    path: /articles/latest
+    params:
+      per_page: 30
+      tag: rust
+    headers:
+      User-Agent: jarvis/0.1.0
+      Accept: application/json
+    extract:
+      records_path: $
+      fields:
+        id: $.id
+        title: $.title
+        url: $.url
+        author: $.user.name
+        reactions: $.positive_reactions_count
+        comments: $.comments_count
+        published_at: $.published_at
+        tags: $.tag_list
+        reading_time_minutes: $.reading_time_minutes
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+  - name: latest_python
+    method: GET
+    path: /articles/latest
+    params:
+      per_page: 30
+      tag: python
+    headers:
+      User-Agent: jarvis/0.1.0
+      Accept: application/json
+    extract:
+      records_path: $
+      fields:
+        id: $.id
+        title: $.title
+        url: $.url
+        author: $.user.name
+        reactions: $.positive_reactions_count
+        comments: $.comments_count
+        published_at: $.published_at
+        tags: $.tag_list
+        reading_time_minutes: $.reading_time_minutes
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+  - name: latest_go
+    method: GET
+    path: /articles/latest
+    params:
+      per_page: 30
+      tag: go
+    headers:
+      User-Agent: jarvis/0.1.0
+      Accept: application/json
+    extract:
+      records_path: $
+      fields:
+        id: $.id
+        title: $.title
+        url: $.url
+        author: $.user.name
+        reactions: $.positive_reactions_count
+        comments: $.comments_count
+        published_at: $.published_at
+        tags: $.tag_list
+        reading_time_minutes: $.reading_time_minutes
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+  - name: latest_llm
+    method: GET
+    path: /articles/latest
+    params:
+      per_page: 30
+      tag: llm
     headers:
       User-Agent: jarvis/0.1.0
       Accept: application/json

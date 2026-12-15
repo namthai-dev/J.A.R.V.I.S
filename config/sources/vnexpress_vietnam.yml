@@ -1,0 +1,73 @@
+id: vnexpress_vietnam
+name: VnExpress Vietnam News
+enabled: true
+schedule: 5 */2 * * *
+mode: api
+dedupe_fields:
+- url
+api:
+  base_url: https://vnexpress.net
+  endpoints:
+  - name: latest
+    method: GET
+    path: /rss/tin-moi-nhat.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: thoi_su
+    method: GET
+    path: /rss/thoi-su.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: kinh_doanh
+    method: GET
+    path: /rss/kinh-doanh.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: khoa_hoc_cong_nghe
+    method: GET
+    path: /rss/khoa-hoc-cong-nghe.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  timeout_seconds: 20.0
+  max_retries: 3
+  rate_limit_per_second: 1.0

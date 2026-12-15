@@ -12,7 +12,7 @@ api:
     method: GET
     path: /works
     params:
-      filter: title.search:large language model
+      filter: title.search:large language model,type:article
       per-page: 100
       sort: publication_date:desc
     headers:
@@ -41,13 +41,13 @@ api:
       stop_on_empty: true
     incremental:
       param: filter
-      template: '{base},from_created_date:{since_date}'
-      overlap_seconds: 3600
+      template: '{base},from_publication_date:{since_date}'
+      overlap_seconds: 43200
   - name: ml_works
     method: GET
     path: /works
     params:
-      filter: title.search:machine learning
+      filter: title.search:machine learning,type:article
       per-page: 100
       sort: publication_date:desc
     headers:
@@ -76,8 +76,183 @@ api:
       stop_on_empty: true
     incremental:
       param: filter
-      template: '{base},from_created_date:{since_date}'
-      overlap_seconds: 3600
+      template: '{base},from_publication_date:{since_date}'
+      overlap_seconds: 43200
+  - name: transformer_works
+    method: GET
+    path: /works
+    params:
+      filter: title.search:transformer,type:article
+      per-page: 100
+      sort: publication_date:desc
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: OPENALEX_API_KEY
+      header: Authorization
+    extract:
+      records_path: $.results
+      fields:
+        cited_by_count: $.cited_by_count
+        doi: $.doi
+        is_open_access: $.open_access.is_oa
+        landing_url: $.primary_location.landing_page_url
+        publication_date: $.publication_date
+        title: $.title
+        venue: $.primary_location.source.display_name
+        work_id: $.id
+        work_type: $.type
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: filter
+      template: '{base},from_publication_date:{since_date}'
+      overlap_seconds: 43200
+  - name: neural_network_works
+    method: GET
+    path: /works
+    params:
+      filter: title.search:neural network,type:article
+      per-page: 100
+      sort: publication_date:desc
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: OPENALEX_API_KEY
+      header: Authorization
+    extract:
+      records_path: $.results
+      fields:
+        cited_by_count: $.cited_by_count
+        doi: $.doi
+        is_open_access: $.open_access.is_oa
+        landing_url: $.primary_location.landing_page_url
+        publication_date: $.publication_date
+        title: $.title
+        venue: $.primary_location.source.display_name
+        work_id: $.id
+        work_type: $.type
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: filter
+      template: '{base},from_publication_date:{since_date}'
+      overlap_seconds: 43200
+  - name: computer_vision_works
+    method: GET
+    path: /works
+    params:
+      filter: title.search:computer vision,type:article
+      per-page: 100
+      sort: publication_date:desc
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: OPENALEX_API_KEY
+      header: Authorization
+    extract:
+      records_path: $.results
+      fields:
+        cited_by_count: $.cited_by_count
+        doi: $.doi
+        is_open_access: $.open_access.is_oa
+        landing_url: $.primary_location.landing_page_url
+        publication_date: $.publication_date
+        title: $.title
+        venue: $.primary_location.source.display_name
+        work_id: $.id
+        work_type: $.type
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: filter
+      template: '{base},from_publication_date:{since_date}'
+      overlap_seconds: 43200
+  - name: reinforcement_learning_works
+    method: GET
+    path: /works
+    params:
+      filter: title.search:reinforcement learning,type:article
+      per-page: 100
+      sort: publication_date:desc
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: OPENALEX_API_KEY
+      header: Authorization
+    extract:
+      records_path: $.results
+      fields:
+        cited_by_count: $.cited_by_count
+        doi: $.doi
+        is_open_access: $.open_access.is_oa
+        landing_url: $.primary_location.landing_page_url
+        publication_date: $.publication_date
+        title: $.title
+        venue: $.primary_location.source.display_name
+        work_id: $.id
+        work_type: $.type
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: filter
+      template: '{base},from_publication_date:{since_date}'
+      overlap_seconds: 43200
+  - name: diffusion_works
+    method: GET
+    path: /works
+    params:
+      filter: title.search:diffusion model,type:article
+      per-page: 100
+      sort: publication_date:desc
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: OPENALEX_API_KEY
+      header: Authorization
+    extract:
+      records_path: $.results
+      fields:
+        cited_by_count: $.cited_by_count
+        doi: $.doi
+        is_open_access: $.open_access.is_oa
+        landing_url: $.primary_location.landing_page_url
+        publication_date: $.publication_date
+        title: $.title
+        venue: $.primary_location.source.display_name
+        work_id: $.id
+        work_type: $.type
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: filter
+      template: '{base},from_publication_date:{since_date}'
+      overlap_seconds: 43200
   timeout_seconds: 20.0
   max_retries: 4
-  rate_limit_per_second: 0.05
+  rate_limit_per_second: 0.02

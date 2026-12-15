@@ -42,7 +42,7 @@ api:
     incremental:
       param: published
       template: '{since_date}..2099-12-31'
-      overlap_seconds: 21600
+      overlap_seconds: 7200
   - name: updated_advisories
     method: GET
     path: /advisories
@@ -77,7 +77,397 @@ api:
     incremental:
       param: updated
       template: '{since_date}..2099-12-31'
-      overlap_seconds: 21600
+      overlap_seconds: 7200
+  - name: published_rust_high
+    method: GET
+    path: /advisories
+    params:
+      direction: desc
+      ecosystem: rust
+      per_page: 50
+      severity: high
+      sort: published
+      type: reviewed
+    headers:
+      Accept: application/vnd.github+json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: GITHUB_TOKEN
+      header: Authorization
+    extract:
+      records_path: $
+      fields:
+        cve_id: $.cve_id
+        cvss_score: $.cvss.score
+        ecosystem: $.vulnerabilities[0].package.ecosystem
+        ghsa_id: $.ghsa_id
+        html_url: $.html_url
+        published_at: $.published_at
+        severity: $.severity
+        summary: $.summary
+        type: $.type
+        updated_at: $.updated_at
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: published
+      template: '{since_date}..2099-12-31'
+      overlap_seconds: 7200
+  - name: published_npm_critical
+    method: GET
+    path: /advisories
+    params:
+      direction: desc
+      ecosystem: npm
+      per_page: 50
+      severity: critical
+      sort: published
+      type: reviewed
+    headers:
+      Accept: application/vnd.github+json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: GITHUB_TOKEN
+      header: Authorization
+    extract:
+      records_path: $
+      fields:
+        cve_id: $.cve_id
+        cvss_score: $.cvss.score
+        ecosystem: $.vulnerabilities[0].package.ecosystem
+        ghsa_id: $.ghsa_id
+        html_url: $.html_url
+        published_at: $.published_at
+        severity: $.severity
+        summary: $.summary
+        type: $.type
+        updated_at: $.updated_at
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: published
+      template: '{since_date}..2099-12-31'
+      overlap_seconds: 7200
+  - name: published_pip_high
+    method: GET
+    path: /advisories
+    params:
+      direction: desc
+      ecosystem: pip
+      per_page: 50
+      severity: high
+      sort: published
+      type: reviewed
+    headers:
+      Accept: application/vnd.github+json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: GITHUB_TOKEN
+      header: Authorization
+    extract:
+      records_path: $
+      fields:
+        cve_id: $.cve_id
+        cvss_score: $.cvss.score
+        ecosystem: $.vulnerabilities[0].package.ecosystem
+        ghsa_id: $.ghsa_id
+        html_url: $.html_url
+        published_at: $.published_at
+        severity: $.severity
+        summary: $.summary
+        type: $.type
+        updated_at: $.updated_at
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: published
+      template: '{since_date}..2099-12-31'
+      overlap_seconds: 7200
+  - name: published_go_critical
+    method: GET
+    path: /advisories
+    params:
+      direction: desc
+      ecosystem: go
+      per_page: 50
+      severity: critical
+      sort: published
+      type: reviewed
+    headers:
+      Accept: application/vnd.github+json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: GITHUB_TOKEN
+      header: Authorization
+    extract:
+      records_path: $
+      fields:
+        cve_id: $.cve_id
+        cvss_score: $.cvss.score
+        ecosystem: $.vulnerabilities[0].package.ecosystem
+        ghsa_id: $.ghsa_id
+        html_url: $.html_url
+        published_at: $.published_at
+        severity: $.severity
+        summary: $.summary
+        type: $.type
+        updated_at: $.updated_at
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: published
+      template: '{since_date}..2099-12-31'
+      overlap_seconds: 7200
+  - name: published_maven_critical
+    method: GET
+    path: /advisories
+    params:
+      direction: desc
+      ecosystem: maven
+      per_page: 50
+      severity: critical
+      sort: published
+      type: reviewed
+    headers:
+      Accept: application/vnd.github+json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: GITHUB_TOKEN
+      header: Authorization
+    extract:
+      records_path: $
+      fields:
+        cve_id: $.cve_id
+        cvss_score: $.cvss.score
+        ecosystem: $.vulnerabilities[0].package.ecosystem
+        ghsa_id: $.ghsa_id
+        html_url: $.html_url
+        published_at: $.published_at
+        severity: $.severity
+        summary: $.summary
+        type: $.type
+        updated_at: $.updated_at
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: published
+      template: '{since_date}..2099-12-31'
+      overlap_seconds: 7200
+  - name: published_nuget_critical
+    method: GET
+    path: /advisories
+    params:
+      direction: desc
+      ecosystem: nuget
+      per_page: 50
+      severity: critical
+      sort: published
+      type: reviewed
+    headers:
+      Accept: application/vnd.github+json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: GITHUB_TOKEN
+      header: Authorization
+    extract:
+      records_path: $
+      fields:
+        cve_id: $.cve_id
+        cvss_score: $.cvss.score
+        ecosystem: $.vulnerabilities[0].package.ecosystem
+        ghsa_id: $.ghsa_id
+        html_url: $.html_url
+        published_at: $.published_at
+        severity: $.severity
+        summary: $.summary
+        type: $.type
+        updated_at: $.updated_at
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: published
+      template: '{since_date}..2099-12-31'
+      overlap_seconds: 7200
+  - name: published_rubygems_high
+    method: GET
+    path: /advisories
+    params:
+      direction: desc
+      ecosystem: rubygems
+      per_page: 50
+      severity: high
+      sort: published
+      type: reviewed
+    headers:
+      Accept: application/vnd.github+json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: GITHUB_TOKEN
+      header: Authorization
+    extract:
+      records_path: $
+      fields:
+        cve_id: $.cve_id
+        cvss_score: $.cvss.score
+        ecosystem: $.vulnerabilities[0].package.ecosystem
+        ghsa_id: $.ghsa_id
+        html_url: $.html_url
+        published_at: $.published_at
+        severity: $.severity
+        summary: $.summary
+        type: $.type
+        updated_at: $.updated_at
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: published
+      template: '{since_date}..2099-12-31'
+      overlap_seconds: 7200
+  - name: published_composer_critical
+    method: GET
+    path: /advisories
+    params:
+      direction: desc
+      ecosystem: composer
+      per_page: 50
+      severity: critical
+      sort: published
+      type: reviewed
+    headers:
+      Accept: application/vnd.github+json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: GITHUB_TOKEN
+      header: Authorization
+    extract:
+      records_path: $
+      fields:
+        cve_id: $.cve_id
+        cvss_score: $.cvss.score
+        ecosystem: $.vulnerabilities[0].package.ecosystem
+        ghsa_id: $.ghsa_id
+        html_url: $.html_url
+        published_at: $.published_at
+        severity: $.severity
+        summary: $.summary
+        type: $.type
+        updated_at: $.updated_at
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: published
+      template: '{since_date}..2099-12-31'
+      overlap_seconds: 7200
+  - name: published_pub_high
+    method: GET
+    path: /advisories
+    params:
+      direction: desc
+      ecosystem: pub
+      per_page: 50
+      severity: high
+      sort: published
+      type: reviewed
+    headers:
+      Accept: application/vnd.github+json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: GITHUB_TOKEN
+      header: Authorization
+    extract:
+      records_path: $
+      fields:
+        cve_id: $.cve_id
+        cvss_score: $.cvss.score
+        ecosystem: $.vulnerabilities[0].package.ecosystem
+        ghsa_id: $.ghsa_id
+        html_url: $.html_url
+        published_at: $.published_at
+        severity: $.severity
+        summary: $.summary
+        type: $.type
+        updated_at: $.updated_at
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: published
+      template: '{since_date}..2099-12-31'
+      overlap_seconds: 7200
+  - name: published_swift_high
+    method: GET
+    path: /advisories
+    params:
+      direction: desc
+      ecosystem: swift
+      per_page: 50
+      severity: high
+      sort: published
+      type: reviewed
+    headers:
+      Accept: application/vnd.github+json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: GITHUB_TOKEN
+      header: Authorization
+    extract:
+      records_path: $
+      fields:
+        cve_id: $.cve_id
+        cvss_score: $.cvss.score
+        ecosystem: $.vulnerabilities[0].package.ecosystem
+        ghsa_id: $.ghsa_id
+        html_url: $.html_url
+        published_at: $.published_at
+        severity: $.severity
+        summary: $.summary
+        type: $.type
+        updated_at: $.updated_at
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: published
+      template: '{since_date}..2099-12-31'
+      overlap_seconds: 7200
   timeout_seconds: 20.0
   max_retries: 4
   rate_limit_per_second: 0.15

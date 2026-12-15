@@ -1,0 +1,27 @@
+id: vnexpress_international
+name: VnExpress International (Vietnam News in English)
+enabled: true
+schedule: "25 */2 * * *"
+mode: api
+dedupe_fields: [url]
+
+api:
+  base_url: https://e.vnexpress.net
+  timeout_seconds: 20
+  max_retries: 3
+  rate_limit_per_second: 1
+  endpoints:
+    - name: news
+      method: GET
+      path: /rss/news.rss
+      headers:
+        User-Agent: jarvis/0.1.0 (personal data collector)
+        Accept: "application/rss+xml, application/xml, text/xml, */*"
+      extract:
+        format: rss
+        fields:
+          title: title
+          url: link
+          published_at: pubDate
+          summary: description
+          guid: guid
