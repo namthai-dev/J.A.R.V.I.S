@@ -1,0 +1,332 @@
+id: reddit_tech_discussions
+name: Reddit Tech Discussions (Devices, Reviews, Releases & Prices)
+enabled: true
+schedule: 35 */12 * * *
+mode: api
+dedupe_fields:
+- id
+api:
+  base_url: https://arctic-shift.photon-reddit.com
+  endpoints:
+  - name: technology
+    method: GET
+    path: /api/posts/search
+    params:
+      subreddit: technology
+      limit: 100
+      sort: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        id: $.id
+        title: $.title
+        url: $.url
+        permalink: $.permalink
+        subreddit: $.subreddit
+        author: $.author
+        score: $.score
+        comments: $.num_comments
+        published_at: $.created_utc
+        selftext: $.selftext
+        flair: $.link_flair_text
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 3600
+  - name: gadgets
+    method: GET
+    path: /api/posts/search
+    params:
+      subreddit: gadgets
+      limit: 100
+      sort: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        id: $.id
+        title: $.title
+        url: $.url
+        permalink: $.permalink
+        subreddit: $.subreddit
+        author: $.author
+        score: $.score
+        comments: $.num_comments
+        published_at: $.created_utc
+        selftext: $.selftext
+        flair: $.link_flair_text
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 3600
+  - name: hardware
+    method: GET
+    path: /api/posts/search
+    params:
+      subreddit: hardware
+      limit: 100
+      sort: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        id: $.id
+        title: $.title
+        url: $.url
+        permalink: $.permalink
+        subreddit: $.subreddit
+        author: $.author
+        score: $.score
+        comments: $.num_comments
+        published_at: $.created_utc
+        selftext: $.selftext
+        flair: $.link_flair_text
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 3600
+  - name: buildapc
+    method: GET
+    path: /api/posts/search
+    params:
+      subreddit: buildapc
+      limit: 100
+      sort: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        id: $.id
+        title: $.title
+        url: $.url
+        permalink: $.permalink
+        subreddit: $.subreddit
+        author: $.author
+        score: $.score
+        comments: $.num_comments
+        published_at: $.created_utc
+        selftext: $.selftext
+        flair: $.link_flair_text
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 3600
+  - name: smartphones
+    method: GET
+    path: /api/posts/search
+    params:
+      subreddit: Smartphones
+      limit: 100
+      sort: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        id: $.id
+        title: $.title
+        url: $.url
+        permalink: $.permalink
+        subreddit: $.subreddit
+        author: $.author
+        score: $.score
+        comments: $.num_comments
+        published_at: $.created_utc
+        selftext: $.selftext
+        flair: $.link_flair_text
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 3600
+  - name: apple
+    method: GET
+    path: /api/posts/search
+    params:
+      subreddit: apple
+      limit: 100
+      sort: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        id: $.id
+        title: $.title
+        url: $.url
+        permalink: $.permalink
+        subreddit: $.subreddit
+        author: $.author
+        score: $.score
+        comments: $.num_comments
+        published_at: $.created_utc
+        selftext: $.selftext
+        flair: $.link_flair_text
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 3600
+  - name: laptops
+    method: GET
+    path: /api/posts/search
+    params:
+      subreddit: laptops
+      limit: 100
+      sort: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        id: $.id
+        title: $.title
+        url: $.url
+        permalink: $.permalink
+        subreddit: $.subreddit
+        author: $.author
+        score: $.score
+        comments: $.num_comments
+        published_at: $.created_utc
+        selftext: $.selftext
+        flair: $.link_flair_text
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 3600
+  - name: smartwatch
+    method: GET
+    path: /api/posts/search
+    params:
+      subreddit: smartwatch
+      limit: 100
+      sort: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        id: $.id
+        title: $.title
+        url: $.url
+        permalink: $.permalink
+        subreddit: $.subreddit
+        author: $.author
+        score: $.score
+        comments: $.num_comments
+        published_at: $.created_utc
+        selftext: $.selftext
+        flair: $.link_flair_text
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 3600
+  - name: tablets
+    method: GET
+    path: /api/posts/search
+    params:
+      subreddit: tablets
+      limit: 100
+      sort: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        id: $.id
+        title: $.title
+        url: $.url
+        permalink: $.permalink
+        subreddit: $.subreddit
+        author: $.author
+        score: $.score
+        comments: $.num_comments
+        published_at: $.created_utc
+        selftext: $.selftext
+        flair: $.link_flair_text
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 3600
+  - name: minipcs
+    method: GET
+    path: /api/posts/search
+    params:
+      subreddit: MiniPCs
+      limit: 100
+      sort: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        id: $.id
+        title: $.title
+        url: $.url
+        permalink: $.permalink
+        subreddit: $.subreddit
+        author: $.author
+        score: $.score
+        comments: $.num_comments
+        published_at: $.created_utc
+        selftext: $.selftext
+        flair: $.link_flair_text
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 3600
+  - name: homelab
+    method: GET
+    path: /api/posts/search
+    params:
+      subreddit: homelab
+      limit: 100
+      sort: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        id: $.id
+        title: $.title
+        url: $.url
+        permalink: $.permalink
+        subreddit: $.subreddit
+        author: $.author
+        score: $.score
+        comments: $.num_comments
+        published_at: $.created_utc
+        selftext: $.selftext
+        flair: $.link_flair_text
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 3600
+  timeout_seconds: 35.0
+  max_retries: 4
+  rate_limit_per_second: 0.18

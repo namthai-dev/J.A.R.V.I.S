@@ -18,7 +18,8 @@ from jarvis.config.schemas import AuthConfig, EndpointConfig, ExtractSpec, Sourc
 from jarvis.crawlers.base import CrawlError, CrawlResult, RawCapture
 from jarvis.state import StateStore
 
-RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
+# Some public APIs (e.g. Arctic Shift) return 422 for transient overload/backpressure.
+RETRYABLE_STATUS_CODES = {422, 429, 500, 502, 503, 504}
 
 
 class _RetryableCrawlError(CrawlError):

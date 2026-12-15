@@ -177,6 +177,21 @@ class TestApiCrawler:
         assert route.call_count == 3
 
     @respx.mock
+    async def test_retries_422_backpressure_then_succeeds(self):
+        route = respx.get("https://api.example.com/v1/articles").mock(
+            side_effect=[
+                httpx.Response(422, json={"error": "Timeout. Maybe slow down a bit"}),
+                httpx.Response(200, json={"data": {"items": [{"title": "Recovered"}]}}),
+            ]
+        )
+        crawler = ApiCrawler(
+            make_source(max_retries=1), env={"EXAMPLE_API_TOKEN": "t"}, retry_backoff_seconds=0
+        )
+        result = await crawler.crawl()
+        assert result.records[0]["title"] == "Recovered"
+        assert route.call_count == 2
+
+    @respx.mock
     async def test_exhausted_retries_raise_crawl_error(self):
         route = respx.get("https://api.example.com/v1/articles").mock(
             return_value=httpx.Response(500)

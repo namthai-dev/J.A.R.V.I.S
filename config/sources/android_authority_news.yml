@@ -1,0 +1,28 @@
+id: android_authority_news
+name: Android Authority Smartphone Reviews & Prices
+enabled: true
+schedule: 20 */6 * * *
+mode: api
+dedupe_fields:
+- guid
+api:
+  base_url: https://www.androidauthority.com
+  endpoints:
+  - name: feed
+    method: GET
+    path: /feed/
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  timeout_seconds: 20.0
+  max_retries: 3
+  rate_limit_per_second: 0.5
