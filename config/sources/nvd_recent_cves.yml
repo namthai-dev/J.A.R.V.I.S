@@ -12,8 +12,9 @@ api:
     method: GET
     path: /rest/json/cves/2.0
     params:
-      resultsPerPage: 100
+      resultsPerPage: 1000
       startIndex: 0
+      pubEndDate: '2027-04-12T00:00:00.000'
     headers:
       User-Agent: jarvis/0.1.0
       Accept: application/json

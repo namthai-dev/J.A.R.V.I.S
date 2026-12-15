@@ -1,7 +1,7 @@
 id: openrouter_models
 name: OpenRouter LLM Model Catalog
 enabled: true
-schedule: 25 5 * * *
+schedule: 25 5 * * 1
 mode: api
 dedupe_fields:
 - model_id
