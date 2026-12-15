@@ -1,0 +1,27 @@
+id: thanh_nien_news
+name: Thanh Nien Vietnam News
+enabled: true
+schedule: 35 */3 * * *
+mode: api
+dedupe_fields:
+- url
+api:
+  base_url: https://thanhnien.vn
+  endpoints:
+  - name: latest
+    method: GET
+    path: /rss/home.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  timeout_seconds: 20.0
+  max_retries: 3
+  rate_limit_per_second: 1.0

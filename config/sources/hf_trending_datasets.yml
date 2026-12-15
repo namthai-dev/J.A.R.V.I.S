@@ -1,0 +1,55 @@
+id: hf_trending_datasets
+name: Hugging Face Trending & New Datasets
+enabled: true
+schedule: 50 */6 * * *
+mode: api
+dedupe_fields:
+- dataset_id
+api:
+  base_url: https://huggingface.co/api
+  endpoints:
+  - name: trending_datasets
+    method: GET
+    path: /datasets
+    params:
+      sort: trendingScore
+      direction: -1
+      limit: 50
+    headers:
+      User-Agent: jarvis/0.1.0
+      Accept: application/json
+    extract:
+      records_path: $
+      fields:
+        dataset_id: $.id
+        author: $.author
+        likes: $.likes
+        downloads: $.downloads
+        tags: $.tags
+        trending_score: $.trendingScore
+        created_at: $.createdAt
+        last_modified: $.lastModified
+  - name: newest_datasets
+    method: GET
+    path: /datasets
+    params:
+      sort: createdAt
+      direction: -1
+      limit: 50
+    headers:
+      User-Agent: jarvis/0.1.0
+      Accept: application/json
+    extract:
+      records_path: $
+      fields:
+        dataset_id: $.id
+        author: $.author
+        likes: $.likes
+        downloads: $.downloads
+        tags: $.tags
+        trending_score: $.trendingScore
+        created_at: $.createdAt
+        last_modified: $.lastModified
+  timeout_seconds: 20.0
+  max_retries: 3
+  rate_limit_per_second: 1.0

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import string
 from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
@@ -88,22 +89,27 @@ class AuthConfig(BaseModel):
 class ExtractSpec(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    records_path: str
+    format: Literal["json", "rss", "atom"] = "json"
+    records_path: str | None = None
     fields: dict[str, str] = Field(min_length=1)
 
-    @field_validator("records_path")
-    @classmethod
-    def _validate_records_path(cls, value: str) -> str:
-        return _validate_jsonpath(value, field_name="records_path")
-
-    @field_validator("fields")
-    @classmethod
-    def _validate_fields(cls, fields: dict[str, str]) -> dict[str, str]:
-        for name, path in fields.items():
+    @model_validator(mode="after")
+    def _validate_for_format(self) -> ExtractSpec:
+        for name, path in self.fields.items():
             if not name.strip():
                 raise ValueError("field names must not be empty")
-            _validate_jsonpath(path, field_name=f"fields.{name}")
-        return fields
+            if self.format == "json":
+                _validate_jsonpath(path, field_name=f"fields.{name}")
+            elif not re.fullmatch(r"[A-Za-z0-9_.-]+", path):
+                raise ValueError(
+                    f"fields.{name} must be a plain XML field name for "
+                    f"{self.format} feeds"
+                )
+        if self.format == "json":
+            if not self.records_path:
+                raise ValueError("records_path is required when format is 'json'")
+            _validate_jsonpath(self.records_path, field_name="records_path")
+        return self
 
 
 ALLOWED_INCREMENTAL_PLACEHOLDERS = {"since_unix", "since_iso", "since_date", "base"}

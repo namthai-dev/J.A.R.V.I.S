@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import os
 import time
+import xml.etree.ElementTree as ET
 from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -50,6 +51,8 @@ def join_url(base_url: str, path: str) -> str:
 
 def extract_records(payload: Any, spec: ExtractSpec) -> list[dict[str, Any]]:
     """Apply a declarative JSONPath mapping to an API payload."""
+    if spec.records_path is None:
+        raise CrawlError("records_path is required for JSON extraction")
     items: list[Any] = []
     for match in jsonpath_ng.parse(spec.records_path).find(payload):
         value = match.value
@@ -68,6 +71,62 @@ def extract_records(payload: Any, spec: ExtractSpec) -> list[dict[str, Any]]:
             matches = expression.find(item)
             record[name] = matches[0].value if matches else None
         records.append(record)
+    return records
+
+
+def _local_tag(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1]
+
+
+def parse_feed_document(text: str) -> list[dict[str, Any]]:
+    """Parse an RSS or Atom document into a list of flat item dictionaries."""
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError as exc:
+        raise CrawlError(f"response is not valid RSS/Atom XML: {exc}") from exc
+    root_tag = _local_tag(root.tag).lower()
+    if root_tag == "rss":
+        channel = next(
+            (child for child in root if _local_tag(child.tag).lower() == "channel"),
+            None,
+        )
+        if channel is None:
+            raise CrawlError("RSS document has no channel element")
+        item_elements = [
+            child for child in channel if _local_tag(child.tag).lower() == "item"
+        ]
+    elif root_tag == "feed":
+        item_elements = [
+            child for child in root if _local_tag(child.tag).lower() == "entry"
+        ]
+    else:
+        raise CrawlError(f"unsupported feed root element: {root_tag}")
+
+    items: list[dict[str, Any]] = []
+    for element in item_elements:
+        values: dict[str, Any] = {}
+        for child in element:
+            name = _local_tag(child.tag)
+            text = (child.text or "").strip()
+            if name == "link" and not text:
+                text = (child.attrib.get("href") or "").strip()
+            if name not in values or not values[name]:
+                values[name] = text
+        items.append(values)
+    return items
+
+
+def extract_feed_records(
+    items: list[dict[str, Any]], spec: ExtractSpec
+) -> list[dict[str, Any]]:
+    records: list[dict[str, Any]] = []
+    for item in items:
+        record: dict[str, Any] = {}
+        for name, path in spec.fields.items():
+            value = item.get(path)
+            record[name] = value if value not in ("", None) else None
+        if any(value is not None for value in record.values()):
+            records.append(record)
     return records
 
 
@@ -124,7 +183,9 @@ class ApiCrawler:
         captures: list[RawCapture] = []
         incremental_applied = False
         timeout = httpx.Timeout(self.api.timeout_seconds)
-        async with httpx.AsyncClient(timeout=timeout, transport=self.transport) as client:
+        async with httpx.AsyncClient(
+            timeout=timeout, transport=self.transport, follow_redirects=True
+        ) as client:
             for endpoint in self.api.endpoints:
                 endpoint_records, endpoint_captures, used_incremental = await self._fetch_endpoint(
                     client, endpoint
@@ -200,7 +261,10 @@ class ApiCrawler:
                 client, endpoint, url, headers, auth, params
             )
             captures.append(raw)
-            page_records = extract_records(raw.body, endpoint.extract)
+            if endpoint.extract.format == "json":
+                page_records = extract_records(raw.body, endpoint.extract)
+            else:
+                page_records = extract_feed_records(raw.body, endpoint.extract)
             records.extend(page_records)
             if pagination is not None and pagination.stop_on_empty and not page_records:
                 break
@@ -243,12 +307,15 @@ class ApiCrawler:
                     raise CrawlError(
                         f"{endpoint.name}: {url} returned HTTP {response.status_code}"
                     )
-                try:
-                    payload = response.json()
-                except ValueError as exc:
-                    raise CrawlError(
-                        f"{endpoint.name}: response from {url} is not valid JSON"
-                    ) from exc
+                if endpoint.extract.format == "json":
+                    try:
+                        payload = response.json()
+                    except ValueError as exc:
+                        raise CrawlError(
+                            f"{endpoint.name}: response from {url} is not valid JSON"
+                        ) from exc
+                else:
+                    payload = parse_feed_document(response.text)
                 return RawCapture(
                     endpoint=endpoint.name,
                     request_url=str(response.request.url),
