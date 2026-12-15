@@ -13,23 +13,27 @@ api:
     path: /works
     params:
       filter: title.search:large language model
-      sort: publication_date:asc
       per-page: 100
+      sort: publication_date:desc
     headers:
-      User-Agent: jarvis/0.1.0
       Accept: application/json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: OPENALEX_API_KEY
+      header: Authorization
     extract:
       records_path: $.results
       fields:
-        work_id: $.id
-        title: $.title
-        doi: $.doi
-        publication_date: $.publication_date
-        work_type: $.type
-        venue: $.primary_location.source.display_name
         cited_by_count: $.cited_by_count
+        doi: $.doi
         is_open_access: $.open_access.is_oa
         landing_url: $.primary_location.landing_page_url
+        publication_date: $.publication_date
+        title: $.title
+        venue: $.primary_location.source.display_name
+        work_id: $.id
+        work_type: $.type
     pagination:
       param: page
       start_page: 1
@@ -44,23 +48,27 @@ api:
     path: /works
     params:
       filter: title.search:machine learning
-      sort: publication_date:asc
       per-page: 100
+      sort: publication_date:desc
     headers:
-      User-Agent: jarvis/0.1.0
       Accept: application/json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: OPENALEX_API_KEY
+      header: Authorization
     extract:
       records_path: $.results
       fields:
-        work_id: $.id
-        title: $.title
-        doi: $.doi
-        publication_date: $.publication_date
-        work_type: $.type
-        venue: $.primary_location.source.display_name
         cited_by_count: $.cited_by_count
+        doi: $.doi
         is_open_access: $.open_access.is_oa
         landing_url: $.primary_location.landing_page_url
+        publication_date: $.publication_date
+        title: $.title
+        venue: $.primary_location.source.display_name
+        work_id: $.id
+        work_type: $.type
     pagination:
       param: page
       start_page: 1

@@ -33,8 +33,38 @@ class ChatResponse:
     tool_calls: list[ToolCall] = field(default_factory=list)
 
 
+def _parse_response(response: Any) -> ChatResponse:
+    message = response.choices[0].message
+    tool_calls: list[ToolCall] = []
+    for raw_call in getattr(message, "tool_calls", None) or []:
+        raw_arguments = raw_call.function.arguments or "{}"
+        try:
+            parsed = json.loads(raw_arguments)
+            if not isinstance(parsed, dict):
+                raise ValueError("tool arguments must be a JSON object")
+            arguments = parsed
+            parse_error = None
+        except (json.JSONDecodeError, ValueError) as exc:
+            arguments = {}
+            parse_error = str(exc)
+        tool_calls.append(
+            ToolCall(
+                id=raw_call.id,
+                name=raw_call.function.name,
+                arguments=arguments,
+                raw_arguments=raw_arguments,
+                parse_error=parse_error,
+            )
+        )
+    return ChatResponse(content=message.content, tool_calls=tool_calls)
+
+
 class LLMClient:
-    """Thin wrapper over an OpenAI-compatible async chat completions client."""
+    """Thin wrapper over an OpenAI-compatible async chat completions client.
+
+    The primary model is tried first; if the API call fails (rate limit, quota,
+    provider error, invalid response), the remaining models are tried in order.
+    """
 
     def __init__(
         self,
@@ -45,11 +75,18 @@ class LLMClient:
         sdk_client: Any | None = None,
         session_id: str | None = None,
         user_agent: str = JARVIS_USER_AGENT,
+        fallback_models: list[str] | None = None,
     ) -> None:
         self.model = model
+        self.fallback_models = list(fallback_models or [])
+        self.models = [model]
+        for fallback in self.fallback_models:
+            if fallback not in self.models:
+                self.models.append(fallback)
         self.base_url = base_url
         self.session_id = session_id or f"jarvis-{uuid.uuid4().hex}"
         self.user_agent = user_agent
+        self.last_model_used: str | None = None
         if sdk_client is not None:
             self._client = sdk_client
         else:
@@ -71,37 +108,27 @@ class LLMClient:
         *,
         session_id: str | None = None,
     ) -> ChatResponse:
-        kwargs: dict[str, Any] = {
-            "model": self.model,
-            "messages": messages,
-            "extra_headers": {"x-opencode-session": session_id or self.session_id},
-        }
-        if tools:
-            kwargs["tools"] = tools
-        response = await self._client.chat.completions.create(**kwargs)
-        message = response.choices[0].message
-        tool_calls: list[ToolCall] = []
-        for raw_call in getattr(message, "tool_calls", None) or []:
-            raw_arguments = raw_call.function.arguments or "{}"
+        headers = {"x-opencode-session": session_id or self.session_id}
+        last_error: Exception | None = None
+        for model in self.models:
+            kwargs: dict[str, Any] = {
+                "model": model,
+                "messages": messages,
+                "extra_headers": headers,
+            }
+            if tools:
+                kwargs["tools"] = tools
             try:
-                parsed = json.loads(raw_arguments)
-                if not isinstance(parsed, dict):
-                    raise ValueError("tool arguments must be a JSON object")
-                arguments = parsed
-                parse_error = None
-            except (json.JSONDecodeError, ValueError) as exc:
-                arguments = {}
-                parse_error = str(exc)
-            tool_calls.append(
-                ToolCall(
-                    id=raw_call.id,
-                    name=raw_call.function.name,
-                    arguments=arguments,
-                    raw_arguments=raw_arguments,
-                    parse_error=parse_error,
-                )
-            )
-        return ChatResponse(content=message.content, tool_calls=tool_calls)
+                response = await self._client.chat.completions.create(**kwargs)
+                parsed = _parse_response(response)
+            except Exception as exc:
+                last_error = exc
+                continue
+            self.last_model_used = model
+            return parsed
+        if last_error is not None:
+            raise last_error
+        raise LLMConfigError("no LLM models configured")
 
 
 def create_llm_client(settings: BrainSettings, env: Mapping[str, str]) -> LLMClient:
@@ -111,4 +138,9 @@ def create_llm_client(settings: BrainSettings, env: Mapping[str, str]) -> LLMCli
             f"environment variable {settings.api_key_env} is not set; "
             "it is required for LLM calls"
         )
-    return LLMClient(model=settings.model, base_url=settings.base_url, api_key=api_key)
+    return LLMClient(
+        model=settings.model,
+        fallback_models=list(settings.fallback_models),
+        base_url=settings.base_url,
+        api_key=api_key,
+    )

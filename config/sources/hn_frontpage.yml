@@ -15,38 +15,43 @@ api:
       tags: front_page
       hitsPerPage: 30
     headers:
-      User-Agent: jarvis/0.1.0
       Accept: application/json
+      User-Agent: jarvis/0.1.0
     extract:
       records_path: $.hits
       fields:
-        title: $.title
-        url: $.url
-        points: $.points
-        num_comments: $.num_comments
         author: $.author
         created_at: $.created_at
+        num_comments: $.num_comments
         object_id: $.objectID
+        points: $.points
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 0
+      max_pages: 2
+      stop_on_empty: true
   - name: rising_stories
     method: GET
     path: /search_by_date
     params:
-      tags: story
       numericFilters: points>50
+      tags: story
       hitsPerPage: 30
     headers:
-      User-Agent: jarvis/0.1.0
       Accept: application/json
+      User-Agent: jarvis/0.1.0
     extract:
       records_path: $.hits
       fields:
-        title: $.title
-        url: $.url
-        points: $.points
-        num_comments: $.num_comments
         author: $.author
         created_at: $.created_at
+        num_comments: $.num_comments
         object_id: $.objectID
+        points: $.points
+        title: $.title
+        url: $.url
     incremental:
       param: numericFilters
       template: '{base},created_at_i>{since_unix}'

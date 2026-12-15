@@ -256,6 +256,7 @@ class BrainSettings(BaseModel):
 
     base_url: str = "https://opencode.ai/inference/go/openai/v1"
     model: str = "deepseek-v4.1-flash"
+    fallback_models: list[str] = Field(default_factory=list)
     api_key_env: str = "OPENCODE_API_KEY"
     check_interval_minutes: float = Field(default=15.0, gt=0)
     on_worker_complete: bool = True
@@ -278,6 +279,19 @@ class BrainSettings(BaseModel):
     @classmethod
     def _validate_discovery_topics(cls, topics: list[str]) -> list[str]:
         return [topic.strip() for topic in topics if topic.strip()]
+
+    @field_validator("fallback_models")
+    @classmethod
+    def _validate_fallback_models(cls, models: list[str]) -> list[str]:
+        cleaned: list[str] = []
+        for model in models:
+            name = model.strip()
+            if not name:
+                raise ValueError("fallback model names must not be empty")
+            if name in cleaned:
+                raise ValueError(f"duplicate fallback model: {name}")
+            cleaned.append(name)
+        return cleaned
 
     @field_validator("base_url")
     @classmethod

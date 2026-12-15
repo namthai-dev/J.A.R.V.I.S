@@ -22,7 +22,7 @@ api:
     auth:
       type: bearer
       token_env: GITHUB_TOKEN
-      header: X-API-Key
+      header: Authorization
     extract:
       records_path: $.items
       fields:
@@ -54,7 +54,7 @@ api:
     auth:
       type: bearer
       token_env: GITHUB_TOKEN
-      header: X-API-Key
+      header: Authorization
     extract:
       records_path: $.items
       fields:
@@ -86,7 +86,7 @@ api:
     auth:
       type: bearer
       token_env: GITHUB_TOKEN
-      header: X-API-Key
+      header: Authorization
     extract:
       records_path: $.items
       fields:
@@ -118,7 +118,7 @@ api:
     auth:
       type: bearer
       token_env: GITHUB_TOKEN
-      header: X-API-Key
+      header: Authorization
     extract:
       records_path: $.items
       fields:
@@ -150,7 +150,7 @@ api:
     auth:
       type: bearer
       token_env: GITHUB_TOKEN
-      header: X-API-Key
+      header: Authorization
     extract:
       records_path: $.items
       fields:
