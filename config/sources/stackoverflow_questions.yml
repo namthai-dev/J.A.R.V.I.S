@@ -20,6 +20,7 @@ api:
       Accept: application/json
       User-Agent: jarvis/0.1.0
     extract:
+      format: json
       records_path: $.items
       fields:
         answer_count: $.answer_count
@@ -54,6 +55,7 @@ api:
       Accept: application/json
       User-Agent: jarvis/0.1.0
     extract:
+      format: json
       records_path: $.items
       fields:
         answer_count: $.answer_count
@@ -88,6 +90,42 @@ api:
       Accept: application/json
       User-Agent: jarvis/0.1.0
     extract:
+      format: json
+      records_path: $.items
+      fields:
+        answer_count: $.answer_count
+        creation_date: $.creation_date
+        is_answered: $.is_answered
+        link: $.link
+        owner: $.owner.display_name
+        question_id: $.question_id
+        score: $.score
+        tags: $.tags
+        title: $.title
+        view_count: $.view_count
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: fromdate
+      template: '{since_unix}'
+      overlap_seconds: 3600
+  - name: rust_questions
+    method: GET
+    path: /questions
+    params:
+      order: desc
+      pagesize: 100
+      site: stackoverflow
+      sort: creation
+      tagged: rust
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
       records_path: $.items
       fields:
         answer_count: $.answer_count

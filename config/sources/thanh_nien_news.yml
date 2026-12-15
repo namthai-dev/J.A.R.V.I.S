@@ -1,7 +1,7 @@
 id: thanh_nien_news
 name: Thanh Nien Vietnam News
 enabled: true
-schedule: 35 */6 * * *
+schedule: 35 */12 * * *
 mode: api
 dedupe_fields:
 - url

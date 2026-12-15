@@ -1,5 +1,5 @@
 id: techcrunch_climate_news
-name: TechCrunch Climate Technology News
+name: TechCrunch Climate, AI & Enterprise News
 enabled: true
 schedule: 50 */4 * * *
 mode: api
@@ -11,6 +11,51 @@ api:
   - name: climate_feed
     method: GET
     path: /category/climate/feed/
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: ai_feed
+    method: GET
+    path: /category/artificial-intelligence/feed/
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: enterprise_feed
+    method: GET
+    path: /category/enterprise/feed/
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: security_feed
+    method: GET
+    path: /category/security/feed/
     params: {}
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
