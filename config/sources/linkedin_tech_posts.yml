@@ -1,0 +1,61 @@
+id: linkedin_tech_posts
+name: LinkedIn Tech Posts (Reviews, Releases & Prices)
+enabled: true
+schedule: 5 */12 * * *
+mode: api
+dedupe_fields:
+- guid
+api:
+  base_url: https://news.google.com
+  endpoints:
+  - name: linkedin_device_reviews
+    method: GET
+    path: /rss/search
+    params:
+      q: site:linkedin.com ("smartphone" OR "tablet" OR "laptop" OR "smartwatch" OR
+        "mini pc" OR "server") ("review" OR "launch" OR "price" OR "hands-on") when:30d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  - name: linkedin_tech_trends
+    method: GET
+    path: /rss/search
+    params:
+      q: site:linkedin.com/posts (technology OR hardware OR gadget OR "data center")
+        (review OR launch OR release OR price) when:30d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  timeout_seconds: 20.0
+  max_retries: 2
+  rate_limit_per_second: 0.5

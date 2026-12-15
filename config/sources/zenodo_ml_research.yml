@@ -36,7 +36,7 @@ api:
     incremental:
       param: q
       template: '{base} AND created:[{since_date} TO *]'
-      overlap_seconds: 172800
+      overlap_seconds: 86400
   - name: ai_records
     method: GET
     path: /records
@@ -65,7 +65,7 @@ api:
     incremental:
       param: q
       template: '{base} AND created:[{since_date} TO *]'
-      overlap_seconds: 172800
+      overlap_seconds: 86400
   - name: security_records
     method: GET
     path: /records
@@ -94,7 +94,7 @@ api:
     incremental:
       param: q
       template: '{base} AND created:[{since_date} TO *]'
-      overlap_seconds: 172800
+      overlap_seconds: 86400
   - name: nlp_records
     method: GET
     path: /records
@@ -123,7 +123,7 @@ api:
     incremental:
       param: q
       template: '{base} AND created:[{since_date} TO *]'
-      overlap_seconds: 172800
+      overlap_seconds: 86400
   - name: computer_vision_records
     method: GET
     path: /records
@@ -152,7 +152,7 @@ api:
     incremental:
       param: q
       template: '{base} AND created:[{since_date} TO *]'
-      overlap_seconds: 172800
+      overlap_seconds: 86400
   - name: federated_learning_records
     method: GET
     path: /records
@@ -181,7 +181,65 @@ api:
     incremental:
       param: q
       template: '{base} AND created:[{since_date} TO *]'
-      overlap_seconds: 172800
+      overlap_seconds: 86400
+  - name: reinforcement_learning_records
+    method: GET
+    path: /records
+    params:
+      q: '"reinforcement learning" robotics'
+      sort: newest
+      size: 20
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.hits.hits
+      fields:
+        record_id: $.id
+        doi: $.doi
+        doi_url: $.doi_url
+        title: $.metadata.title
+        publication_date: $.metadata.publication_date
+        created: $.created
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: q
+      template: '{base} AND created:[{since_date} TO *]'
+      overlap_seconds: 86400
+  - name: quantum_records
+    method: GET
+    path: /records
+    params:
+      q: '"quantum computing" OR "quantum machine learning"'
+      sort: newest
+      size: 20
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.hits.hits
+      fields:
+        record_id: $.id
+        doi: $.doi
+        doi_url: $.doi_url
+        title: $.metadata.title
+        publication_date: $.metadata.publication_date
+        created: $.created
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: q
+      template: '{base} AND created:[{since_date} TO *]'
+      overlap_seconds: 86400
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5

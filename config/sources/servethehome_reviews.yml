@@ -23,6 +23,30 @@ api:
         published_at: pubDate
         summary: description
         guid: guid
+  - name: wp_posts
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      per_page: 100
+      _fields: id,date,link,title,slug
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.link
+        title: $.title.rendered
+        url: $.link
+        published_at: $.date
+        slug: $.slug
+        id: $.id
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
   timeout_seconds: 20.0
   max_retries: 3
   rate_limit_per_second: 0.5
