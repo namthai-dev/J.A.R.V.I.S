@@ -1,0 +1,97 @@
+id: npm_devtools_packages
+name: npm Registry Recently Updated Developer-Tool Packages
+enabled: true
+schedule: 40 */8 * * *
+mode: api
+dedupe_fields:
+- package_name
+api:
+  base_url: https://registry.npmjs.org
+  endpoints:
+  - name: cli_packages
+    method: GET
+    path: /-/v1/search
+    params:
+      text: keywords:cli
+      size: 250
+      sort: updated
+    headers:
+      User-Agent: jarvis/0.1.0
+      Accept: application/json
+    extract:
+      records_path: $.objects
+      fields:
+        package_name: $.package.name
+        version: $.package.version
+        description: $.package.description
+        published_date: $.package.date
+        last_updated: $.updated
+        monthly_downloads: $.downloads.monthly
+        weekly_downloads: $.downloads.weekly
+        score: $.score.final
+        npm_url: $.package.links.npm
+        repository_url: $.package.links.repository
+        publisher: $.package.publisher.username
+    incremental:
+      param: text
+      template: '{base} modified:>{since_date}'
+      overlap_seconds: 43200
+  - name: webdev_packages
+    method: GET
+    path: /-/v1/search
+    params:
+      text: keywords:web
+      size: 250
+      sort: updated
+    headers:
+      User-Agent: jarvis/0.1.0
+      Accept: application/json
+    extract:
+      records_path: $.objects
+      fields:
+        package_name: $.package.name
+        version: $.package.version
+        description: $.package.description
+        published_date: $.package.date
+        last_updated: $.updated
+        monthly_downloads: $.downloads.monthly
+        weekly_downloads: $.downloads.weekly
+        score: $.score.final
+        npm_url: $.package.links.npm
+        repository_url: $.package.links.repository
+        publisher: $.package.publisher.username
+    incremental:
+      param: text
+      template: '{base} modified:>{since_date}'
+      overlap_seconds: 43200
+  - name: security_packages
+    method: GET
+    path: /-/v1/search
+    params:
+      text: keywords:security
+      size: 250
+      sort: updated
+    headers:
+      User-Agent: jarvis/0.1.0
+      Accept: application/json
+    extract:
+      records_path: $.objects
+      fields:
+        package_name: $.package.name
+        version: $.package.version
+        description: $.package.description
+        published_date: $.package.date
+        last_updated: $.updated
+        monthly_downloads: $.downloads.monthly
+        weekly_downloads: $.downloads.weekly
+        score: $.score.final
+        npm_url: $.package.links.npm
+        repository_url: $.package.links.repository
+        publisher: $.package.publisher.username
+    incremental:
+      param: text
+      template: '{base} modified:>{since_date}'
+      overlap_seconds: 43200
+  timeout_seconds: 20.0
+  max_retries: 3
+  rate_limit_per_second: 1.0

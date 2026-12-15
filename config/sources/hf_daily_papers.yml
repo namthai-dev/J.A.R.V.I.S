@@ -1,0 +1,32 @@
+id: hf_daily_papers
+name: Hugging Face Daily Papers
+enabled: true
+schedule: 0 */12 * * *
+mode: api
+dedupe_fields:
+- paper_id
+api:
+  base_url: https://huggingface.co/api
+  endpoints:
+  - name: daily_papers
+    method: GET
+    path: /daily_papers
+    params:
+      limit: 100
+    headers:
+      User-Agent: jarvis/0.1.0
+      Accept: application/json
+    extract:
+      records_path: $
+      fields:
+        paper_id: $.paper.id
+        title: $.title
+        published_at: $.paper.publishedAt
+        submitted_on_daily_at: $.paper.submittedOnDailyAt
+        upvotes: $.paper.upvotes
+        num_comments: $.numComments
+        submitted_by: $.submittedBy.name
+        ai_summary: $.paper.ai_summary
+  timeout_seconds: 20.0
+  max_retries: 3
+  rate_limit_per_second: 1.0

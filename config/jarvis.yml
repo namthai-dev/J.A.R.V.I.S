@@ -2,19 +2,19 @@ brain:
   base_url: https://opencode.ai/inference/go/openai/v1
   model: deepseek-v4.1-flash
   api_key_env: OPENCODE_API_KEY
-  check_interval_minutes: 15
+  check_interval_minutes: 15.0
   on_worker_complete: true
-  max_chain_depth: 5
-  cooldown_seconds: 30
+  max_chain_depth: 2
+  cooldown_seconds: 30.0
   max_sources: 12
+  max_discovery_calls_per_cycle: 8
   discovery_topics:
-    - ai
-    - machine learning
-    - security
-    - systems programming
-    - web development
-    - developer tools
-
+  - ai
+  - machine learning
+  - security
+  - systems programming
+  - web development
+  - developer tools
 workers:
   default_instances: 1
   max_instances_per_source: 4

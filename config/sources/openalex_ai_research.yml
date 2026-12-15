@@ -1,0 +1,75 @@
+id: openalex_ai_research
+name: OpenAlex Recent AI & ML Research Works
+enabled: true
+schedule: 45 */12 * * *
+mode: api
+dedupe_fields:
+- work_id
+api:
+  base_url: https://api.openalex.org
+  endpoints:
+  - name: llm_works
+    method: GET
+    path: /works
+    params:
+      filter: title.search:large language model
+      sort: publication_date:asc
+      per-page: 100
+    headers:
+      User-Agent: jarvis/0.1.0
+      Accept: application/json
+    extract:
+      records_path: $.results
+      fields:
+        work_id: $.id
+        title: $.title
+        doi: $.doi
+        publication_date: $.publication_date
+        work_type: $.type
+        venue: $.primary_location.source.display_name
+        cited_by_count: $.cited_by_count
+        is_open_access: $.open_access.is_oa
+        landing_url: $.primary_location.landing_page_url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: filter
+      template: '{base},from_publication_date:{since_date}'
+      overlap_seconds: 3600
+  - name: ml_works
+    method: GET
+    path: /works
+    params:
+      filter: title.search:machine learning
+      sort: publication_date:asc
+      per-page: 100
+    headers:
+      User-Agent: jarvis/0.1.0
+      Accept: application/json
+    extract:
+      records_path: $.results
+      fields:
+        work_id: $.id
+        title: $.title
+        doi: $.doi
+        publication_date: $.publication_date
+        work_type: $.type
+        venue: $.primary_location.source.display_name
+        cited_by_count: $.cited_by_count
+        is_open_access: $.open_access.is_oa
+        landing_url: $.primary_location.landing_page_url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: filter
+      template: '{base},from_publication_date:{since_date}'
+      overlap_seconds: 3600
+  timeout_seconds: 20.0
+  max_retries: 3
+  rate_limit_per_second: 1.0

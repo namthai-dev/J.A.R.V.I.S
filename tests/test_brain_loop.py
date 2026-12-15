@@ -162,6 +162,7 @@ async def test_cycle_executes_tool_and_writes_audit(env):
     assert summary["status"] == "ok"
     assert summary["final_content"] == "Everything looks healthy."
     assert summary["warning"] is None
+    assert summary["discovery_calls"] == 0
     assert summary["iterations"] == 2
     assert summary["tool_calls"] == 1
     assert summary["reason"] == "timer"
@@ -178,6 +179,7 @@ async def test_cycle_executes_tool_and_writes_audit(env):
         "incremental",
         "discover_urls",
         "probe_endpoint",
+        "max_discovery_calls_per_cycle",
     ):
         assert expected in system_prompt
     assert first_call["messages"][1]["role"] == "user"
@@ -442,3 +444,30 @@ async def test_events_ignored_when_on_worker_complete_disabled(short_tmp_path: P
     response = await brain._handle_event("worker_completed", {"run_id": "r1"})
     assert response == {"accepted": False}
     assert brain._pending_events == []
+
+
+async def test_cycle_enforces_discovery_tool_budget(env):
+    settings = JarvisSettings.model_validate(
+        {"brain": {"max_discovery_calls_per_cycle": 2}}
+    )
+    llm = FakeLLM(
+        [
+            ChatResponse(
+                content=None,
+                tool_calls=[
+                    ToolCall(id="c1", name="probe_endpoint", arguments={"url": "ftp://x"}),
+                    ToolCall(id="c2", name="probe_endpoint", arguments={"url": "ftp://x"}),
+                    ToolCall(id="c3", name="probe_endpoint", arguments={"url": "ftp://x"}),
+                ],
+            ),
+            ChatResponse(content="Done.", tool_calls=[]),
+        ]
+    )
+    brain = make_brain(env, llm, settings=settings)
+    summary = await brain.run_cycle(reason="timer")
+    assert summary["discovery_calls"] == 2
+    tool_messages = [
+        message for message in llm.calls[1]["messages"] if message.get("role") == "tool"
+    ]
+    assert len(tool_messages) == 3
+    assert "discovery budget exhausted" in tool_messages[2]["content"]

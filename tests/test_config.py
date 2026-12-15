@@ -223,6 +223,7 @@ class TestSettingsSchema:
         assert settings.workers.max_instances_per_source == 4
         assert settings.brain.discovery_topics
         assert settings.brain.max_sources == 12
+        assert settings.brain.max_discovery_calls_per_cycle == 8
 
     def test_overrides_and_validation(self):
         settings = JarvisSettings.model_validate(
@@ -235,6 +236,8 @@ class TestSettingsSchema:
             JarvisSettings.model_validate({"brain": {"check_interval_minutes": 0}})
         with pytest.raises(ValidationError):
             JarvisSettings.model_validate({"brain": {"max_sources": 0}})
+        with pytest.raises(ValidationError):
+            JarvisSettings.model_validate({"brain": {"max_discovery_calls_per_cycle": -1}})
 
 
 class TestLoader:

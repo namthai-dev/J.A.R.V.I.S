@@ -262,6 +262,7 @@ class BrainSettings(BaseModel):
     max_chain_depth: int = Field(default=5, ge=0)
     cooldown_seconds: float = Field(default=30.0, ge=0)
     max_sources: int = Field(default=12, ge=1, le=100)
+    max_discovery_calls_per_cycle: int = Field(default=8, ge=0, le=100)
     discovery_topics: list[str] = Field(
         default_factory=lambda: [
             "ai",

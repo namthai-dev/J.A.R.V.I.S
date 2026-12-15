@@ -1,0 +1,40 @@
+id: openrouter_models
+name: OpenRouter LLM Model Catalog
+enabled: true
+schedule: 25 */12 * * *
+mode: api
+dedupe_fields:
+- model_id
+api:
+  base_url: https://openrouter.ai/api/v1
+  endpoints:
+  - name: models
+    method: GET
+    path: /models
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0
+      Accept: application/json
+    extract:
+      records_path: $.data
+      fields:
+        model_id: $.id
+        canonical_slug: $.canonical_slug
+        name: $.name
+        created: $.created
+        description: $.description
+        context_length: $.context_length
+        hugging_face_id: $.hugging_face_id
+        is_open_weight: $.is_open_weight
+        modality: $.architecture.modality
+        prompt_price: $.pricing.prompt
+        completion_price: $.pricing.completion
+        details_url: $.links.details
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  timeout_seconds: 20.0
+  max_retries: 2
+  rate_limit_per_second: 0.5
