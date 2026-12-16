@@ -1,7 +1,7 @@
 id: arxiv_ai_ml_papers
 name: arXiv Recent AI & ML Papers
 enabled: true
-schedule: 10 */6 * * *
+schedule: 10 */12 * * *
 mode: api
 dedupe_fields:
 - paper_id
@@ -12,13 +12,92 @@ api:
     method: GET
     path: /api/query
     params:
-      search_query: cat:cs.AI OR cat:cs.LG OR cat:cs.CL OR cat:cs.CV
+      search_query: cat:cs.AI OR cat:cs.LG OR cat:cs.CL OR cat:cs.CV OR cat:stat.ML
+        OR cat:cs.NE OR cat:cs.MA
+      start: 0
+      max_results: 100
+      sortBy: submittedDate
+      sortOrder: descending
+    headers:
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
+      Accept: application/atom+xml
+    extract:
+      format: atom
+      fields:
+        title: title
+        url: id
+        paper_id: id
+        published_at: published
+        updated_at: updated
+        summary: summary
+    incremental:
+      param: search_query
+      template: '{base}'
+      overlap_seconds: 7200
+  - name: systems_security_hci
+    method: GET
+    path: /api/query
+    params:
+      search_query: cat:cs.CR OR cat:cs.OS OR cat:cs.DC OR cat:cs.SE OR cat:cs.PL
+        OR cat:cs.HC OR cat:cs.DB OR cat:cs.AR OR cat:cs.PF OR cat:cs.NI
+      start: 0
+      max_results: 100
+      sortBy: submittedDate
+      sortOrder: descending
+    headers:
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
+      Accept: application/atom+xml
+    extract:
+      format: atom
+      fields:
+        title: title
+        url: id
+        paper_id: id
+        published_at: published
+        updated_at: updated
+        summary: summary
+    incremental:
+      param: search_query
+      template: '{base}'
+      overlap_seconds: 7200
+  - name: emerging_theory_data
+    method: GET
+    path: /api/query
+    params:
+      search_query: cat:cs.RO OR cat:cs.IR OR cat:eess.IV OR cat:cs.CC OR cat:cs.LO
+        OR cat:cs.GT OR cat:stat.AP OR cat:math.OC OR ti:"large language model" OR
+        ti:"foundation model"
+      start: 0
+      max_results: 100
+      sortBy: submittedDate
+      sortOrder: descending
+    headers:
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
+      Accept: application/atom+xml
+    extract:
+      format: atom
+      fields:
+        title: title
+        url: id
+        paper_id: id
+        published_at: published
+        updated_at: updated
+        summary: summary
+    incremental:
+      param: search_query
+      template: '{base}'
+      overlap_seconds: 7200
+  - name: systems_control_robotics
+    method: GET
+    path: /api/query
+    params:
+      search_query: cat:cs.SY OR cat:eess.SY OR cat:cs.ET
       start: 0
       max_results: 50
       sortBy: submittedDate
       sortOrder: descending
     headers:
-      User-Agent: jarvis/0.1.0
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
       Accept: application/atom+xml
     extract:
       format: atom
@@ -29,17 +108,22 @@ api:
         published_at: published
         updated_at: updated
         summary: summary
-  - name: ai_ml_recent_offset50
+    incremental:
+      param: search_query
+      template: '{base}'
+      overlap_seconds: 7200
+  - name: theory_data_structure
     method: GET
     path: /api/query
     params:
-      search_query: cat:cs.AI OR cat:cs.LG OR cat:cs.CL OR cat:cs.CV
-      start: 50
-      max_results: 50
+      search_query: cat:cs.SI OR cat:cs.DS OR cat:cs.CG OR cat:cs.GR OR cat:cs.FL
+        OR cat:cs.DM
+      start: 0
+      max_results: 100
       sortBy: submittedDate
       sortOrder: descending
     headers:
-      User-Agent: jarvis/0.1.0
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
       Accept: application/atom+xml
     extract:
       format: atom
@@ -50,17 +134,22 @@ api:
         published_at: published
         updated_at: updated
         summary: summary
-  - name: arxiv_security_systems
+    incremental:
+      param: search_query
+      template: '{base}'
+      overlap_seconds: 7200
+  - name: llm_reasoning_agents
     method: GET
     path: /api/query
     params:
-      search_query: cat:cs.CR OR cat:cs.OS OR cat:cs.DC OR cat:cs.AR
+      search_query: ti:"chain-of-thought" OR ti:"reasoning model" OR ti:"AI agent"
+        OR ti:"world model"
       start: 0
       max_results: 50
       sortBy: submittedDate
       sortOrder: descending
     headers:
-      User-Agent: jarvis/0.1.0
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
       Accept: application/atom+xml
     extract:
       format: atom
@@ -71,17 +160,21 @@ api:
         published_at: published
         updated_at: updated
         summary: summary
-  - name: arxiv_neuro_stat_ml
+    incremental:
+      param: search_query
+      template: '{base}'
+      overlap_seconds: 7200
+  - name: ai_safety_alignment
     method: GET
     path: /api/query
     params:
-      search_query: cat:cs.NE OR cat:stat.ML OR cat:cs.RO
+      search_query: ti:"AI safety" OR ti:alignment OR ti:hallucination
       start: 0
       max_results: 50
       sortBy: submittedDate
       sortOrder: descending
     headers:
-      User-Agent: jarvis/0.1.0
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
       Accept: application/atom+xml
     extract:
       format: atom
@@ -92,6 +185,10 @@ api:
         published_at: published
         updated_at: updated
         summary: summary
-  timeout_seconds: 20.0
-  max_retries: 2
-  rate_limit_per_second: 0.3
+    incremental:
+      param: search_query
+      template: '{base}'
+      overlap_seconds: 7200
+  timeout_seconds: 120.0
+  max_retries: 3
+  rate_limit_per_second: 0.1

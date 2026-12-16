@@ -1,7 +1,7 @@
 id: openalex_ai_research
 name: OpenAlex Recent AI & ML Research Works
 enabled: true
-schedule: 45 */18 * * *
+schedule: 45 6 * * *
 mode: api
 dedupe_fields:
 - work_id
@@ -23,6 +23,7 @@ api:
       token_env: OPENALEX_API_KEY
       header: Authorization
     extract:
+      format: json
       records_path: $.results
       fields:
         cited_by_count: $.cited_by_count
@@ -58,6 +59,7 @@ api:
       token_env: OPENALEX_API_KEY
       header: Authorization
     extract:
+      format: json
       records_path: $.results
       fields:
         cited_by_count: $.cited_by_count
@@ -93,6 +95,7 @@ api:
       token_env: OPENALEX_API_KEY
       header: Authorization
     extract:
+      format: json
       records_path: $.results
       fields:
         cited_by_count: $.cited_by_count
@@ -128,6 +131,7 @@ api:
       token_env: OPENALEX_API_KEY
       header: Authorization
     extract:
+      format: json
       records_path: $.results
       fields:
         cited_by_count: $.cited_by_count
@@ -163,6 +167,7 @@ api:
       token_env: OPENALEX_API_KEY
       header: Authorization
     extract:
+      format: json
       records_path: $.results
       fields:
         cited_by_count: $.cited_by_count
@@ -198,6 +203,7 @@ api:
       token_env: OPENALEX_API_KEY
       header: Authorization
     extract:
+      format: json
       records_path: $.results
       fields:
         cited_by_count: $.cited_by_count
@@ -233,6 +239,7 @@ api:
       token_env: OPENALEX_API_KEY
       header: Authorization
     extract:
+      format: json
       records_path: $.results
       fields:
         cited_by_count: $.cited_by_count
@@ -253,6 +260,78 @@ api:
       param: filter
       template: '{base},from_publication_date:{since_date}'
       overlap_seconds: 43200
-  timeout_seconds: 20.0
+  - name: multimodal_llm_works
+    method: GET
+    path: /works
+    params:
+      filter: title.search:multimodal large language model,type:article
+      per-page: 50
+      sort: publication_date:desc
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: OPENALEX_API_KEY
+      header: Authorization
+    extract:
+      format: json
+      records_path: $.results
+      fields:
+        cited_by_count: $.cited_by_count
+        doi: $.doi
+        is_open_access: $.open_access.is_oa
+        landing_url: $.primary_location.landing_page_url
+        publication_date: $.publication_date
+        title: $.title
+        venue: $.primary_location.source.display_name
+        work_id: $.id
+        work_type: $.type
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: filter
+      template: '{base},from_publication_date:{since_date}'
+      overlap_seconds: 43200
+  - name: rag_works
+    method: GET
+    path: /works
+    params:
+      filter: title.search:retrieval augmented generation,type:article
+      per-page: 50
+      sort: publication_date:desc
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: OPENALEX_API_KEY
+      header: Authorization
+    extract:
+      format: json
+      records_path: $.results
+      fields:
+        cited_by_count: $.cited_by_count
+        doi: $.doi
+        is_open_access: $.open_access.is_oa
+        landing_url: $.primary_location.landing_page_url
+        publication_date: $.publication_date
+        title: $.title
+        venue: $.primary_location.source.display_name
+        work_id: $.id
+        work_type: $.type
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: filter
+      template: '{base},from_publication_date:{since_date}'
+      overlap_seconds: 43200
+  timeout_seconds: 60.0
   max_retries: 4
-  rate_limit_per_second: 0.02
+  rate_limit_per_second: 0.1

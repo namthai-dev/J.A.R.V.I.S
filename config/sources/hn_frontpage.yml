@@ -212,6 +212,58 @@ api:
       param: numericFilters
       template: '{base},created_at_i>{since_unix}'
       overlap_seconds: 3600
+  - name: smartwatch_review_recent
+    method: GET
+    path: /search_by_date
+    params:
+      query: smartwatch review
+      tags: story
+      numericFilters: points>5
+      hitsPerPage: 30
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.hits
+      fields:
+        author: $.author
+        created_at: $.created_at
+        num_comments: $.num_comments
+        object_id: $.objectID
+        points: $.points
+        title: $.title
+        url: $.url
+    incremental:
+      param: numericFilters
+      template: '{base},created_at_i>{since_unix}'
+      overlap_seconds: 3600
+  - name: mini_pc_review_recent
+    method: GET
+    path: /search_by_date
+    params:
+      query: mini pc review
+      tags: story
+      numericFilters: points>5
+      hitsPerPage: 30
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.hits
+      fields:
+        author: $.author
+        created_at: $.created_at
+        num_comments: $.num_comments
+        object_id: $.objectID
+        points: $.points
+        title: $.title
+        url: $.url
+    incremental:
+      param: numericFilters
+      template: '{base},created_at_i>{since_unix}'
+      overlap_seconds: 3600
   timeout_seconds: 20.0
   max_retries: 3
   rate_limit_per_second: 2.0

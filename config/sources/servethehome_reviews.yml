@@ -22,12 +22,41 @@ api:
         url: link
         published_at: pubDate
         summary: description
-        guid: guid
+        guid: link
   - name: wp_posts
     method: GET
     path: /wp-json/wp/v2/posts
     params:
       per_page: 100
+      _fields: id,date,link,title,slug
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.link
+        title: $.title.rendered
+        url: $.link
+        published_at: $.date
+        slug: $.slug
+        id: $.id
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: after
+      template: '{since_date}T00:00:00'
+      overlap_seconds: 86400
+  - name: wp_search_mini_pc_server
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      per_page: 50
+      search: mini pc server workstation review
       _fields: id,date,link,title,slug
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)

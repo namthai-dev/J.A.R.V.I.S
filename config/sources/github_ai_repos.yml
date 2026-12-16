@@ -1,5 +1,5 @@
 id: github_ai_repos
-name: GitHub Tech Repositories
+name: GitHub Tech Repositories (incl. Claude Code, Codex & OpenCode)
 enabled: true
 schedule: 0 */12 * * *
 mode: api
@@ -272,6 +272,117 @@ api:
       param: q
       template: '{base} pushed:>={since_date}'
       overlap_seconds: 7200
+  - name: coding_agents_official_repos
+    method: GET
+    path: /search/repositories
+    params:
+      order: desc
+      per_page: 30
+      q: repo:anthropics/claude-code repo:openai/codex repo:anomalyco/opencode
+      sort: updated
+    headers:
+      Accept: application/vnd.github+json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: GITHUB_TOKEN
+      header: Authorization
+    extract:
+      format: json
+      records_path: $.items
+      fields:
+        created_at: $.created_at
+        description: $.description
+        forks: $.forks_count
+        language: $.language
+        name: $.full_name
+        owner: $.owner.login
+        stars: $.stargazers_count
+        topics: $.topics
+        updated_at: $.updated_at
+        url: $.html_url
+    incremental:
+      param: q
+      template: '{base} pushed:>={since_date}'
+      overlap_seconds: 7200
+  - name: claude_code_releases
+    method: GET
+    path: /repos/anthropics/claude-code/releases
+    params:
+      per_page: 10
+    headers:
+      Accept: application/vnd.github+json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: GITHUB_TOKEN
+      header: Authorization
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.author.login
+        body: $.body
+        created_at: $.created_at
+        draft: $.draft
+        name: $.name
+        prerelease: $.prerelease
+        published_at: $.published_at
+        release_id: $.id
+        tag_name: $.tag_name
+        url: $.html_url
+  - name: codex_releases
+    method: GET
+    path: /repos/openai/codex/releases
+    params:
+      per_page: 10
+    headers:
+      Accept: application/vnd.github+json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: GITHUB_TOKEN
+      header: Authorization
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.author.login
+        body: $.body
+        created_at: $.created_at
+        draft: $.draft
+        name: $.name
+        prerelease: $.prerelease
+        published_at: $.published_at
+        release_id: $.id
+        tag_name: $.tag_name
+        url: $.html_url
+  - name: opencode_releases
+    method: GET
+    path: /repos/anomalyco/opencode/releases
+    params:
+      per_page: 10
+    headers:
+      Accept: application/vnd.github+json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: GITHUB_TOKEN
+      header: Authorization
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.author.login
+        body: $.body
+        created_at: $.created_at
+        draft: $.draft
+        name: $.name
+        prerelease: $.prerelease
+        published_at: $.published_at
+        release_id: $.id
+        tag_name: $.tag_name
+        url: $.html_url
   timeout_seconds: 20.0
   max_retries: 3
   rate_limit_per_second: 1.0

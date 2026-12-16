@@ -4,7 +4,7 @@ enabled: true
 schedule: 45 */12 * * *
 mode: api
 dedupe_fields:
-- guid
+- url
 api:
   base_url: https://liliputing.com
   endpoints:
@@ -12,6 +12,86 @@ api:
     method: GET
     path: /feed/
     params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: beelink_mini_pc_search_feed
+    method: GET
+    path: /feed/
+    params:
+      s: Beelink mini PC
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: minisforum_mini_pc_search_feed
+    method: GET
+    path: /feed/
+    params:
+      s: Minisforum mini PC
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: gmktec_mini_pc_search_feed
+    method: GET
+    path: /feed/
+    params:
+      s: GMKtec mini PC
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: nuc_mini_pc_search_feed
+    method: GET
+    path: /feed/
+    params:
+      s: NUC mini PC review
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  - name: ayaneo_mini_pc_search_feed
+    method: GET
+    path: /feed/
+    params:
+      s: Ayaneo mini PC
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*

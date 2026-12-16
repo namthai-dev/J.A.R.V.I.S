@@ -204,6 +204,20 @@ api:
         url: link
         published_at: pubDate
         summary: description
+  - name: video
+    method: GET
+    path: /rss/video.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
   timeout_seconds: 20.0
   max_retries: 3
   rate_limit_per_second: 1.0

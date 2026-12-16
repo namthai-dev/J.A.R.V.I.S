@@ -19,6 +19,7 @@ api:
       Accept: application/json
       User-Agent: jarvis/0.1.0
     extract:
+      format: json
       records_path: $.objects
       fields:
         package_name: $.package.name
@@ -43,6 +44,7 @@ api:
       Accept: application/json
       User-Agent: jarvis/0.1.0
     extract:
+      format: json
       records_path: $.objects
       fields:
         package_name: $.package.name
@@ -67,6 +69,57 @@ api:
       Accept: application/json
       User-Agent: jarvis/0.1.0
     extract:
+      format: json
+      records_path: $.objects
+      fields:
+        package_name: $.package.name
+        version: $.package.version
+        description: $.package.description
+        published_date: $.package.date
+        last_updated: $.updated
+        monthly_downloads: $.downloads.monthly
+        weekly_downloads: $.downloads.weekly
+        score: $.score.final
+        npm_url: $.package.links.npm
+        repository_url: $.package.links.repository
+        publisher: $.package.publisher.username
+  - name: ai_packages
+    method: GET
+    path: /-/v1/search
+    params:
+      text: keywords:ai
+      size: 250
+      sort: updated
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.objects
+      fields:
+        package_name: $.package.name
+        version: $.package.version
+        description: $.package.description
+        published_date: $.package.date
+        last_updated: $.updated
+        monthly_downloads: $.downloads.monthly
+        weekly_downloads: $.downloads.weekly
+        score: $.score.final
+        npm_url: $.package.links.npm
+        repository_url: $.package.links.repository
+        publisher: $.package.publisher.username
+  - name: llm_packages
+    method: GET
+    path: /-/v1/search
+    params:
+      text: keywords:llm
+      size: 250
+      sort: updated
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
       records_path: $.objects
       fields:
         package_name: $.package.name

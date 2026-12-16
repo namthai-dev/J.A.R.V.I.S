@@ -1,5 +1,5 @@
 id: zenodo_ml_research
-name: Zenodo Recent Machine Learning Research Records
+name: Zenodo Recent ML Research Records (Agents, Multimodal, RL Robotics, Diffusion)
 enabled: true
 schedule: 35 */12 * * *
 mode: api
@@ -8,16 +8,14 @@ dedupe_fields:
 api:
   base_url: https://zenodo.org/api
   endpoints:
-  - name: ml_records
+  - name: ai_agents_records
     method: GET
     path: /records
     params:
-      q: machine learning artificial intelligence
+      q: '"AI agents" large language model'
       sort: newest
       size: 20
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0
+    headers: {}
     extract:
       format: json
       records_path: $.hits.hits
@@ -31,22 +29,20 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 1
       stop_on_empty: true
     incremental:
       param: q
       template: '{base} AND created:[{since_date} TO *]'
-      overlap_seconds: 86400
-  - name: ai_records
+      overlap_seconds: 3600
+  - name: multimodal_llm_records
     method: GET
     path: /records
     params:
-      q: artificial intelligence deep learning
+      q: '"multimodal" "large language model"'
       sort: newest
       size: 20
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0
+    headers: {}
     extract:
       format: json
       records_path: $.hits.hits
@@ -60,22 +56,20 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 1
       stop_on_empty: true
     incremental:
       param: q
       template: '{base} AND created:[{since_date} TO *]'
-      overlap_seconds: 86400
-  - name: security_records
+      overlap_seconds: 3600
+  - name: rl_robot_records
     method: GET
     path: /records
     params:
-      q: machine learning security
+      q: '"reinforcement learning" robot'
       sort: newest
       size: 20
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0
+    headers: {}
     extract:
       format: json
       records_path: $.hits.hits
@@ -89,22 +83,20 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 1
       stop_on_empty: true
     incremental:
       param: q
       template: '{base} AND created:[{since_date} TO *]'
-      overlap_seconds: 86400
-  - name: nlp_records
+      overlap_seconds: 3600
+  - name: diffusion_vision_records
     method: GET
     path: /records
     params:
-      q: natural language processing large language model
+      q: '"diffusion model" computer vision'
       sort: newest
       size: 20
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0
+    headers: {}
     extract:
       format: json
       records_path: $.hits.hits
@@ -118,22 +110,20 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 1
       stop_on_empty: true
     incremental:
       param: q
       template: '{base} AND created:[{since_date} TO *]'
-      overlap_seconds: 86400
-  - name: computer_vision_records
+      overlap_seconds: 3600
+  - name: rag_records
     method: GET
     path: /records
     params:
-      q: computer vision deep learning
+      q: '"retrieval augmented generation"'
       sort: newest
       size: 20
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0
+    headers: {}
     extract:
       format: json
       records_path: $.hits.hits
@@ -147,22 +137,20 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 1
       stop_on_empty: true
     incremental:
       param: q
       template: '{base} AND created:[{since_date} TO *]'
-      overlap_seconds: 86400
-  - name: federated_learning_records
+      overlap_seconds: 3600
+  - name: vision_language_records
     method: GET
     path: /records
     params:
-      q: '"federated learning"'
+      q: '"vision language model"'
       sort: newest
       size: 20
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0
+    headers: {}
     extract:
       format: json
       records_path: $.hits.hits
@@ -176,22 +164,20 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 1
       stop_on_empty: true
     incremental:
       param: q
       template: '{base} AND created:[{since_date} TO *]'
-      overlap_seconds: 86400
-  - name: reinforcement_learning_records
+      overlap_seconds: 3600
+  - name: llm_evaluation_benchmark_records
     method: GET
     path: /records
     params:
-      q: '"reinforcement learning" robotics'
+      q: '"large language model" evaluation benchmark'
       sort: newest
       size: 20
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0
+    headers: {}
     extract:
       format: json
       records_path: $.hits.hits
@@ -205,41 +191,12 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 1
       stop_on_empty: true
     incremental:
       param: q
       template: '{base} AND created:[{since_date} TO *]'
-      overlap_seconds: 86400
-  - name: quantum_records
-    method: GET
-    path: /records
-    params:
-      q: '"quantum computing" OR "quantum machine learning"'
-      sort: newest
-      size: 20
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0
-    extract:
-      format: json
-      records_path: $.hits.hits
-      fields:
-        record_id: $.id
-        doi: $.doi
-        doi_url: $.doi_url
-        title: $.metadata.title
-        publication_date: $.metadata.publication_date
-        created: $.created
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 2
-      stop_on_empty: true
-    incremental:
-      param: q
-      template: '{base} AND created:[{since_date} TO *]'
-      overlap_seconds: 86400
+      overlap_seconds: 3600
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5

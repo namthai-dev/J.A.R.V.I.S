@@ -9,11 +9,12 @@ dedupe_fields:
 api:
   base_url: https://news.google.com
   endpoints:
-  - name: smartphone_price_reviews
+  - name: handheld_gaming_vn
     method: GET
     path: /rss/search
     params:
-      q: '"iPhone" OR "Samsung Galaxy" OR "Xiaomi" giá ra mắt đánh giá'
+      q: '"máy chơi game cầm tay" OR "ROG Xbox Ally" OR "Steam Deck" giá ra mắt Việt
+        Nam'
       hl: vi
       gl: VN
       ceid: VN:vi
@@ -31,122 +32,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: tablet_price_reviews
-    method: GET
-    path: /rss/search
-    params:
-      q: '"iPad" OR "Galaxy Tab" OR "Xiaomi Pad" giá ra mắt đánh giá'
-      hl: vi
-      gl: VN
-      ceid: VN:vi
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: smartwatch_price_reviews
-    method: GET
-    path: /rss/search
-    params:
-      q: '"Apple Watch" OR "Galaxy Watch" OR "Garmin" giá đánh giá'
-      hl: vi
-      gl: VN
-      ceid: VN:vi
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: laptop_price_reviews
-    method: GET
-    path: /rss/search
-    params:
-      q: '"MacBook" OR "laptop" giá ra mắt đánh giá'
-      hl: vi
-      gl: VN
-      ceid: VN:vi
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: mini_pc_price_reviews
-    method: GET
-    path: /rss/search
-    params:
-      q: '"mini PC" OR "Mac mini" OR "NUC" giá đánh giá'
-      hl: vi
-      gl: VN
-      ceid: VN:vi
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: server_nas_price_reviews
-    method: GET
-    path: /rss/search
-    params:
-      q: '"máy chủ" OR "server rack" OR "NAS" đánh giá ra mắt giá'
-      hl: vi
-      gl: VN
-      ceid: VN:vi
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
+      overlap_seconds: 46800
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5

@@ -1,73 +1,42 @@
 id: techcrunch_climate_news
-name: TechCrunch Climate, AI & Enterprise News
+name: TechCrunch Climate, AI, Enterprise, Hardware, Fintech, Biotech, Commerce, Media,
+  Venture & OpenAI News
 enabled: true
-schedule: 50 */4 * * *
+schedule: 50 */12 * * *
 mode: api
 dedupe_fields:
 - url
 api:
   base_url: https://techcrunch.com
   endpoints:
-  - name: climate_feed
+  - name: latest_posts
     method: GET
-    path: /category/climate/feed/
-    params: {}
+    path: /wp-json/wp/v2/posts
+    params:
+      per_page: 100
+      _fields: id,date,link,title,excerpt,guid
     headers:
+      Accept: application/json
       User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
     extract:
-      format: rss
+      format: json
+      records_path: $
       fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-  - name: ai_feed
-    method: GET
-    path: /category/artificial-intelligence/feed/
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-  - name: enterprise_feed
-    method: GET
-    path: /category/enterprise/feed/
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-  - name: security_feed
-    method: GET
-    path: /category/security/feed/
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
+        guid: $.guid.rendered
+        id: $.id
+        published_at: $.date
+        summary: $.excerpt.rendered
+        title: $.title.rendered
+        url: $.link
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 43200
   timeout_seconds: 20.0
   max_retries: 3
   rate_limit_per_second: 1.0

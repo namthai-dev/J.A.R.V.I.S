@@ -17,6 +17,7 @@ api:
       User-Agent: jarvis/0.1.0
       Accept: application/json
     extract:
+      format: json
       records_path: $
       fields:
         paper_id: $.paper.id

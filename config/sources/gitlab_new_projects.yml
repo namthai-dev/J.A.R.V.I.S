@@ -36,7 +36,7 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 3
+      max_pages: 2
       stop_on_empty: true
     incremental:
       param: created_after
@@ -70,7 +70,7 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 3
+      max_pages: 2
       stop_on_empty: true
     incremental:
       param: created_after
@@ -104,7 +104,7 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 3
+      max_pages: 2
       stop_on_empty: true
     incremental:
       param: created_after
@@ -138,7 +138,7 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 3
+      max_pages: 2
       stop_on_empty: true
     incremental:
       param: created_after
@@ -172,7 +172,7 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 3
+      max_pages: 2
       stop_on_empty: true
     incremental:
       param: created_after
@@ -206,7 +206,7 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 3
+      max_pages: 2
       stop_on_empty: true
     incremental:
       param: created_after
@@ -240,7 +240,7 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 3
+      max_pages: 2
       stop_on_empty: true
     incremental:
       param: created_after
@@ -274,7 +274,7 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 3
+      max_pages: 2
       stop_on_empty: true
     incremental:
       param: created_after
@@ -308,7 +308,313 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 3
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: created_after
+      template: '{since_iso}'
+      overlap_seconds: 7200
+  - name: reinforcement_learning_projects
+    method: GET
+    path: /projects
+    params:
+      search: reinforcement learning
+      order_by: created_at
+      sort: desc
+      per_page: 20
+      simple: true
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        project_id: $.id
+        name: $.name_with_namespace
+        description: $.description
+        created_at: $.created_at
+        last_activity_at: $.last_activity_at
+        stars: $.star_count
+        forks: $.forks_count
+        web_url: $.web_url
+        path_with_namespace: $.path_with_namespace
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: created_after
+      template: '{since_iso}'
+      overlap_seconds: 7200
+  - name: generative_ai_projects
+    method: GET
+    path: /projects
+    params:
+      search: generative ai
+      order_by: created_at
+      sort: desc
+      per_page: 20
+      simple: true
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        project_id: $.id
+        name: $.name_with_namespace
+        description: $.description
+        created_at: $.created_at
+        last_activity_at: $.last_activity_at
+        stars: $.star_count
+        forks: $.forks_count
+        web_url: $.web_url
+        path_with_namespace: $.path_with_namespace
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: created_after
+      template: '{since_iso}'
+      overlap_seconds: 7200
+  - name: transformer_projects
+    method: GET
+    path: /projects
+    params:
+      search: transformer
+      order_by: created_at
+      sort: desc
+      per_page: 20
+      simple: true
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        project_id: $.id
+        name: $.name_with_namespace
+        description: $.description
+        created_at: $.created_at
+        last_activity_at: $.last_activity_at
+        stars: $.star_count
+        forks: $.forks_count
+        web_url: $.web_url
+        path_with_namespace: $.path_with_namespace
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: created_after
+      template: '{since_iso}'
+      overlap_seconds: 7200
+  - name: pytorch_projects
+    method: GET
+    path: /projects
+    params:
+      search: pytorch
+      order_by: created_at
+      sort: desc
+      per_page: 20
+      simple: true
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        project_id: $.id
+        name: $.name_with_namespace
+        description: $.description
+        created_at: $.created_at
+        last_activity_at: $.last_activity_at
+        stars: $.star_count
+        forks: $.forks_count
+        web_url: $.web_url
+        path_with_namespace: $.path_with_namespace
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: created_after
+      template: '{since_iso}'
+      overlap_seconds: 7200
+  - name: diffusion_model_projects
+    method: GET
+    path: /projects
+    params:
+      search: diffusion model
+      order_by: created_at
+      sort: desc
+      per_page: 20
+      simple: true
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        project_id: $.id
+        name: $.name_with_namespace
+        description: $.description
+        created_at: $.created_at
+        last_activity_at: $.last_activity_at
+        stars: $.star_count
+        forks: $.forks_count
+        web_url: $.web_url
+        path_with_namespace: $.path_with_namespace
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: created_after
+      template: '{since_iso}'
+      overlap_seconds: 7200
+  - name: nlp_projects
+    method: GET
+    path: /projects
+    params:
+      search: natural language processing
+      order_by: created_at
+      sort: desc
+      per_page: 20
+      simple: true
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        project_id: $.id
+        name: $.name_with_namespace
+        description: $.description
+        created_at: $.created_at
+        last_activity_at: $.last_activity_at
+        stars: $.star_count
+        forks: $.forks_count
+        web_url: $.web_url
+        path_with_namespace: $.path_with_namespace
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: created_after
+      template: '{since_iso}'
+      overlap_seconds: 7200
+  - name: rag_projects
+    method: GET
+    path: /projects
+    params:
+      search: retrieval augmented generation
+      order_by: created_at
+      sort: desc
+      per_page: 20
+      simple: true
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        project_id: $.id
+        name: $.name_with_namespace
+        description: $.description
+        created_at: $.created_at
+        last_activity_at: $.last_activity_at
+        stars: $.star_count
+        forks: $.forks_count
+        web_url: $.web_url
+        path_with_namespace: $.path_with_namespace
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: created_after
+      template: '{since_iso}'
+      overlap_seconds: 7200
+  - name: penetration_testing_projects
+    method: GET
+    path: /projects
+    params:
+      search: penetration testing
+      order_by: created_at
+      sort: desc
+      per_page: 20
+      simple: true
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        project_id: $.id
+        name: $.name_with_namespace
+        description: $.description
+        created_at: $.created_at
+        last_activity_at: $.last_activity_at
+        stars: $.star_count
+        forks: $.forks_count
+        web_url: $.web_url
+        path_with_namespace: $.path_with_namespace
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: created_after
+      template: '{since_iso}'
+      overlap_seconds: 7200
+  - name: kubernetes_projects
+    method: GET
+    path: /projects
+    params:
+      search: kubernetes
+      order_by: created_at
+      sort: desc
+      per_page: 20
+      simple: true
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        project_id: $.id
+        name: $.name_with_namespace
+        description: $.description
+        created_at: $.created_at
+        last_activity_at: $.last_activity_at
+        stars: $.star_count
+        forks: $.forks_count
+        web_url: $.web_url
+        path_with_namespace: $.path_with_namespace
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
       stop_on_empty: true
     incremental:
       param: created_after

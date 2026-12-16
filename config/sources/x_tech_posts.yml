@@ -12,22 +12,22 @@ api:
     method: GET
     path: /rss/search
     params:
+      ceid: US:en
+      gl: US
+      hl: en-US
       q: site:x.com status (gadget OR hardware OR device OR "mini pc" OR laptop OR
         smartphone) (review OR launch OR release) when:30d
-      hl: en-US
-      gl: US
-      ceid: US:en
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
@@ -36,22 +36,94 @@ api:
     method: GET
     path: /rss/search
     params:
+      ceid: US:en
+      gl: US
+      hl: en-US
       q: site:x.com status (technology OR hardware OR gadget OR AI) (review OR launch
         OR release OR price) when:30d
-      hl: en-US
-      gl: US
-      ceid: US:en
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  - name: x_wearables_tablets_mini_pc
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: site:x.com (smartwatch OR tablet OR "mini pc") (review OR launch OR price)
+        when:7d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
         guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  - name: x_flagship_phones_reviews
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: site:x.com ("iPhone 17" OR "Galaxy S26" OR "Pixel 10") (review OR hands-on
+        OR price) when:14d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  - name: x_laptops_tablets_reviews
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: site:x.com ("Framework Laptop" OR "Surface Pro" OR Chromebook) (review OR
+        launch) when:30d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
