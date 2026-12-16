@@ -1,0 +1,60 @@
+id: vietnam_hiring_market_news
+name: Vietnam Hiring & Labor Market News (Tuyển dụng, Việc làm, Lương)
+enabled: true
+schedule: 55 */12 * * *
+mode: api
+dedupe_fields:
+- guid
+api:
+  base_url: https://news.google.com
+  endpoints:
+  - name: vietnam_labor_market
+    method: GET
+    path: /rss/search
+    params:
+      q: '"thị trường lao động" (báo cáo OR khảo sát OR xu hướng OR số liệu) when:30d'
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  - name: vietnam_recruitment_salary
+    method: GET
+    path: /rss/search
+    params:
+      q: ("tuyển dụng" OR "người lao động") ("lương" OR "sa thải" OR "việc làm") (khảo
+        sát OR báo cáo OR xu hướng) when:30d
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  timeout_seconds: 20.0
+  max_retries: 2
+  rate_limit_per_second: 0.5

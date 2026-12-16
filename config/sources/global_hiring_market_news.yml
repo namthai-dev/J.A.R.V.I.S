@@ -1,0 +1,109 @@
+id: global_hiring_market_news
+name: Global Hiring & Employee Market News (Jobs, Salaries, Talent, Workforce)
+enabled: true
+schedule: 50 */12 * * *
+mode: api
+dedupe_fields:
+- guid
+api:
+  base_url: https://news.google.com
+  endpoints:
+  - name: job_market_report
+    method: GET
+    path: /rss/search
+    params:
+      q: ("job market" OR hiring OR layoffs OR employment) (report OR survey OR forecast
+        OR data) when:30d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  - name: salary_compensation
+    method: GET
+    path: /rss/search
+    params:
+      q: (salary OR compensation OR "pay transparency" OR wages) (report OR survey
+        OR benchmark OR data) when:30d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  - name: workforce_trends
+    method: GET
+    path: /rss/search
+    params:
+      q: ("future of work" OR "employee experience" OR "talent acquisition" OR "return
+        to office" OR "remote work") (report OR survey OR trend) when:30d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  - name: hr_recruiting_tech
+    method: GET
+    path: /rss/search
+    params:
+      q: ("HR tech" OR "recruiting tech" OR "hiring platform" OR "applicant tracking")
+        (launch OR report OR funding OR survey) when:30d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  timeout_seconds: 20.0
+  max_retries: 2
+  rate_limit_per_second: 0.5

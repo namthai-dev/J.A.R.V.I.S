@@ -8,11 +8,10 @@ dedupe_fields:
 api:
   base_url: https://www.androidauthority.com
   endpoints:
-  - name: honor_magic_8_pro_review_search_feed
+  - name: latest_main_feed
     method: GET
     path: /feed/
-    params:
-      s: Honor Magic 8 Pro review
+    params: {}
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
@@ -24,11 +23,20 @@ api:
         published_at: pubDate
         summary: description
         guid: guid
-  - name: vivo_x500_pro_review_search_feed
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: m
+      template: '{since_date}'
+      overlap_seconds: 129600
+  - name: pixel_11_pro_review_search_feed
     method: GET
     path: /feed/
     params:
-      s: Vivo X500 Pro review price
+      s: Pixel 11 Pro review
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
@@ -40,6 +48,30 @@ api:
         published_at: pubDate
         summary: description
         guid: guid
+    incremental:
+      param: m
+      template: '{since_date}'
+      overlap_seconds: 604800
+  - name: galaxy_s27_ultra_review_search_feed
+    method: GET
+    path: /feed/
+    params:
+      s: Galaxy S27 Ultra review
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: m
+      template: '{since_date}'
+      overlap_seconds: 604800
   - name: pixel_10_pro_review_search_feed
     method: GET
     path: /feed/
@@ -56,38 +88,10 @@ api:
         published_at: pubDate
         summary: description
         guid: guid
-  - name: galaxy_tab_s11_review_search_feed
-    method: GET
-    path: /feed/
-    params:
-      s: Galaxy Tab S11 review
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-  - name: pixel_watch_4_review_search_feed
-    method: GET
-    path: /feed/
-    params:
-      s: Pixel Watch 4 review
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
+    incremental:
+      param: m
+      template: '{since_date}'
+      overlap_seconds: 604800
   - name: galaxy_s26_ultra_review_search_feed
     method: GET
     path: /feed/
@@ -104,6 +108,10 @@ api:
         published_at: pubDate
         summary: description
         guid: guid
+    incremental:
+      param: m
+      template: '{since_date}'
+      overlap_seconds: 604800
   - name: iphone_17_pro_review_search_feed
     method: GET
     path: /feed/
@@ -120,11 +128,15 @@ api:
         published_at: pubDate
         summary: description
         guid: guid
-  - name: oneplus_15_review_search_feed
+    incremental:
+      param: m
+      template: '{since_date}'
+      overlap_seconds: 604800
+  - name: honor_magic_8_pro_review_search_feed
     method: GET
     path: /feed/
     params:
-      s: OnePlus 15 review
+      s: Honor Magic 8 Pro review
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
@@ -136,149 +148,10 @@ api:
         published_at: pubDate
         summary: description
         guid: guid
-  - name: nothing_phone_3_review_search_feed
-    method: GET
-    path: /feed/
-    params:
-      s: Nothing Phone 3 review
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-  - name: galaxy_z_fold_7_review_search_feed
-    method: GET
-    path: /feed/
-    params:
-      s: Galaxy Z Fold 7 review
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-  - name: galaxy_watch_8_review_search_feed
-    method: GET
-    path: /feed/
-    params:
-      s: Galaxy Watch 8 review
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-  - name: ipad_pro_m5_review_search_feed
-    method: GET
-    path: /feed/
-    params:
-      s: iPad Pro M5 review
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-  - name: latest_main_feed
-    method: GET
-    path: /feed/
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-  - name: galaxy_s27_search_feed
-    method: GET
-    path: /feed/
-    params:
-      s: Galaxy S27
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-  - name: galaxy_z_flip_7_review_search_feed
-    method: GET
-    path: /feed/
-    params:
-      s: Galaxy Z Flip 7 review
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-  - name: iphone_air_review_search_feed
-    method: GET
-    path: /feed/
-    params:
-      s: iPhone Air review
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-  - name: xiaomi_17_pro_review_search_feed
-    method: GET
-    path: /feed/
-    params:
-      s: Xiaomi 17 Pro review
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
+    incremental:
+      param: m
+      template: '{since_date}'
+      overlap_seconds: 604800
   - name: pixel_watch_5_review_search_feed
     method: GET
     path: /feed/
@@ -295,38 +168,10 @@ api:
         published_at: pubDate
         summary: description
         guid: guid
-  - name: galaxy_z_fold_8_review_search_feed
-    method: GET
-    path: /feed/
-    params:
-      s: Galaxy Z Fold 8 review
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-  - name: ipad_air_m5_review_search_feed
-    method: GET
-    path: /feed/
-    params:
-      s: iPad Air M5 review
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
+    incremental:
+      param: m
+      template: '{since_date}'
+      overlap_seconds: 604800
   timeout_seconds: 20.0
   max_retries: 3
   rate_limit_per_second: 0.5

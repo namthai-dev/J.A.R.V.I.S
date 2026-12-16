@@ -8,7 +8,7 @@ brain:
   on_worker_complete: true
   max_chain_depth: 2
   cooldown_seconds: 30.0
-  max_sources: 34
+  max_sources: 37
   max_discovery_calls_per_cycle: 8
   discovery_topics:
   - ai
@@ -25,6 +25,16 @@ brain:
   - tablet reviews
   - mini pc
   - server hardware
+  - hiring
+  - job market
+  - labor market
+  - employee market
+  - recruitment
+  - salaries and compensation
+  - layoffs
+  - HR tech
+  - future of work
+  - remote work
 workers:
   default_instances: 1
   max_instances_per_source: 4

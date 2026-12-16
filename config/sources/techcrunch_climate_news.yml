@@ -37,6 +37,25 @@ api:
       param: after
       template: '{since_iso}'
       overlap_seconds: 43200
+  - name: latest_posts_safety
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      per_page: 20
+      _fields: id,date,link,title,excerpt,guid
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.guid.rendered
+        id: $.id
+        published_at: $.date
+        summary: $.excerpt.rendered
+        title: $.title.rendered
+        url: $.link
   timeout_seconds: 20.0
   max_retries: 3
   rate_limit_per_second: 1.0
