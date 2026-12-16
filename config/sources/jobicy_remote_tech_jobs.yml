@@ -1,0 +1,40 @@
+id: jobicy_remote_tech_jobs
+name: Jobicy Remote Engineering & Tech Jobs
+enabled: true
+schedule: 42 1,13 * * *
+mode: api
+dedupe_fields:
+- id
+api:
+  base_url: https://jobicy.com
+  endpoints:
+  - name: remote_engineering_jobs
+    method: GET
+    path: /api/v2/remote-jobs
+    params:
+      count: 50
+      industry: dev
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $.jobs
+      fields:
+        id: $.id
+        title: $.jobTitle
+        url: $.url
+        company: $.companyName
+        industry: $.jobIndustry
+        job_type: $.jobType
+        level: $.jobLevel
+        location: $.jobGeo
+        summary: $.jobExcerpt
+        published_at: $.pubDate
+        salary_min: $.salaryMin
+        salary_max: $.salaryMax
+        salary_currency: $.salaryCurrency
+        salary_period: $.salaryPeriod
+  timeout_seconds: 30.0
+  max_retries: 2
+  rate_limit_per_second: 0.5

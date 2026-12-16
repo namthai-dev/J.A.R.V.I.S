@@ -1,0 +1,61 @@
+id: vietnam_startup_investment_news
+name: Vietnam Startup Funding & Tech Investment News (Gọi vốn, Đầu tư công nghệ)
+enabled: true
+schedule: 38 3,15 * * *
+mode: api
+dedupe_fields:
+- guid
+api:
+  base_url: https://news.google.com
+  endpoints:
+  - name: vietnam_startup_funding
+    method: GET
+    path: /rss/search
+    params:
+      q: ("gọi vốn" OR "đầu tư mạo hiểm" OR "vòng gọi vốn" OR startup) (công nghệ
+        OR AI OR bán dẫn OR khởi nghiệp) when:30d
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  - name: vietnam_tech_investment
+    method: GET
+    path: /rss/search
+    params:
+      q: ("đầu tư" OR "vốn đầu tư" OR "mở rộng") (công nghệ OR bán dẫn OR AI OR "trung
+        tâm dữ liệu") when:30d
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  timeout_seconds: 20.0
+  max_retries: 2
+  rate_limit_per_second: 0.5

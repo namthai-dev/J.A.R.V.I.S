@@ -1,0 +1,61 @@
+id: global_startup_funding_news
+name: Global Startup Funding & Venture Capital News
+enabled: true
+schedule: 48 2,14 * * *
+mode: api
+dedupe_fields:
+- guid
+api:
+  base_url: https://news.google.com
+  endpoints:
+  - name: startup_funding_rounds
+    method: GET
+    path: /rss/search
+    params:
+      q: (startup funding OR "raises" OR "Series A" OR "Series B" OR "seed round")
+        (technology OR AI OR semiconductor OR SaaS) when:30d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  - name: venture_capital_tech
+    method: GET
+    path: /rss/search
+    params:
+      q: ("venture capital" OR "VC firm" OR "funding round") (technology OR startup
+        OR AI OR fintech) when:30d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  timeout_seconds: 20.0
+  max_retries: 2
+  rate_limit_per_second: 0.5

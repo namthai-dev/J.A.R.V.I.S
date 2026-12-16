@@ -1,0 +1,64 @@
+id: weworkremotely_tech_jobs
+name: We Work Remotely Tech Jobs (Programming, DevOps & Product)
+enabled: true
+schedule: 18 2,14 * * *
+mode: api
+dedupe_fields:
+- guid
+api:
+  base_url: https://weworkremotely.com
+  endpoints:
+  - name: programming_jobs
+    method: GET
+    path: /categories/remote-programming-jobs.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+        category: category
+        region: region
+  - name: devops_sysadmin_jobs
+    method: GET
+    path: /categories/remote-devops-sysadmin-jobs.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+        category: category
+        region: region
+  - name: product_jobs
+    method: GET
+    path: /categories/remote-product-jobs.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+        category: category
+        region: region
+  timeout_seconds: 25.0
+  max_retries: 2
+  rate_limit_per_second: 0.5

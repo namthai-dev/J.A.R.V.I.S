@@ -1,3 +1,4 @@
+import asyncio
 import time
 from datetime import UTC, datetime
 
@@ -90,6 +91,13 @@ class TestRateLimiter:
         await limiter.wait()
         assert time.monotonic() - start < 0.02
 
+    async def test_concurrent_waits_are_spaced(self):
+        limiter = RateLimiter(20.0)
+        start = time.monotonic()
+        await asyncio.gather(limiter.wait(), limiter.wait(), limiter.wait())
+        elapsed = time.monotonic() - start
+        assert 0.08 <= elapsed < 0.5
+
 
 class TestApiCrawler:
     @respx.mock
@@ -114,6 +122,59 @@ class TestApiCrawler:
         assert request.headers["Authorization"] == "Bearer secret-token"
         assert result.raw[0].endpoint == "articles"
         assert result.raw[0].status_code == 200
+
+    async def test_fetches_endpoints_concurrently_and_preserves_order(self):
+        release = asyncio.Event()
+        active = 0
+        max_active = 0
+
+        async def handler(request: httpx.Request) -> httpx.Response:
+            nonlocal active, max_active
+            active += 1
+            max_active = max(max_active, active)
+            if active >= 2:
+                release.set()
+            await asyncio.wait_for(release.wait(), timeout=1.0)
+            active -= 1
+            tag = request.url.params["tag"]
+            return httpx.Response(200, json={"data": {"items": [{"title": tag}]}})
+
+        source = SourceConfig.model_validate(
+            {
+                "id": "multi_source",
+                "name": "Multi",
+                "mode": "api",
+                "api": {
+                    "base_url": "https://api.example.com/v1",
+                    "max_retries": 0,
+                    "endpoints": [
+                        {
+                            "name": "first",
+                            "path": "/items",
+                            "params": {"tag": "first"},
+                            "extract": {
+                                "records_path": "$.data.items",
+                                "fields": {"title": "$.title"},
+                            },
+                        },
+                        {
+                            "name": "second",
+                            "path": "/items",
+                            "params": {"tag": "second"},
+                            "extract": {
+                                "records_path": "$.data.items",
+                                "fields": {"title": "$.title"},
+                            },
+                        },
+                    ],
+                },
+            }
+        )
+        crawler = ApiCrawler(source, env={}, transport=httpx.MockTransport(handler))
+        result = await crawler.crawl()
+        assert max_active == 2
+        assert [record["title"] for record in result.records] == ["first", "second"]
+        assert [capture.endpoint for capture in result.raw] == ["first", "second"]
 
     @respx.mock
     async def test_merges_endpoint_headers_and_api_key_auth(self):

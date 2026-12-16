@@ -20,6 +20,7 @@ from jarvis.state import StateStore
 
 # Some public APIs (e.g. Arctic Shift) return 422 for transient overload/backpressure.
 RETRYABLE_STATUS_CODES = {422, 429, 500, 502, 503, 504}
+DEFAULT_MAX_CONCURRENT_ENDPOINTS = 4
 
 
 class _RetryableCrawlError(CrawlError):
@@ -39,11 +40,11 @@ class RateLimiter:
             return
         async with self._lock:
             now = time.monotonic()
-            delay = self._next_at - now
-            if delay > 0:
-                await asyncio.sleep(delay)
-                now = time.monotonic()
-            self._next_at = now + self._interval
+            scheduled = max(now, self._next_at)
+            self._next_at = scheduled + self._interval
+        delay = scheduled - now
+        if delay > 0:
+            await asyncio.sleep(delay)
 
 
 def join_url(base_url: str, path: str) -> str:
@@ -168,6 +169,7 @@ class ApiCrawler:
         transport: httpx.AsyncBaseTransport | None = None,
         retry_backoff_seconds: float = 0.5,
         state_store: StateStore | None = None,
+        max_concurrent_endpoints: int = DEFAULT_MAX_CONCURRENT_ENDPOINTS,
     ) -> None:
         if source.api is None:
             raise CrawlError(f"source {source.id!r} has no api config")
@@ -177,23 +179,39 @@ class ApiCrawler:
         self.transport = transport
         self.retry_backoff_seconds = retry_backoff_seconds
         self.state_store = state_store
+        self.max_concurrent_endpoints = max(1, int(max_concurrent_endpoints))
         self.rate_limiter = RateLimiter(self.api.rate_limit_per_second)
 
     async def crawl(self) -> CrawlResult:
-        records: list[dict[str, Any]] = []
-        captures: list[RawCapture] = []
-        incremental_applied = False
         timeout = httpx.Timeout(self.api.timeout_seconds)
+        semaphore = asyncio.Semaphore(self.max_concurrent_endpoints)
         async with httpx.AsyncClient(
             timeout=timeout, transport=self.transport, follow_redirects=True
         ) as client:
-            for endpoint in self.api.endpoints:
-                endpoint_records, endpoint_captures, used_incremental = await self._fetch_endpoint(
-                    client, endpoint
-                )
-                records.extend(endpoint_records)
-                captures.extend(endpoint_captures)
-                incremental_applied = incremental_applied or used_incremental
+
+            async def fetch(
+                endpoint: EndpointConfig,
+            ) -> tuple[list[dict[str, Any]], list[RawCapture], bool]:
+                async with semaphore:
+                    return await self._fetch_endpoint(client, endpoint)
+
+            raw_results = await asyncio.gather(
+                *(fetch(endpoint) for endpoint in self.api.endpoints),
+                return_exceptions=True,
+            )
+        endpoint_results: list[tuple[list[dict[str, Any]], list[RawCapture], bool]] = []
+        for result in raw_results:
+            if isinstance(result, BaseException):
+                raise result
+            endpoint_results.append(result)
+
+        records: list[dict[str, Any]] = []
+        captures: list[RawCapture] = []
+        incremental_applied = False
+        for endpoint_records, endpoint_captures, used_incremental in endpoint_results:
+            records.extend(endpoint_records)
+            captures.extend(endpoint_captures)
+            incremental_applied = incremental_applied or used_incremental
 
         if self.state_store is not None:
             timestamp = datetime.now(UTC).isoformat()

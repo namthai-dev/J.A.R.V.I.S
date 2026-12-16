@@ -1,0 +1,86 @@
+id: global_semiconductor_industry_news
+name: Global Semiconductor & AI Infrastructure Industry News
+enabled: true
+schedule: 8 3,15 * * *
+mode: api
+dedupe_fields:
+- guid
+api:
+  base_url: https://news.google.com
+  endpoints:
+  - name: chip_industry
+    method: GET
+    path: /rss/search
+    params:
+      q: (semiconductor OR chipmaker OR foundry OR "chip manufacturing" OR EDA) (report
+        OR investment OR fab OR production OR "export controls") when:30d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  - name: semiconductor_supply_chain
+    method: GET
+    path: /rss/search
+    params:
+      q: ("chip supply chain" OR "semiconductor equipment" OR "advanced packaging"
+        OR "chip export" OR "wafer fab") (investment OR expansion OR report OR restrictions)
+        when:30d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  - name: data_center_ai_infrastructure
+    method: GET
+    path: /rss/search
+    params:
+      q: ("data center" OR "AI infrastructure" OR "cloud infrastructure" OR "GPU cluster")
+        (investment OR launch OR expansion OR capacity) when:30d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  timeout_seconds: 20.0
+  max_retries: 2
+  rate_limit_per_second: 0.5

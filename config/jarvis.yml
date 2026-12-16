@@ -8,7 +8,7 @@ brain:
   on_worker_complete: true
   max_chain_depth: 1
   cooldown_seconds: 30.0
-  max_sources: 39
+  max_sources: 45
   max_discovery_calls_per_cycle: 8
   discovery_topics:
   - ai
@@ -40,6 +40,15 @@ brain:
   - chip design
   - EDA
   - semiconductor design centers
+  - remote jobs
+  - job listings
+  - startup funding
+  - venture capital
+  - semiconductor industry
+  - chip manufacturing
+  - data centers
+  - cloud infrastructure
+  - vietnam startups
 workers:
   default_instances: 1
   max_instances_per_source: 4
