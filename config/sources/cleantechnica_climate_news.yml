@@ -1,7 +1,7 @@
 id: cleantechnica_climate_news
 name: CleanTechnica Climate & Clean Energy News
 enabled: true
-schedule: 20 6 * * *
+schedule: 20 */12 * * *
 mode: api
 dedupe_fields:
 - url
@@ -32,16 +32,16 @@ api:
     incremental:
       param: after
       template: '{since_iso}'
-      overlap_seconds: 900
-  - name: search_battery_storage
+      overlap_seconds: 3600
+  - name: search_battery
     method: GET
     path: /wp-json/wp/v2/posts
     params:
       _fields: id,date,link,title,excerpt,guid
       order: desc
       orderby: date
-      per_page: 20
-      search: battery storage
+      per_page: 50
+      search: battery
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -59,14 +59,14 @@ api:
       param: after
       template: '{since_iso}'
       overlap_seconds: 3600
-  - name: search_solar_ev
+  - name: search_solar
     method: GET
     path: /wp-json/wp/v2/posts
     params:
       _fields: id,date,link,title,excerpt,guid
       order: desc
       orderby: date
-      per_page: 20
+      per_page: 50
       search: solar
     headers:
       Accept: application/json
@@ -85,15 +85,15 @@ api:
       param: after
       template: '{since_iso}'
       overlap_seconds: 3600
-  - name: search_wind_power
+  - name: search_electric_vehicle
     method: GET
     path: /wp-json/wp/v2/posts
     params:
       _fields: id,date,link,title,excerpt,guid
       order: desc
       orderby: date
-      per_page: 20
-      search: wind power
+      per_page: 50
+      search: electric vehicle
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -111,7 +111,33 @@ api:
       param: after
       template: '{since_iso}'
       overlap_seconds: 3600
-  - name: search_heat_pump
+  - name: search_data_center
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      _fields: id,date,link,title,excerpt,guid
+      order: desc
+      orderby: date
+      per_page: 30
+      search: data center
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.guid.rendered
+        id: $.id
+        published_at: $.date
+        summary: $.excerpt.rendered
+        title: $.title.rendered
+        url: $.link
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: search_artificial_intelligence
     method: GET
     path: /wp-json/wp/v2/posts
     params:
@@ -119,7 +145,7 @@ api:
       order: desc
       orderby: date
       per_page: 20
-      search: heat pump
+      search: artificial intelligence
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -145,7 +171,7 @@ api:
       order: desc
       orderby: date
       per_page: 20
-      search: electric vehicle
+      search: EV charging
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -163,7 +189,7 @@ api:
       param: after
       template: '{since_iso}'
       overlap_seconds: 3600
-  - name: search_energy_storage
+  - name: search_grid_storage
     method: GET
     path: /wp-json/wp/v2/posts
     params:
@@ -171,189 +197,7 @@ api:
       order: desc
       orderby: date
       per_page: 20
-      search: energy storage
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_grid_nuclear
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20
-      search: grid storage nuclear
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_data_center_power
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20
-      search: data center power
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_hydrogen
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20
-      search: hydrogen
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_geothermal
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20
-      search: geothermal
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_battery_recycling
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20
-      search: battery recycling
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_lithium
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20
-      search: lithium
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_carbon_capture
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20
-      search: carbon capture
+      search: grid storage
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0 (personal data collector)

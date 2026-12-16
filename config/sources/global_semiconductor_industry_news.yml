@@ -31,7 +31,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
+      overlap_seconds: 3600
   - name: semiconductor_supply_chain
     method: GET
     path: /rss/search
@@ -56,7 +56,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
+      overlap_seconds: 3600
   - name: data_center_ai_infrastructure
     method: GET
     path: /rss/search
@@ -80,7 +80,103 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
+      overlap_seconds: 3600
+  - name: hbm_ai_accelerators
+    method: GET
+    path: /rss/search
+    params:
+      q: ("HBM" OR "high bandwidth memory" OR "AI accelerator" OR "AI chip") (TSMC
+        OR Samsung OR "SK Hynix" OR Micron OR NVIDIA OR AMD OR Broadcom) when:7d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: chip_industry_earnings
+    method: GET
+    path: /rss/search
+    params:
+      q: (semiconductor OR chipmaker OR foundry) (earnings OR revenue OR forecast
+        OR "market share" OR guidance OR results) when:7d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: eda_chip_design
+    method: GET
+    path: /rss/search
+    params:
+      q: (EDA OR "chip design" OR "semiconductor design" OR "design center") (TSMC
+        OR Synopsys OR Cadence OR Arm OR startup OR opensource) when:14d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: vietnam_semiconductor_policy
+    method: GET
+    path: /rss/search
+    params:
+      q: (Vietnam OR "Viet Nam") (semiconductor OR chip OR "chip design" OR fab) (investment
+        OR factory OR production OR training OR "design center") when:14d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5

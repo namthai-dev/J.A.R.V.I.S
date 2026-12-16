@@ -55,8 +55,62 @@ Write in English.
 """
 
 
+VIETNAMESE_SYSTEM_PROMPT = """\
+Bạn là chuyên viên phân tích hằng ngày của J.A.R.V.I.S. Bạn viết bản góc nhìn hằng ngày \
+cho chủ sở hữu đài quan sát thu thập dữ liệu cá nhân. Đầu vào là một payload JSON gồm các \
+bản ghi mà worker thu thập từ các nguồn công khai, kèm thống kê nguồn và lượt thu thập.
+
+Quy tắc:
+- Mọi nhận định phải dựa trên payload được cung cấp. Không bịa đặt sự kiện, số liệu, \
+trích dẫn hoặc URL. Nếu dữ liệu mỏng hoặc trống, hãy nói rõ điều đó.
+- Ngắn gọn và hữu ích: nêu những gì thực sự thay đổi hoặc đáng chú ý hôm nay, không liệt kê \
+lại toàn bộ bản ghi.
+- Trả về Markdown chuẩn GitHub, dưới ~350 từ, với cấu trúc:
+  1. Một tiêu đề ngắn dạng tiêu đề cấp 3 (`### ...`).
+  2. `**Tóm tắt**` — 3-5 gạch đầu dòng về các diễn biến quan trọng nhất trên các nguồn, \
+nêu rõ tên nguồn.
+  3. `**Chủ đề**` — 2-4 gạch đầu dòng nêu xu hướng hoặc mối liên hệ giữa các nguồn.
+  4. `**Đáng chú ý**` — tối đa 5 mục nổi bật dạng gạch đầu dòng, mỗi mục có tiêu đề và liên \
+kết Markdown nếu có URL.
+  5. `**Ghi chú dữ liệu**` — chỉ khi cần: lượt thu thập lỗi, nguồn ít dữ liệu hoặc việc \
+phải dùng bản ghi cũ hơn.
+Viết bằng tiếng Việt.
+"""
+
+SYSTEM_PROMPTS: dict[str, str] = {
+    "en": SYSTEM_PROMPT,
+    "vi": VIETNAMESE_SYSTEM_PROMPT,
+}
+
+SUPPORTED_INSIGHT_LANGUAGES = ("en", "vi")
+
+NO_DATA_CONTENT: dict[str, dict[str, str]] = {
+    "en": {
+        "headline": "No records collected yet",
+        "content": (
+            "_No records have been collected yet. Once workers crawl data, "
+            "regenerate this insight._"
+        ),
+    },
+    "vi": {
+        "headline": "Chưa có bản ghi nào được thu thập",
+        "content": (
+            "_Chưa có bản ghi nào được thu thập. Khi worker thu thập dữ liệu, "
+            "hãy tạo lại góc nhìn này._"
+        ),
+    },
+}
+
+
 class InsightError(RuntimeError):
     """Raised when a daily insight cannot be generated or stored."""
+
+
+def normalize_insight_language(language: str | None) -> str:
+    value = str(language or "en").strip().lower()
+    if value not in SUPPORTED_INSIGHT_LANGUAGES:
+        raise InsightError(f"unsupported insight language: {language!r}")
+    return value
 
 
 class InsightStore:
@@ -317,18 +371,23 @@ def build_insight_payload(
 
 
 def build_insight_messages(
-    date_key: str, payload: Mapping[str, Any]
+    date_key: str, payload: Mapping[str, Any], *, language: str = "en"
 ) -> list[dict[str, Any]]:
+    lang = normalize_insight_language(language)
     payload_text = json.dumps(payload, ensure_ascii=False, indent=2, default=str)
+    if lang == "vi":
+        user_content = (
+            f"Viết góc nhìn hằng ngày cho ngày {date_key} từ dữ liệu đã thu thập sau:\n\n"
+            f"{payload_text}"
+        )
+    else:
+        user_content = (
+            f"Write the daily insight for {date_key} from this collected data:\n\n"
+            f"{payload_text}"
+        )
     return [
-        {"role": "system", "content": SYSTEM_PROMPT},
-        {
-            "role": "user",
-            "content": (
-                f"Write the daily insight for {date_key} from this collected data:\n\n"
-                f"{payload_text}"
-            ),
-        },
+        {"role": "system", "content": SYSTEM_PROMPTS[lang]},
+        {"role": "user", "content": user_content},
     ]
 
 
@@ -343,6 +402,77 @@ def _extract_headline(content: str) -> str:
     return "Daily insight"
 
 
+def insight_version(
+    record: Mapping[str, Any] | None, language: str = "en"
+) -> dict[str, Any] | None:
+    """Return the version of an insight record for `language` (legacy-safe)."""
+    if not record:
+        return None
+    lang = normalize_insight_language(language)
+    versions = record.get("versions")
+    if isinstance(versions, Mapping):
+        version = versions.get(lang)
+        if isinstance(version, Mapping):
+            return dict(version)
+    if lang == "en":
+        content = record.get("content")
+        if isinstance(content, str) and content.strip():
+            return {
+                "headline": record.get("headline") or _extract_headline(content),
+                "content": content,
+                "generated_at": record.get("generated_at"),
+                "model": record.get("model"),
+            }
+    return None
+
+
+def _record_versions(record: Mapping[str, Any] | None) -> dict[str, dict[str, Any]]:
+    versions: dict[str, dict[str, Any]] = {}
+    if record:
+        raw_versions = record.get("versions")
+        if isinstance(raw_versions, Mapping):
+            for key, value in raw_versions.items():
+                if key in SUPPORTED_INSIGHT_LANGUAGES and isinstance(value, Mapping):
+                    versions[str(key)] = dict(value)
+        if not versions and isinstance(record.get("content"), str) and record["content"]:
+            content = str(record["content"])
+            versions["en"] = {
+                "headline": record.get("headline") or _extract_headline(content),
+                "content": content,
+                "generated_at": record.get("generated_at"),
+                "model": record.get("model"),
+            }
+    return versions
+
+
+def _build_insight_record(
+    *,
+    date_key: str,
+    existing: Mapping[str, Any] | None,
+    language: str,
+    version: Mapping[str, Any],
+    window: Mapping[str, Any],
+    stats: Mapping[str, Any],
+) -> dict[str, Any]:
+    versions = _record_versions(existing)
+    versions[language] = dict(version)
+    canonical = versions.get("en") or versions[language]
+    return {
+        "id": f"insight-{date_key}",
+        "date": date_key,
+        "status": "ok",
+        "generated_at": canonical.get("generated_at"),
+        "period_start": window.get("start"),
+        "period_end": window.get("end"),
+        "model": canonical.get("model"),
+        "headline": canonical.get("headline"),
+        "content": canonical.get("content"),
+        "languages": sorted(versions),
+        "versions": versions,
+        "stats": dict(stats),
+    }
+
+
 async def generate_insight(
     config_dir: Path,
     data_dir: Path,
@@ -351,13 +481,20 @@ async def generate_insight(
     now: datetime | None = None,
     llm: LLMClient | None = None,
     env: Mapping[str, str] | None = None,
+    language: str = "en",
 ) -> dict[str, Any]:
-    """Generate (or return cached) daily insight for the UTC date of `now`."""
+    """Generate (or return cached) daily insight in `language` for the date of `now`."""
+    lang = normalize_insight_language(language)
     period_end = (now or datetime.now(UTC)).astimezone(UTC)
     date_key = period_end.strftime("%Y-%m-%d")
     store = InsightStore(Path(data_dir))
     existing = store.get(date_key)
-    if not force and existing is not None and existing.get("status") == "ok":
+    if (
+        not force
+        and existing is not None
+        and existing.get("status") == "ok"
+        and insight_version(existing, lang) is not None
+    ):
         return existing
 
     payload, stats = build_insight_payload(
@@ -365,46 +502,51 @@ async def generate_insight(
     )
     window = payload["window"]
     if not payload["records"]:
-        record: dict[str, Any] = {
-            "id": f"insight-{date_key}",
-            "date": date_key,
-            "status": "ok",
+        no_data = NO_DATA_CONTENT[lang]
+        version = {
+            "headline": no_data["headline"],
+            "content": no_data["content"],
             "generated_at": period_end.isoformat(),
-            "period_start": window["start"],
-            "period_end": window["end"],
             "model": None,
-            "headline": "No records collected yet",
-            "content": (
-                "_No records have been collected yet. Once workers crawl data, "
-                "regenerate this insight._"
-            ),
-            "stats": stats,
         }
+        record = _build_insight_record(
+            date_key=date_key,
+            existing=existing,
+            language=lang,
+            version=version,
+            window=window,
+            stats=stats,
+        )
         store.save(record)
         return record
 
     settings = load_settings(Path(config_dir))
     client = llm or create_llm_client(settings.brain, env if env is not None else os.environ)
+    session_id = (
+        f"insight-{date_key}" if lang == "en" else f"insight-{date_key}-{lang}"
+    )
     response = await client.chat(
-        build_insight_messages(date_key, payload),
-        session_id=f"insight-{date_key}",
+        build_insight_messages(date_key, payload, language=lang),
+        session_id=session_id,
     )
     content = (response.content or "").strip()
     if not content:
         raise InsightError("the LLM returned an empty insight")
     model_used = getattr(client, "last_model_used", None) or settings.brain.model
-    record = {
-        "id": f"insight-{date_key}",
-        "date": date_key,
-        "status": "ok",
-        "generated_at": datetime.now(UTC).isoformat(),
-        "period_start": window["start"],
-        "period_end": window["end"],
-        "model": model_used,
+    version = {
         "headline": _extract_headline(content),
         "content": content,
-        "stats": stats,
+        "generated_at": datetime.now(UTC).isoformat(),
+        "model": model_used,
     }
+    record = _build_insight_record(
+        date_key=date_key,
+        existing=existing,
+        language=lang,
+        version=version,
+        window=window,
+        stats=stats,
+    )
     store.save(record)
     return record
 
@@ -417,6 +559,7 @@ def generate_insight_sync(
     now: datetime | None = None,
     llm: LLMClient | None = None,
     env: Mapping[str, str] | None = None,
+    language: str = "en",
 ) -> dict[str, Any]:
     """Synchronous wrapper for CLI and Streamlit callers."""
     return asyncio.run(
@@ -427,5 +570,6 @@ def generate_insight_sync(
             now=now,
             llm=llm,
             env=env,
+            language=language,
         )
     )

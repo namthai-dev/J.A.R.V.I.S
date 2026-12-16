@@ -12,6 +12,7 @@ from jarvis.insights import (
     InsightStore,
     build_insight_payload,
     generate_insight,
+    insight_version,
 )
 from jarvis.pipeline.normalize import make_record
 from jarvis.pipeline.store import FilesystemStore
@@ -218,3 +219,77 @@ async def test_generate_insight_rejects_empty_llm_response(tmp_path: Path):
     with pytest.raises(InsightError, match="empty"):
         await generate_insight(config_dir, data_dir, now=NOW, llm=llm)
     assert InsightStore(data_dir).get("2026-12-15") is None
+
+
+async def test_generates_vietnamese_version_and_preserves_english(tmp_path: Path):
+    config_dir, data_dir = make_env(tmp_path)
+    llm = FakeLLM("### English headline\n\n- English point")
+    english = await generate_insight(config_dir, data_dir, now=NOW, llm=llm)
+    assert insight_version(english, "en")["content"].startswith("### English headline")
+    assert insight_version(english, "vi") is None
+    assert english["languages"] == ["en"]
+
+    llm.content = "### Tiêu đề tiếng Việt\n\n- Điểm tiếng Việt"
+    both = await generate_insight(
+        config_dir, data_dir, now=NOW, llm=llm, language="vi"
+    )
+    assert len(llm.calls) == 2
+    assert "tiếng Việt" in llm.calls[1]["messages"][0]["content"]
+    assert llm.calls[1]["session_id"] == "insight-2026-12-15-vi"
+    assert insight_version(both, "en")["content"] == english["content"]
+    assert insight_version(both, "vi")["headline"] == "Tiêu đề tiếng Việt"
+    assert both["content"] == english["content"]
+    assert both["languages"] == ["en", "vi"]
+
+    cached = await generate_insight(
+        config_dir, data_dir, now=NOW, llm=llm, language="vi"
+    )
+    assert cached == both
+    assert len(llm.calls) == 2
+
+    llm.content = "### Bản mới\n\n- Nội dung mới"
+    forced = await generate_insight(
+        config_dir, data_dir, now=NOW, force=True, llm=llm, language="vi"
+    )
+    assert len(llm.calls) == 3
+    assert insight_version(forced, "vi")["headline"] == "Bản mới"
+    assert insight_version(forced, "en")["content"] == english["content"]
+
+
+async def test_generating_vietnamese_backfills_legacy_english_record(tmp_path: Path):
+    config_dir, data_dir = make_env(tmp_path)
+    legacy = {
+        "id": "insight-2026-12-15",
+        "date": "2026-12-15",
+        "status": "ok",
+        "generated_at": "2026-12-15T12:00:00+00:00",
+        "model": "legacy-model",
+        "headline": "Legacy headline",
+        "content": "### Legacy headline\n\n- Legacy point",
+        "stats": {},
+    }
+    InsightStore(data_dir).save(legacy)
+    assert insight_version(legacy, "en")["content"] == legacy["content"]
+    assert insight_version(legacy, "vi") is None
+
+    llm = FakeLLM("### Tiêu đề mới\n\n- Điểm mới")
+    record = await generate_insight(
+        config_dir, data_dir, now=NOW, llm=llm, language="vi"
+    )
+    assert insight_version(record, "en")["content"] == legacy["content"]
+    assert insight_version(record, "vi")["headline"] == "Tiêu đề mới"
+    assert record["content"] == legacy["content"]
+
+
+async def test_vietnamese_no_data_insight_and_unsupported_language(tmp_path: Path):
+    config_dir, data_dir = make_env(tmp_path, records=False)
+    llm = FakeLLM()
+    record = await generate_insight(
+        config_dir, data_dir, now=NOW, llm=llm, language="vi"
+    )
+    assert record["headline"] == "Chưa có bản ghi nào được thu thập"
+    assert "worker" in record["content"]
+    assert llm.calls == []
+
+    with pytest.raises(InsightError, match="unsupported insight language"):
+        await generate_insight(config_dir, data_dir, now=NOW, llm=llm, language="fr")

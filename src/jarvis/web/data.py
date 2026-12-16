@@ -12,7 +12,7 @@ from typing import Any
 from jarvis.assistant.queries import collect_status
 from jarvis.brain.audit import BrainAuditor
 from jarvis.brain.client import LLMClient
-from jarvis.insights import InsightStore, generate_insight_sync
+from jarvis.insights import InsightStore, generate_insight_sync, insight_version
 from jarvis.investigations import InvestigationStore
 from jarvis.ipc import IPCError
 from jarvis.ipc import request as ipc_request
@@ -382,6 +382,12 @@ def get_recent_insights(data_dir: Path, *, limit: int = 14) -> list[dict[str, An
     return InsightStore(Path(data_dir)).recent(limit=limit)
 
 
+def get_insight_version(
+    record: dict[str, Any] | None, language: str = "en"
+) -> dict[str, Any] | None:
+    return insight_version(record, language)
+
+
 def generate_daily_insight(
     config_dir: Path,
     data_dir: Path,
@@ -390,6 +396,7 @@ def generate_daily_insight(
     now: datetime | None = None,
     llm: LLMClient | None = None,
     env: dict[str, str] | None = None,
+    language: str = "en",
 ) -> dict[str, Any]:
     return generate_insight_sync(
         Path(config_dir),
@@ -398,4 +405,5 @@ def generate_daily_insight(
         now=now,
         llm=llm,
         env=env,
+        language=language,
     )
