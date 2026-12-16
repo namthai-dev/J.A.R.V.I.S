@@ -12,8 +12,8 @@ api:
     method: GET
     path: /search
     params:
-      tags: front_page
       hitsPerPage: 30
+      tags: front_page
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -37,9 +37,9 @@ api:
     method: GET
     path: /search_by_date
     params:
+      hitsPerPage: 30
       numericFilters: points>50
       tags: story
-      hitsPerPage: 30
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -62,9 +62,9 @@ api:
     method: GET
     path: /search_by_date
     params:
-      tags: show_hn
-      numericFilters: points>5
       hitsPerPage: 30
+      numericFilters: points>5
+      tags: show_hn
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -87,9 +87,9 @@ api:
     method: GET
     path: /search_by_date
     params:
-      tags: ask_hn
-      numericFilters: points>20
       hitsPerPage: 30
+      numericFilters: points>20
+      tags: ask_hn
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -112,10 +112,10 @@ api:
     method: GET
     path: /search_by_date
     params:
+      hitsPerPage: 30
+      numericFilters: points>20
       query: artificial intelligence
       tags: story
-      numericFilters: points>20
-      hitsPerPage: 30
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -138,10 +138,10 @@ api:
     method: GET
     path: /search_by_date
     params:
+      hitsPerPage: 30
+      numericFilters: points>20
       query: machine learning
       tags: story
-      numericFilters: points>20
-      hitsPerPage: 30
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -164,10 +164,10 @@ api:
     method: GET
     path: /search_by_date
     params:
+      hitsPerPage: 30
+      numericFilters: points>20
       query: security vulnerability
       tags: story
-      numericFilters: points>20
-      hitsPerPage: 30
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -190,10 +190,10 @@ api:
     method: GET
     path: /search_by_date
     params:
+      hitsPerPage: 30
+      numericFilters: points>20
       query: vietnam
       tags: story
-      numericFilters: points>20
-      hitsPerPage: 30
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -216,10 +216,10 @@ api:
     method: GET
     path: /search_by_date
     params:
+      hitsPerPage: 30
+      numericFilters: points>5
       query: smartwatch review
       tags: story
-      numericFilters: points>5
-      hitsPerPage: 30
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -242,10 +242,192 @@ api:
     method: GET
     path: /search_by_date
     params:
+      hitsPerPage: 30
+      numericFilters: points>5
       query: mini pc review
       tags: story
-      numericFilters: points>5
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.hits
+      fields:
+        author: $.author
+        created_at: $.created_at
+        num_comments: $.num_comments
+        object_id: $.objectID
+        points: $.points
+        title: $.title
+        url: $.url
+    incremental:
+      param: numericFilters
+      template: '{base},created_at_i>{since_unix}'
+      overlap_seconds: 3600
+  - name: mini_pc_news_recent
+    method: GET
+    path: /search_by_date
+    params:
       hitsPerPage: 30
+      numericFilters: points>5
+      query: mini pc
+      tags: story
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.hits
+      fields:
+        author: $.author
+        created_at: $.created_at
+        num_comments: $.num_comments
+        object_id: $.objectID
+        points: $.points
+        title: $.title
+        url: $.url
+    incremental:
+      param: numericFilters
+      template: '{base},created_at_i>{since_unix}'
+      overlap_seconds: 3600
+  - name: devtools_recent
+    method: GET
+    path: /search_by_date
+    params:
+      hitsPerPage: 30
+      numericFilters: points>10
+      query: developer tools
+      tags: story
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.hits
+      fields:
+        author: $.author
+        created_at: $.created_at
+        num_comments: $.num_comments
+        object_id: $.objectID
+        points: $.points
+        title: $.title
+        url: $.url
+    incremental:
+      param: numericFilters
+      template: '{base},created_at_i>{since_unix}'
+      overlap_seconds: 3600
+  - name: semiconductor_recent
+    method: GET
+    path: /search_by_date
+    params:
+      hitsPerPage: 30
+      numericFilters: points>10
+      query: semiconductor chip
+      tags: story
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.hits
+      fields:
+        author: $.author
+        created_at: $.created_at
+        num_comments: $.num_comments
+        object_id: $.objectID
+        points: $.points
+        title: $.title
+        url: $.url
+    incremental:
+      param: numericFilters
+      template: '{base},created_at_i>{since_unix}'
+      overlap_seconds: 3600
+  - name: hiring_labor_market_recent
+    method: GET
+    path: /search_by_date
+    params:
+      hitsPerPage: 30
+      numericFilters: points>10
+      query: hiring engineers layoffs
+      tags: story
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.hits
+      fields:
+        author: $.author
+        created_at: $.created_at
+        num_comments: $.num_comments
+        object_id: $.objectID
+        points: $.points
+        title: $.title
+        url: $.url
+    incremental:
+      param: numericFilters
+      template: '{base},created_at_i>{since_unix}'
+      overlap_seconds: 3600
+  - name: laptop_review_recent
+    method: GET
+    path: /search_by_date
+    params:
+      hitsPerPage: 30
+      numericFilters: points>5
+      query: laptop review
+      tags: story
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.hits
+      fields:
+        author: $.author
+        created_at: $.created_at
+        num_comments: $.num_comments
+        object_id: $.objectID
+        points: $.points
+        title: $.title
+        url: $.url
+    incremental:
+      param: numericFilters
+      template: '{base},created_at_i>{since_unix}'
+      overlap_seconds: 3600
+  - name: smartphone_price_review_recent
+    method: GET
+    path: /search_by_date
+    params:
+      hitsPerPage: 30
+      numericFilters: points>10
+      query: smartphone review price
+      tags: story
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.hits
+      fields:
+        author: $.author
+        created_at: $.created_at
+        num_comments: $.num_comments
+        object_id: $.objectID
+        points: $.points
+        title: $.title
+        url: $.url
+    incremental:
+      param: numericFilters
+      template: '{base},created_at_i>{since_unix}'
+      overlap_seconds: 3600
+  - name: android_tablet_wear_review_recent
+    method: GET
+    path: /search_by_date
+    params:
+      hitsPerPage: 30
+      numericFilters: points>5
+      query: android tablet smartwatch launch
+      tags: story
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0

@@ -435,11 +435,35 @@ api:
       param: q
       template: '{base} after:{since_date}'
       overlap_seconds: 21600
-  - name: ai_pc_review_launch_price
+  - name: mini_pc_deals_price_drop
     method: GET
     path: /rss/search
     params:
-      q: ("AI PC" OR "Copilot+ PC" OR "Snapdragon X Elite" OR "Lunar Lake") (review
+      q: ("mini PC" OR NUC OR "small form factor PC" OR "SFF PC") (deal OR discount
+        OR "price drop" OR "best")
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 21600
+  - name: sbc_dev_board_review_launch_price
+    method: GET
+    path: /rss/search
+    params:
+      q: ("Raspberry Pi" OR "Orange Pi" OR "Banana Pi" OR Radxa OR Khadas) (review
         OR launch OR price)
       hl: en-US
       gl: US
@@ -459,35 +483,12 @@ api:
       param: q
       template: '{base} after:{since_date}'
       overlap_seconds: 21600
-  - name: nas_home_storage_review_launch_price
+  - name: mini_pc_cpu_market_watch
     method: GET
     path: /rss/search
     params:
-      q: (Synology OR QNAP OR UGREEN NAS OR "home NAS") (review OR launch OR price)
-      hl: en-US
-      gl: US
-      ceid: US:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 21600
-  - name: wearable_ring_ereader_review_launch_price
-    method: GET
-    path: /rss/search
-    params:
-      q: ("Galaxy Ring" OR "Oura Ring" OR Kindle OR "Kobo eReader") (review OR launch
-        OR price)
+      q: ("Ryzen AI" OR "Strix Halo" OR "Core Ultra" OR "Intel N150" OR "Ryzen 8000")
+        (mini PC OR NUC OR laptop)
       hl: en-US
       gl: US
       ceid: US:en

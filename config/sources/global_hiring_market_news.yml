@@ -1,7 +1,7 @@
 id: global_hiring_market_news
 name: Global Hiring & Employee Market News (Jobs, Salaries, Talent, Workforce)
 enabled: true
-schedule: 50 */12 * * *
+schedule: 50 6 * * *
 mode: api
 dedupe_fields:
 - guid
@@ -12,98 +12,243 @@ api:
     method: GET
     path: /rss/search
     params:
-      q: ("job market" OR hiring OR layoffs OR employment) (report OR survey OR forecast
-        OR data) when:30d
-      hl: en-US
-      gl: US
       ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("job market" OR hiring OR layoffs OR employment) (report OR survey OR forecast
+        OR data) when:2d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
+      overlap_seconds: 1800
   - name: salary_compensation
     method: GET
     path: /rss/search
     params:
-      q: (salary OR compensation OR "pay transparency" OR wages) (report OR survey
-        OR benchmark OR data) when:30d
-      hl: en-US
-      gl: US
       ceid: US:en
+      gl: US
+      hl: en-US
+      q: (salary OR compensation OR "pay transparency" OR wages) (report OR survey
+        OR benchmark OR data) when:2d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
+      overlap_seconds: 1800
   - name: workforce_trends
     method: GET
     path: /rss/search
     params:
-      q: ("future of work" OR "employee experience" OR "talent acquisition" OR "return
-        to office" OR "remote work") (report OR survey OR trend) when:30d
-      hl: en-US
-      gl: US
       ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("future of work" OR "employee experience" OR "talent acquisition" OR "return
+        to office" OR "remote work") (report OR survey OR trend) when:2d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
+      overlap_seconds: 1800
   - name: hr_recruiting_tech
     method: GET
     path: /rss/search
     params:
-      q: ("HR tech" OR "recruiting tech" OR "hiring platform" OR "applicant tracking")
-        (launch OR report OR funding OR survey) when:30d
-      hl: en-US
-      gl: US
       ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("HR tech" OR "recruiting tech" OR "hiring platform" OR "applicant tracking")
+        (launch OR report OR funding OR survey) when:2d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
+      overlap_seconds: 1800
+  - name: ai_hiring_skills
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (AI OR "artificial intelligence" OR "machine learning") (hiring OR "skills
+        gap" OR "talent shortage" OR reskilling OR workforce) (report OR survey OR
+        study OR data) when:2d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: tech_layoffs_restructuring
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (layoffs OR restructuring OR severance OR "hiring freeze") (tech OR software
+        OR semiconductor OR chip) (announces OR report OR tracker OR filings) when:2d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: gig_contractor_work
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("gig economy" OR freelancer OR contractor OR "temp work") (report OR survey
+        OR data OR regulation) when:2d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: visa_talent_mobility
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("work visa" OR "H-1B" OR "talent mobility" OR "global talent" OR "skilled
+        migration") (hiring OR foreign workers OR policy) when:2d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: skills_apprenticeship
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("skills-based hiring" OR apprenticeship OR "upskilling" OR "workforce development")
+        (program OR launch OR report OR grant) when:2d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: recruitment_employer_news
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (Indeed OR LinkedIn OR Glassdoor OR Upwork OR ZipRecruiter OR Workday) (jobs
+        data OR hiring OR layoffs OR report) when:2d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5

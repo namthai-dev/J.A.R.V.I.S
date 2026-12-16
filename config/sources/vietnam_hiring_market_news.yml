@@ -1,7 +1,7 @@
 id: vietnam_hiring_market_news
 name: Vietnam Hiring & Labor Market News (Tuyển dụng, Việc làm, Lương)
 enabled: true
-schedule: 55 */12 * * *
+schedule: 55 6 * * *
 mode: api
 dedupe_fields:
 - guid
@@ -12,49 +12,193 @@ api:
     method: GET
     path: /rss/search
     params:
-      q: '"thị trường lao động" (báo cáo OR khảo sát OR xu hướng OR số liệu) when:30d'
-      hl: vi
-      gl: VN
       ceid: VN:vi
+      gl: VN
+      hl: vi
+      q: '"thị trường lao động" (báo cáo OR khảo sát OR xu hướng OR số liệu) when:7d'
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
+      overlap_seconds: 1800
   - name: vietnam_recruitment_salary
     method: GET
     path: /rss/search
     params:
-      q: ("tuyển dụng" OR "người lao động") ("lương" OR "sa thải" OR "việc làm") (khảo
-        sát OR báo cáo OR xu hướng) when:30d
-      hl: vi
-      gl: VN
       ceid: VN:vi
+      gl: VN
+      hl: vi
+      q: ("tuyển dụng" OR "người lao động") ("lương" OR "sa thải" OR "việc làm") (khảo
+        sát OR báo cáo OR xu hướng) when:7d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
+      overlap_seconds: 1800
+  - name: vietnam_tech_layoffs_restructuring
+    method: GET
+    path: /rss/search
+    params:
+      ceid: VN:vi
+      gl: VN
+      hl: vi
+      q: ("sa thải" OR "cắt giảm nhân sự" OR "tinh giản" OR "hiring freeze") (công
+        nghệ OR IT OR "phần mềm" OR "bán dẫn" OR chip) when:7d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: vietnam_it_workforce_salary
+    method: GET
+    path: /rss/search
+    params:
+      ceid: VN:vi
+      gl: VN
+      hl: vi
+      q: ("nhân lực IT" OR "nhân lực công nghệ" OR "mức lương" OR "thu nhập") (báo
+        cáo OR khảo sát OR thống kê OR dự báo OR xu hướng) when:7d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: vietnam_semiconductor_jobs
+    method: GET
+    path: /rss/search
+    params:
+      ceid: VN:vi
+      gl: VN
+      hl: vi
+      q: ("bán dẫn" OR "vi mạch" OR "chip" OR "kỹ sư thiết kế") (tuyển dụng OR nhân
+        lực OR đào tạo OR lương) when:7d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: vietnam_fresh_grad_it
+    method: GET
+    path: /rss/search
+    params:
+      ceid: VN:vi
+      gl: VN
+      hl: vi
+      q: ("sinh viên" OR "mới tốt nghiệp" OR "thực tập") ("việc làm" OR "tuyển dụng"
+        OR IT OR "công nghệ") when:7d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: vietnam_remote_outsourcing
+    method: GET
+    path: /rss/search
+    params:
+      ceid: VN:vi
+      gl: VN
+      hl: vi
+      q: ("làm việc từ xa" OR "remote" OR "outsourcing" OR "gia công phần mềm") (tuyển
+        dụng OR nhân lực OR lương OR báo cáo) when:7d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: vietnam_labor_policy
+    method: GET
+    path: /rss/search
+    params:
+      ceid: VN:vi
+      gl: VN
+      hl: vi
+      q: ("luật lao động" OR "bảo hiểm thất nghiệp" OR "lương tối thiểu" OR "thưởng
+        Tết") (chính sách OR đề xuất OR báo cáo) when:7d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5

@@ -1,60 +1,61 @@
 id: tiktok_tech_posts
 name: TikTok Tech Posts (Reviews, Releases & Prices)
 enabled: true
-schedule: 45 */12 * * *
+schedule: 45 6 * * *
 mode: api
 dedupe_fields:
 - guid
 api:
   base_url: https://news.google.com
   endpoints:
-  - name: tiktok_device_reviews
+  - name: tiktok_wearables_prices
     method: GET
     path: /rss/search
     params:
-      q: site:tiktok.com (smartphone OR tablet OR laptop OR smartwatch OR "mini pc")
-        (review OR launch OR price) when:30d
-      hl: en-US
-      gl: US
       ceid: US:en
+      gl: US
+      hl: en-US
+      q: site:tiktok.com (smartwatch OR "galaxy watch" OR "apple watch" OR tablet)
+        (review OR price OR unboxing) when:3d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: tiktok_tech_trends
+      overlap_seconds: 1800
+  - name: tiktok_minipc_server_hardware
     method: GET
     path: /rss/search
     params:
-      q: site:tiktok.com technology review price when:30d
-      hl: en-US
-      gl: US
       ceid: US:en
+      gl: US
+      hl: en-US
+      q: site:tiktok.com ("mini pc" OR nuc OR "home server" OR laptop) (review OR
+        benchmark OR price) when:3d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
+      overlap_seconds: 1800
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5

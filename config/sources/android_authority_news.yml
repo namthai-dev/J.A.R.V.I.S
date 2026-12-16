@@ -8,61 +8,21 @@ dedupe_fields:
 api:
   base_url: https://www.androidauthority.com
   endpoints:
-  - name: latest_main_feed
+  - name: main_feed
     method: GET
     path: /feed/
     params: {}
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
-    pagination:
-      param: paged
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-  - name: reviews_feed
-    method: GET
-    path: /reviews/feed/
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
         title: title
         url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    pagination:
-      param: paged
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-  - name: deals_feed
-    method: GET
-    path: /deals/feed/
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
     pagination:
       param: paged
       start_page: 1

@@ -33,6 +33,148 @@ api:
       param: q
       template: '{base} after:{since_date}'
       overlap_seconds: 46800
+  - name: mini_pc_price_vn
+    method: GET
+    path: /rss/search
+    params:
+      q: ("mini PC" OR "máy tính mini" OR "PC mini" OR Beelink OR Minisforum OR GMKtec
+        OR "Mac mini") (giá OR ra mắt OR review)
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 46800
+  - name: smartphone_price_vn
+    method: GET
+    path: /rss/search
+    params:
+      q: (smartphone OR iPhone OR "Samsung Galaxy" OR Xiaomi OR OPPO) (giá OR ra mắt
+        OR review)
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 46800
+  - name: tablet_price_vn
+    method: GET
+    path: /rss/search
+    params:
+      q: (tablet OR iPad OR "Galaxy Tab" OR "Xiaomi Pad") (giá OR ra mắt OR review)
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 46800
+  - name: laptop_price_vn
+    method: GET
+    path: /rss/search
+    params:
+      q: (laptop OR MacBook OR ThinkPad OR Chromebook) (giá OR ra mắt OR review)
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 46800
+  - name: smartwatch_price_vn
+    method: GET
+    path: /rss/search
+    params:
+      q: (smartwatch OR "Apple Watch" OR "Galaxy Watch" OR Garmin OR Amazfit) (giá
+        OR ra mắt OR review)
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 46800
+  - name: server_hardware_price_vn
+    method: GET
+    path: /rss/search
+    params:
+      q: ("server" OR "workstation" OR "homelab" OR "NAS") (giá OR ra mắt OR review
+        OR cấu hình)
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 46800
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5

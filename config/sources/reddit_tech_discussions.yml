@@ -327,6 +327,6 @@ api:
       param: after
       template: '{since_unix}'
       overlap_seconds: 3600
-  timeout_seconds: 35.0
-  max_retries: 4
-  rate_limit_per_second: 0.18
+  timeout_seconds: 60.0
+  max_retries: 8
+  rate_limit_per_second: 0.06

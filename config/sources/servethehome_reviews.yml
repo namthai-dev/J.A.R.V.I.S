@@ -4,31 +4,359 @@ enabled: true
 schedule: 15 */12 * * *
 mode: api
 dedupe_fields:
-- guid
+- url
 api:
   base_url: https://www.servethehome.com
   endpoints:
-  - name: feed
-    method: GET
-    path: /feed/
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: link
-  - name: wp_posts
+  - name: latest_posts
     method: GET
     path: /wp-json/wp/v2/posts
     params:
-      per_page: 100
+      per_page: 25
       _fields: id,date,link,title,slug
+      orderby: date
+      order: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.link
+        title: $.title.rendered
+        url: $.link
+        published_at: $.date
+        slug: $.slug
+        id: $.id
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: mini_pc_search
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      per_page: 25
+      _fields: id,date,link,title,slug
+      search: mini PC
+      orderby: date
+      order: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.link
+        title: $.title.rendered
+        url: $.link
+        published_at: $.date
+        slug: $.slug
+        id: $.id
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: homelab_search
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      per_page: 25
+      _fields: id,date,link,title,slug
+      search: homelab
+      orderby: date
+      order: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.link
+        title: $.title.rendered
+        url: $.link
+        published_at: $.date
+        slug: $.slug
+        id: $.id
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: beelink_search
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      per_page: 25
+      _fields: id,date,link,title,slug
+      search: Beelink
+      orderby: date
+      order: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.link
+        title: $.title.rendered
+        url: $.link
+        published_at: $.date
+        slug: $.slug
+        id: $.id
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: minisforum_search
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      per_page: 25
+      _fields: id,date,link,title,slug
+      search: Minisforum
+      orderby: date
+      order: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.link
+        title: $.title.rendered
+        url: $.link
+        published_at: $.date
+        slug: $.slug
+        id: $.id
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: geekom_search
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      per_page: 25
+      _fields: id,date,link,title,slug
+      search: Geekom
+      orderby: date
+      order: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.link
+        title: $.title.rendered
+        url: $.link
+        published_at: $.date
+        slug: $.slug
+        id: $.id
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: gmk_tec_search
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      per_page: 25
+      _fields: id,date,link,title,slug
+      search: GMKtec
+      orderby: date
+      order: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.link
+        title: $.title.rendered
+        url: $.link
+        published_at: $.date
+        slug: $.slug
+        id: $.id
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: aoostar_search
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      per_page: 25
+      _fields: id,date,link,title,slug
+      search: Aoostar
+      orderby: date
+      order: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.link
+        title: $.title.rendered
+        url: $.link
+        published_at: $.date
+        slug: $.slug
+        id: $.id
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: workstation_search
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      per_page: 25
+      _fields: id,date,link,title,slug
+      search: workstation
+      orderby: date
+      order: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.link
+        title: $.title.rendered
+        url: $.link
+        published_at: $.date
+        slug: $.slug
+        id: $.id
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: epyc_search
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      per_page: 25
+      _fields: id,date,link,title,slug
+      search: EPYC
+      orderby: date
+      order: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.link
+        title: $.title.rendered
+        url: $.link
+        published_at: $.date
+        slug: $.slug
+        id: $.id
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: gpu_server_search
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      per_page: 25
+      _fields: id,date,link,title,slug
+      search: GPU server
+      orderby: date
+      order: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.link
+        title: $.title.rendered
+        url: $.link
+        published_at: $.date
+        slug: $.slug
+        id: $.id
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: supermicro_search
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      per_page: 25
+      _fields: id,date,link,title,slug
+      search: Supermicro
+      orderby: date
+      order: desc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -49,15 +377,17 @@ api:
       stop_on_empty: true
     incremental:
       param: after
-      template: '{since_date}T00:00:00'
-      overlap_seconds: 86400
-  - name: wp_search_mini_pc_server
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: dell_server_search
     method: GET
     path: /wp-json/wp/v2/posts
     params:
-      per_page: 50
-      search: mini pc server workstation review
+      per_page: 25
       _fields: id,date,link,title,slug
+      search: Dell PowerEdge
+      orderby: date
+      order: desc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -76,6 +406,134 @@ api:
       start_page: 1
       max_pages: 2
       stop_on_empty: true
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: nvidia_server_search
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      per_page: 25
+      _fields: id,date,link,title,slug
+      search: NVIDIA
+      orderby: date
+      order: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.link
+        title: $.title.rendered
+        url: $.link
+        published_at: $.date
+        slug: $.slug
+        id: $.id
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: proxmox_search
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      per_page: 25
+      _fields: id,date,link,title,slug
+      search: Proxmox
+      orderby: date
+      order: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.link
+        title: $.title.rendered
+        url: $.link
+        published_at: $.date
+        slug: $.slug
+        id: $.id
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: truenas_search
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      per_page: 25
+      _fields: id,date,link,title,slug
+      search: TrueNAS
+      orderby: date
+      order: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.link
+        title: $.title.rendered
+        url: $.link
+        published_at: $.date
+        slug: $.slug
+        id: $.id
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: intel_xeon_6_search
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      per_page: 25
+      _fields: id,date,link,title,slug
+      search: Intel Xeon 6
+      orderby: date
+      order: desc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.link
+        title: $.title.rendered
+        url: $.link
+        published_at: $.date
+        slug: $.slug
+        id: $.id
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
   timeout_seconds: 20.0
   max_retries: 3
   rate_limit_per_second: 0.5

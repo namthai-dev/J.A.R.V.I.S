@@ -332,6 +332,222 @@ api:
       param: filter
       template: '{base},from_publication_date:{since_date}'
       overlap_seconds: 43200
+  - name: ai_agents_works
+    method: GET
+    path: /works
+    params:
+      filter: title.search:AI agents,type:article
+      per-page: 50
+      sort: publication_date:desc
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: OPENALEX_API_KEY
+      header: Authorization
+    extract:
+      format: json
+      records_path: $.results
+      fields:
+        cited_by_count: $.cited_by_count
+        doi: $.doi
+        is_open_access: $.open_access.is_oa
+        landing_url: $.primary_location.landing_page_url
+        publication_date: $.publication_date
+        title: $.title
+        venue: $.primary_location.source.display_name
+        work_id: $.id
+        work_type: $.type
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: filter
+      template: '{base},from_publication_date:{since_date}'
+      overlap_seconds: 43200
+  - name: federated_learning_works
+    method: GET
+    path: /works
+    params:
+      filter: title.search:federated learning,type:article
+      per-page: 50
+      sort: publication_date:desc
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: OPENALEX_API_KEY
+      header: Authorization
+    extract:
+      format: json
+      records_path: $.results
+      fields:
+        cited_by_count: $.cited_by_count
+        doi: $.doi
+        is_open_access: $.open_access.is_oa
+        landing_url: $.primary_location.landing_page_url
+        publication_date: $.publication_date
+        title: $.title
+        venue: $.primary_location.source.display_name
+        work_id: $.id
+        work_type: $.type
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: filter
+      template: '{base},from_publication_date:{since_date}'
+      overlap_seconds: 43200
+  - name: graph_neural_network_works
+    method: GET
+    path: /works
+    params:
+      filter: title.search:graph neural network,type:article
+      per-page: 50
+      sort: publication_date:desc
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: OPENALEX_API_KEY
+      header: Authorization
+    extract:
+      format: json
+      records_path: $.results
+      fields:
+        cited_by_count: $.cited_by_count
+        doi: $.doi
+        is_open_access: $.open_access.is_oa
+        landing_url: $.primary_location.landing_page_url
+        publication_date: $.publication_date
+        title: $.title
+        venue: $.primary_location.source.display_name
+        work_id: $.id
+        work_type: $.type
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: filter
+      template: '{base},from_publication_date:{since_date}'
+      overlap_seconds: 43200
+  - name: explainable_ai_works
+    method: GET
+    path: /works
+    params:
+      filter: title.search:explainable artificial intelligence,type:article
+      per-page: 50
+      sort: publication_date:desc
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: OPENALEX_API_KEY
+      header: Authorization
+    extract:
+      format: json
+      records_path: $.results
+      fields:
+        cited_by_count: $.cited_by_count
+        doi: $.doi
+        is_open_access: $.open_access.is_oa
+        landing_url: $.primary_location.landing_page_url
+        publication_date: $.publication_date
+        title: $.title
+        venue: $.primary_location.source.display_name
+        work_id: $.id
+        work_type: $.type
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: filter
+      template: '{base},from_publication_date:{since_date}'
+      overlap_seconds: 43200
+  - name: nlp_works
+    method: GET
+    path: /works
+    params:
+      filter: title.search:natural language processing,type:article
+      per-page: 50
+      sort: publication_date:desc
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: OPENALEX_API_KEY
+      header: Authorization
+    extract:
+      format: json
+      records_path: $.results
+      fields:
+        cited_by_count: $.cited_by_count
+        doi: $.doi
+        is_open_access: $.open_access.is_oa
+        landing_url: $.primary_location.landing_page_url
+        publication_date: $.publication_date
+        title: $.title
+        venue: $.primary_location.source.display_name
+        work_id: $.id
+        work_type: $.type
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: filter
+      template: '{base},from_publication_date:{since_date}'
+      overlap_seconds: 43200
+  - name: speech_recognition_works
+    method: GET
+    path: /works
+    params:
+      filter: title.search:speech recognition,type:article
+      per-page: 50
+      sort: publication_date:desc
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    auth:
+      type: bearer
+      token_env: OPENALEX_API_KEY
+      header: Authorization
+    extract:
+      format: json
+      records_path: $.results
+      fields:
+        cited_by_count: $.cited_by_count
+        doi: $.doi
+        is_open_access: $.open_access.is_oa
+        landing_url: $.primary_location.landing_page_url
+        publication_date: $.publication_date
+        title: $.title
+        venue: $.primary_location.source.display_name
+        work_id: $.id
+        work_type: $.type
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: filter
+      template: '{base},from_publication_date:{since_date}'
+      overlap_seconds: 43200
   timeout_seconds: 60.0
   max_retries: 4
   rate_limit_per_second: 0.1

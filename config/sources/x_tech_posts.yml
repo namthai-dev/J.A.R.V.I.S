@@ -1,6 +1,6 @@
 id: x_tech_posts
-name: X, MarkTechPost, PapersWithCode & YouTube Tech/AI Posts (Reviews, Releases &
-  Prices)
+name: X, MarkTechPost, PapersWithCode, YouTube, CNX Software & LinuxGizmos Tech/AI/Hardware
+  Posts (Reviews, Releases & Prices)
 enabled: true
 schedule: 25 */12 * * *
 mode: api
@@ -17,7 +17,7 @@ api:
       gl: US
       hl: en-US
       q: site:x.com (smartwatch OR tablet OR "mini pc") (review OR launch OR price)
-        when:3d
+        when:1d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -32,7 +32,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 1800
   - name: x_flagship_phones_reviews
     method: GET
     path: /rss/search
@@ -41,7 +41,7 @@ api:
       gl: US
       hl: en-US
       q: site:x.com ("iPhone 17" OR "Galaxy S26" OR "Pixel 10") (review OR hands-on
-        OR price) when:3d
+        OR price) when:1d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -56,7 +56,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 1800
   - name: x_laptops_tablets_reviews
     method: GET
     path: /rss/search
@@ -65,7 +65,7 @@ api:
       gl: US
       hl: en-US
       q: site:x.com ("Framework Laptop" OR "Surface Pro" OR Chromebook) (review OR
-        launch) when:3d
+        launch) when:1d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -80,7 +80,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 1800
   - name: marktechpost_ai_news
     method: GET
     path: /rss/search
@@ -89,7 +89,7 @@ api:
       gl: US
       hl: en-US
       q: site:marktechpost.com (AI OR "machine learning" OR LLM OR agent) (release
-        OR model OR paper OR research) when:3d
+        OR model OR paper OR research) when:2d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -104,7 +104,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 1800
   - name: paperswithcode_ai_papers
     method: GET
     path: /rss/search
@@ -113,7 +113,7 @@ api:
       gl: US
       hl: en-US
       q: site:paperswithcode.com (AI OR "machine learning" OR LLM OR "computer vision")
-        (paper OR benchmark OR SOTA) when:3d
+        (paper OR benchmark OR SOTA) when:2d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -128,7 +128,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 1800
   - name: youtube_ai_tech_videos
     method: GET
     path: /rss/search
@@ -137,7 +137,7 @@ api:
       gl: US
       hl: en-US
       q: site:youtube.com (AI OR "machine learning" OR LLM) (tutorial OR review OR
-        "paper explained") when:4d
+        "paper explained") when:2d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -152,7 +152,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 1800
   - name: gsmarena_phone_reviews
     method: GET
     path: /rss/search
@@ -160,7 +160,7 @@ api:
       ceid: US:en
       gl: US
       hl: en-US
-      q: site:gsmarena.com (smartphone OR phone) (review OR launch OR hands-on) when:4d
+      q: site:gsmarena.com (smartphone OR phone) (review OR launch OR hands-on) when:1d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -175,7 +175,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 1800
   - name: theverge_tech_reviews
     method: GET
     path: /rss/search
@@ -183,8 +183,8 @@ api:
       ceid: US:en
       gl: US
       hl: en-US
-      q: site:theverge.com (smartphone OR hardware OR gadget OR AI) (review OR launch
-        OR price) when:4d
+      q: site:theverge.com (smartphone OR smartwatch OR tablet OR "mini pc") (review
+        OR hands-on) when:1d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -199,7 +199,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 1800
   - name: x_smartphone_prices_fresh
     method: GET
     path: /rss/search
@@ -207,7 +207,7 @@ api:
       ceid: US:en
       gl: US
       hl: en-US
-      q: site:x.com (iPhone OR Pixel OR Galaxy) (price OR deal OR discount) when:2d
+      q: site:x.com (iPhone OR Pixel OR Galaxy) (price OR deal OR discount) when:1d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -222,7 +222,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 1800
   - name: x_mini_pc_home_lab_fresh
     method: GET
     path: /rss/search
@@ -231,7 +231,7 @@ api:
       gl: US
       hl: en-US
       q: site:x.com ("mini pc" OR "home lab" OR homelab) (review OR launch OR price)
-        when:2d
+        when:1d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -246,7 +246,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 1800
   - name: x_smartwatch_models_fresh
     method: GET
     path: /rss/search
@@ -270,7 +270,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 1800
   - name: x_ai_agents_models_fresh
     method: GET
     path: /rss/search
@@ -294,7 +294,200 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 1800
+  - name: cnx_software_embedded_hardware
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: site:cnx-software.com (mini pc OR SBC OR "single board" OR fanless OR embedded)
+        (review OR launch OR price OR board) when:2d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: linuxgizmos_sbc_embedded_hardware
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: site:linuxgizmos.com (SBC OR "single board computer" OR "mini PC" OR embedded
+        OR SoM) (launch OR board OR review OR price) when:2d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: google_news_mini_pc_reviews
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("mini pc" OR Beelink OR Minisforum OR GMKtec OR Geekom OR Aoostar OR "small
+        form factor") (review OR launch OR price OR deal) when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: google_news_sff_hardware
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (site:notebookcheck.net OR site:tomsguide.com OR site:techradar.com OR site:9to5toys.com
+        OR site:techpowerup.com) ("mini pc" OR "mini-pc" OR "small form factor" OR
+        fanless) (review OR launch OR price) when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: google_news_handhelds_tablets
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (handheld OR "Steam Deck" OR "Legion Go" OR "ROG Ally" OR "Galaxy Tab" OR
+        "iPad") (review OR launch OR price) when:2d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: laptop_ultrabook_reviews_fresh
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (site:laptopmag.com OR site:ultrabookreview.com OR site:notebookcheck.net)
+        (laptop OR ultrabook OR Chromebook) (review OR launch OR price) when:2d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: smartwatch_wearables_reviews_fresh
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (smartwatch OR "fitness tracker" OR wearable) (review OR launch OR price)
+        when:2d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: tablet_reviews_fresh
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (site:sammobile.com OR site:9to5google.com OR site:androidpolice.com) tablet
+        (review OR launch OR price OR hands-on) when:2d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5

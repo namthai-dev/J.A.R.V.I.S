@@ -1,7 +1,7 @@
 id: cleantechnica_climate_news
 name: CleanTechnica Climate & Clean Energy News
 enabled: true
-schedule: 40 */12 * * *
+schedule: 20 6 * * *
 mode: api
 dedupe_fields:
 - url
@@ -12,8 +12,10 @@ api:
     method: GET
     path: /wp-json/wp/v2/posts
     params:
-      per_page: 100
       _fields: id,date,link,title,excerpt,guid
+      order: desc
+      orderby: date
+      per_page: 50
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -30,12 +32,12 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 1
+      max_pages: 3
       stop_on_empty: true
     incremental:
       param: after
       template: '{since_iso}'
-      overlap_seconds: 43200
+      overlap_seconds: 900
   timeout_seconds: 20.0
   max_retries: 3
   rate_limit_per_second: 1.0

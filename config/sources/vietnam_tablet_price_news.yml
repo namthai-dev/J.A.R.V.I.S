@@ -216,6 +216,52 @@ api:
       param: q
       template: '{base} after:{since_date}'
       overlap_seconds: 172800
+  - name: tablets_vietnam_promotions_vi
+    method: GET
+    path: /rss/search
+    params:
+      q: '"máy tính bảng" giá OR giảm giá OR khuyến mãi'
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
+  - name: other_tablet_models_vi
+    method: GET
+    path: /rss/search
+    params:
+      q: '"Lenovo Tab" giá OR "HONOR Pad" giá OR "Redmi Pad 2" giá OR "iPad A16" giá'
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 172800
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5

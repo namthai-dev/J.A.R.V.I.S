@@ -1,108 +1,159 @@
 id: liliputing_mini_pc_news
 name: Liliputing Mini PC, Small Laptop & Tablet News
 enabled: true
-schedule: 45 */12 * * *
+schedule: 45 5 * * *
 mode: api
 dedupe_fields:
 - url
 api:
   base_url: https://liliputing.com
   endpoints:
-  - name: feed
+  - name: main_feed
     method: GET
     path: /feed/
     params: {}
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
-  - name: beelink_mini_pc_search_feed
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 4
+      stop_on_empty: true
+  - name: search_mini_pc
     method: GET
     path: /feed/
     params:
-      s: Beelink mini PC
+      s: mini pc
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
-  - name: minisforum_mini_pc_search_feed
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 3
+      stop_on_empty: true
+  - name: search_laptop_tablet
     method: GET
     path: /feed/
     params:
-      s: Minisforum mini PC
+      s: laptop tablet review
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
-  - name: gmktec_mini_pc_search_feed
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 3
+      stop_on_empty: true
+  - name: search_handheld_gaming
     method: GET
     path: /feed/
     params:
-      s: GMKtec mini PC
+      s: handheld gaming PC
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
-  - name: nuc_mini_pc_search_feed
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+  - name: search_single_board_computer
     method: GET
     path: /feed/
     params:
-      s: NUC mini PC review
+      s: single board computer
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
-  - name: ayaneo_mini_pc_search_feed
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+  - name: search_chromebook
     method: GET
     path: /feed/
     params:
-      s: Ayaneo mini PC
+      s: chromebook
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+  - name: search_small_form_factor
+    method: GET
+    path: /feed/
+    params:
+      s: small form factor
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
         guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
   timeout_seconds: 20.0
   max_retries: 3
   rate_limit_per_second: 0.5
