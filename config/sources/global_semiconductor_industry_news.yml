@@ -177,6 +177,175 @@ api:
       param: q
       template: '{base} after:{since_date}'
       overlap_seconds: 3600
+  - name: emerging_chip_tech
+    method: GET
+    path: /rss/search
+    params:
+      q: ("silicon photonics" OR "chiplet" OR "RISC-V" OR "GaN" OR "SiC" OR "power
+        semiconductor") (funding OR production OR expansion OR launch) when:7d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: global_fab_expansion
+    method: GET
+    path: /rss/search
+    params:
+      q: (India OR Japan OR "South Korea" OR Malaysia OR Singapore OR Europe) (semiconductor
+        OR fab OR "chip plant" OR "assembly test") (investment OR subsidy OR "new
+        plant") when:7d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: memory_pricing_cycle
+    method: GET
+    path: /rss/search
+    params:
+      q: (DRAM OR NAND OR HBM OR "memory chip") (price OR pricing OR contract OR shortage
+        OR oversupply OR inventory) when:7d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: chip_policy_tariffs
+    method: GET
+    path: /rss/search
+    params:
+      q: (semiconductor OR chip) (tariffs OR "export ban" OR "export controls" OR
+        antitrust OR subsidy OR "CHIPS Act" OR sanctions) when:7d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: semiconductor_workforce_talent
+    method: GET
+    path: /rss/search
+    params:
+      q: ("chip workforce" OR "semiconductor talent" OR "semiconductor jobs" OR "semiconductor
+        education" OR "chip engineer") when:14d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: korea_semiconductor_industry
+    method: GET
+    path: /rss/search
+    params:
+      q: (반도체 OR 파운드리 OR HBM OR "SK하이닉스" OR 삼성전자) (투자 OR 공장 OR 생산 OR 수출 OR 실적 OR 인력)
+        when:7d
+      hl: ko
+      gl: KR
+      ceid: KR:ko
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: vietnam_semiconductor_vi_news
+    method: GET
+    path: /rss/search
+    params:
+      q: (bán dẫn OR "nhà máy chip" OR "thiết kế chip" OR "đóng gói") (đầu tư OR nhà
+        máy OR sản xuất OR đào tạo OR "trung tâm" OR hợp tác) when:14d
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5

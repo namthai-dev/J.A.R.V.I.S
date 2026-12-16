@@ -125,3 +125,7 @@ def test_streamlit_app_switches_between_english_and_vietnamese(
     language_select = next(box for box in at.selectbox if box.key == "jv_lang")
     assert language_select.label == "Ngôn ngữ"
     assert any("Làm mới dữ liệu" in button.label for button in at.button)
+
+    at.radio(key="jv_view").set_value("Ask").run()
+    assert not at.exception
+    assert any("Hỏi dữ liệu đã thu thập" in block.value for block in at.markdown)

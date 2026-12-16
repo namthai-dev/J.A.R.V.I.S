@@ -16,6 +16,7 @@ from jarvis.paths import resolve_config_dir, resolve_data_dir
 from jarvis.pipeline.store import StoreError
 from jarvis.runs import RunNotFoundError
 from jarvis.web.data import (
+    ask_crawled_data,
     flatten_records,
     generate_daily_insight,
     get_cycle_detail,
@@ -509,6 +510,7 @@ REASON_KEYS = {
 VIEW_KEYS = {
     "Overview": "view.overview",
     "Chat": "view.chat",
+    "Ask": "view.ask",
     "Records": "view.records",
     "Crawls": "view.crawls",
     "Brain": "view.brain",
@@ -574,6 +576,15 @@ CHAT_COLUMN_KEYS = {
     "status": "col.status",
     "sources_added": "col.sources_added",
     "summary": "col.summary",
+}
+ASK_EVIDENCE_COLUMN_KEYS = {
+    "source_name": "col.source_name",
+    "title": "col.title",
+    "url": "col.url",
+    "published_at": "col.published_at",
+    "collected_at": "col.collected_at",
+    "snippet": "col.snippet",
+    "score": "col.score",
 }
 
 
@@ -1800,6 +1811,144 @@ def render_sources(
         st.code(logs.get("brain") or t("sources.logs.no_brain"), language="json")
 
 
+def render_ask(config_dir: Path, data_dir: Path) -> None:
+    section_head(t("ask.section.title"), t("ask.section.desc"))
+    history = st.session_state.setdefault("jv_ask_history", [])
+    if not history:
+        st.markdown(
+            f'<div class="jv-empty">{esc(t("ask.empty"))}</div>',
+            unsafe_allow_html=True,
+        )
+    for index, message in enumerate(history):
+        role = str(message.get("role") or "assistant")
+        with st.chat_message(role):
+            if role == "user":
+                st.markdown(str(message.get("content") or ""))
+                continue
+            if message.get("error"):
+                st.error(str(message.get("content") or t("ask.error", error="")))
+                continue
+            st.markdown(str(message.get("answer") or ""))
+            matched = int(message.get("matched_records") or 0)
+            total = int(message.get("total_records") or 0)
+            coverage = round(float(message.get("token_coverage") or 0.0) * 100)
+            st.caption(
+                t(
+                    "ask.match_stats",
+                    matched=fmt_int(matched),
+                    total=fmt_int(total),
+                    coverage=coverage,
+                )
+            )
+            records = message.get("records") or []
+            if records:
+                with st.expander(t("ask.evidence", count=len(records)), expanded=False):
+                    rows = [
+                        {
+                            "source_name": record.get("source_name")
+                            or record.get("source_id"),
+                            "title": record.get("title"),
+                            "url": record.get("url"),
+                            "published_at": record.get("published_at"),
+                            "collected_at": record.get("collected_at"),
+                            "snippet": record.get("snippet"),
+                            "score": record.get("score"),
+                        }
+                        for record in records
+                    ]
+                    frame = localize_columns(pd.DataFrame(rows), ASK_EVIDENCE_COLUMN_KEYS)
+                    st.dataframe(frame, width="stretch", hide_index=True)
+            if message.get("insufficient"):
+                st.markdown(
+                    f'<div class="jv-list-sub" style="margin:.4rem 0 .3rem">'
+                    f'{esc(t("ask.insufficient"))}</div>',
+                    unsafe_allow_html=True,
+                )
+                crawl_request = message.get("crawl_request")
+                submitted = False
+                if isinstance(crawl_request, dict):
+                    request_id = crawl_request.get("id")
+                    if request_id:
+                        latest_request = get_investigation_request(data_dir, str(request_id))
+                        if latest_request is not None:
+                            crawl_request = latest_request
+                            message["crawl_request"] = latest_request
+                    request_status = str(crawl_request.get("status") or "queued")
+                    if request_status == "failed":
+                        st.warning(
+                            t(
+                                "ask.crawl_failed",
+                                error=crawl_request.get("error")
+                                or status_label(request_status),
+                            )
+                        )
+                    else:
+                        st.success(
+                            t(
+                                "ask.crawl_submitted",
+                                id=crawl_request.get("id") or "—",
+                                status=status_label(request_status),
+                            )
+                        )
+                        submitted = True
+                if not submitted:
+                    if st.button(
+                        t("ask.crawl_more"),
+                        key=f"jv_ask_crawl_{index}",
+                        width="stretch",
+                    ):
+                        question = str(message.get("question") or "")
+                        try:
+                            request_record = submit_investigation_request(
+                                data_dir, question
+                            )
+                        except Exception as exc:
+                            request_record = {
+                                "status": "failed",
+                                "error": f"{type(exc).__name__}: {exc}",
+                            }
+                        message["crawl_request"] = request_record
+                        st.rerun()
+
+    prompt = st.chat_input(t("ask.input.placeholder"), key="jv_ask_prompt")
+    if prompt is not None:
+        cleaned = str(prompt).strip()
+        if cleaned:
+            history.append({"role": "user", "content": cleaned})
+            with st.spinner(t("ask.spinner")):
+                try:
+                    result = ask_crawled_data(
+                        config_dir,
+                        data_dir,
+                        cleaned,
+                        language=current_language(),
+                    )
+                    history.append(
+                        {
+                            "role": "assistant",
+                            "question": result.get("question") or cleaned,
+                            "answer": result.get("answer") or "",
+                            "records": result.get("records") or [],
+                            "insufficient": bool(result.get("insufficient")),
+                            "matched_records": result.get("matched_records", 0),
+                            "total_records": result.get("total_records", 0),
+                            "token_coverage": result.get("token_coverage", 0.0),
+                        }
+                    )
+                except Exception as exc:
+                    history.append(
+                        {
+                            "role": "assistant",
+                            "error": True,
+                            "content": t(
+                                "ask.error",
+                                error=f"{type(exc).__name__}: {exc}",
+                            ),
+                        }
+                    )
+            st.rerun()
+
+
 def main() -> None:
     if "jv_lang" not in st.session_state:
         st.session_state["jv_lang"] = DEFAULT_LANGUAGE
@@ -1830,6 +1979,8 @@ def main() -> None:
         render_overview(dashboard, settings, config_dir, data_dir)
     elif view == "Chat":
         render_chat(data_dir)
+    elif view == "Ask":
+        render_ask(config_dir, data_dir)
     elif view == "Records":
         render_records(dashboard, data_dir)
     elif view == "Crawls":

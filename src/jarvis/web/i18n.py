@@ -20,6 +20,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "sidebar.view": "View",
         "view.overview": "Overview",
         "view.chat": "Chat",
+        "view.ask": "Ask data",
         "view.records": "Records",
         "view.crawls": "Crawls",
         "view.brain": "Brain",
@@ -211,6 +212,33 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "brain.turn_line": "**Turn {index}** — calls: {calls}",
         "brain.turn_none": "none",
         "brain.raw_events": "Raw audit events",
+        # Ask data (grounded Q&A)
+        "ask.section.title": "Ask the crawled data",
+        "ask.section.desc": (
+            "Answer questions from records already crawled; when evidence is thin, "
+            "offer to trigger the brain to crawl more"
+        ),
+        "ask.empty": (
+            "Ask a question about the data already crawled — answers are grounded in "
+            "stored records with evidence and links. If coverage is thin, you can ask "
+            "the brain to crawl more data about your question. Examples: “latest Mini PC "
+            "reviews”, “Vietnam semiconductor investment news”, or “which companies are "
+            "hiring in Vietnam?”"
+        ),
+        "ask.input.placeholder": "Ask a question about the crawled data…",
+        "ask.spinner": "Searching crawled data and drafting an answer…",
+        "ask.error": "Could not answer from crawled data: {error}",
+        "ask.evidence": "Evidence from crawled data ({count} records)",
+        "ask.insufficient": "Not much relevant information was found in the crawled data.",
+        "ask.crawl_more": "Ask brain to crawl more data about this question",
+        "ask.crawl_submitted": (
+            "Crawl request submitted to the brain (request {id}, status: {status}). "
+            "It will look for new public sources and start crawling."
+        ),
+        "ask.crawl_failed": "Could not start crawling: {error}",
+        "ask.match_stats": (
+            "{matched} matching records of {total} crawled · question-term coverage {coverage}%"
+        ),
         # Chat
         "chat.section.title": "Investigate with J.A.R.V.I.S.",
         "chat.section.desc": (
@@ -325,6 +353,8 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "col.company": "company",
         "col.salary": "salary",
         "col.job_type": "job_type",
+        "col.source_name": "source_name",
+        "col.snippet": "snippet",
         # Main / errors
         "main.sources_error": "Source configs could not be loaded",
         "main.spinner": "Reading observatory state…",
@@ -339,6 +369,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "sidebar.view": "Màn hình",
         "view.overview": "Tổng quan",
         "view.chat": "Trò chuyện",
+        "view.ask": "Hỏi dữ liệu",
         "view.records": "Bản ghi",
         "view.crawls": "Thu thập",
         "view.brain": "Bộ não",
@@ -534,6 +565,32 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "brain.turn_line": "**Lượt {index}** — gọi: {calls}",
         "brain.turn_none": "không có",
         "brain.raw_events": "Sự kiện kiểm toán thô",
+        # Ask data (grounded Q&A)
+        "ask.section.title": "Hỏi dữ liệu đã thu thập",
+        "ask.section.desc": (
+            "Trả lời câu hỏi từ các bản ghi đã thu thập; khi dẫn chứng còn mỏng, có tùy chọn "
+            "yêu cầu bộ não thu thập thêm dữ liệu"
+        ),
+        "ask.empty": (
+            "Đặt câu hỏi về dữ liệu đã thu thập — câu trả lời dựa trên các bản ghi trong kho "
+            "kèm dẫn chứng và liên kết. Nếu dữ liệu còn ít, bạn có thể yêu cầu bộ não thu thập "
+            "thêm về câu hỏi của mình. Ví dụ: “đánh giá Mini PC mới nhất”, “tin đầu tư bán dẫn "
+            "Việt Nam” hoặc “công ty nào đang tuyển dụng tại Việt Nam?”"
+        ),
+        "ask.input.placeholder": "Đặt câu hỏi về dữ liệu đã thu thập…",
+        "ask.spinner": "Đang tìm trong dữ liệu đã thu thập và soạn câu trả lời…",
+        "ask.error": "Không thể trả lời từ dữ liệu đã thu thập: {error}",
+        "ask.evidence": "Dẫn chứng từ dữ liệu đã thu thập ({count} bản ghi)",
+        "ask.insufficient": "Không tìm thấy nhiều thông tin liên quan trong dữ liệu đã thu thập.",
+        "ask.crawl_more": "Yêu cầu bộ não thu thập thêm dữ liệu về câu hỏi này",
+        "ask.crawl_submitted": (
+            "Đã gửi yêu cầu thu thập tới bộ não (yêu cầu {id}, trạng thái: {status}). "
+            "Bộ não sẽ tìm nguồn công khai mới và bắt đầu thu thập."
+        ),
+        "ask.crawl_failed": "Không thể bắt đầu thu thập: {error}",
+        "ask.match_stats": (
+            "{matched} bản ghi khớp trong {total} bản ghi đã thu thập · độ phủ từ khóa {coverage}%"
+        ),
         # Chat
         "chat.section.title": "Điều tra cùng J.A.R.V.I.S.",
         "chat.section.desc": (
@@ -648,6 +705,8 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "col.company": "công ty",
         "col.salary": "mức lương",
         "col.job_type": "loại công việc",
+        "col.source_name": "nguồn dữ liệu",
+        "col.snippet": "trích đoạn",
         # Main / errors
         "main.sources_error": "Không thể tải cấu hình nguồn",
         "main.spinner": "Đang đọc trạng thái đài quan sát…",

@@ -18,6 +18,7 @@ from jarvis.ipc import IPCError
 from jarvis.ipc import request as ipc_request
 from jarvis.paths import brain_events_socket
 from jarvis.pipeline.store import FilesystemStore
+from jarvis.qa import answer_question_sync
 from jarvis.runs import RunStore
 
 SOURCE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
@@ -406,4 +407,23 @@ def generate_daily_insight(
         llm=llm,
         env=env,
         language=language,
+    )
+
+
+def ask_crawled_data(
+    config_dir: Path,
+    data_dir: Path,
+    question: str,
+    *,
+    language: str = "en",
+    llm: LLMClient | None = None,
+    env: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    return answer_question_sync(
+        Path(config_dir),
+        Path(data_dir),
+        question,
+        language=language,
+        llm=llm,
+        env=env,
     )
