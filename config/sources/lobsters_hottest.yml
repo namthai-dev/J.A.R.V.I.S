@@ -3,7 +3,7 @@ name: Lobsters Newest, ML, AI, Security, Programming, Rust, Linux, Go, Databases
   Web, Python, JavaScript, Hardware, Networking, Math, Compsci, Formal Methods, FreeBSD,
   Performance, Graphics, C & Unix Stories
 enabled: true
-schedule: 30 6,18 * * *
+schedule: 30 6 * * *
 mode: api
 dedupe_fields:
 - story_id
@@ -27,11 +27,23 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 3
-      stop_on_empty: true
+  - name: hottest
+    method: GET
+    path: /hottest.json
+    params: {}
+    headers: {}
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
   - name: tag_ai
     method: GET
     path: /t/ai.json
@@ -49,11 +61,6 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
   - name: tag_security
     method: GET
     path: /t/security.json
@@ -71,11 +78,6 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
   - name: tag_programming
     method: GET
     path: /t/programming.json
@@ -93,187 +95,6 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-  - name: tag_rust
-    method: GET
-    path: /t/rust.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-  - name: tag_linux
-    method: GET
-    path: /t/linux.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-  - name: tag_go
-    method: GET
-    path: /t/go.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-  - name: tag_databases
-    method: GET
-    path: /t/databases.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-  - name: tag_hardware
-    method: GET
-    path: /t/hardware.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-  - name: tag_networking
-    method: GET
-    path: /t/networking.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-  - name: tag_python
-    method: GET
-    path: /t/python.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-  - name: tag_javascript
-    method: GET
-    path: /t/javascript.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
   - name: tag_ml
     method: GET
     path: /t/ml.json
@@ -291,11 +112,91 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
+  - name: tag_rust
+    method: GET
+    path: /t/rust.json
+    params: {}
+    headers: {}
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+  - name: tag_linux
+    method: GET
+    path: /t/linux.json
+    params: {}
+    headers: {}
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+  - name: tag_go
+    method: GET
+    path: /t/go.json
+    params: {}
+    headers: {}
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+  - name: tag_python
+    method: GET
+    path: /t/python.json
+    params: {}
+    headers: {}
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+  - name: tag_databases
+    method: GET
+    path: /t/databases.json
+    params: {}
+    headers: {}
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
   - name: tag_web
     method: GET
     path: /t/web.json
@@ -313,14 +214,9 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-  - name: tag_math
+  - name: tag_hardware
     method: GET
-    path: /t/math.json
+    path: /t/hardware.json
     params: {}
     headers: {}
     extract:
@@ -335,11 +231,23 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
+  - name: tag_networking
+    method: GET
+    path: /t/networking.json
+    params: {}
+    headers: {}
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
   - name: tag_compsci
     method: GET
     path: /t/compsci.json
@@ -357,11 +265,6 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
   - name: tag_graphics
     method: GET
     path: /t/graphics.json
@@ -379,14 +282,9 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-  - name: tag_freebsd
+  - name: tag_reversing
     method: GET
-    path: /t/freebsd.json
+    path: /t/reversing.json
     params: {}
     headers: {}
     extract:
@@ -401,165 +299,6 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-  - name: tag_performance
-    method: GET
-    path: /t/performance.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        url: $.url
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-  - name: tag_osdev
-    method: GET
-    path: /t/osdev.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-  - name: tag_c
-    method: GET
-    path: /t/c.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-  - name: tag_android
-    method: GET
-    path: /t/android.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 2
-      stop_on_empty: true
-  - name: tag_cryptography
-    method: GET
-    path: /t/cryptography.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-  - name: tag_wasm
-    method: GET
-    path: /t/wasm.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-  - name: tag_unix
-    method: GET
-    path: /t/unix.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
   timeout_seconds: 20.0
   max_retries: 3
   rate_limit_per_second: 1.0

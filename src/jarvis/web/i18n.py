@@ -126,6 +126,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "overview.brain.no_summary": "No final summary (cycle skipped or truncated).",
         "overview.brain.empty": "No brain cycles recorded yet.",
         "overview.active_model": "Active model: {model}",
+        "model.auto": "auto (best free model from OpenCode Go)",
         "overview.fallback": " · fallback: {models}",
         # Records
         "records.section.title": "Records explorer",
@@ -476,6 +477,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "overview.brain.no_summary": "Không có tóm tắt cuối (chu kỳ bị bỏ qua hoặc bị cắt ngắn).",
         "overview.brain.empty": "Chưa có chu kỳ bộ não nào được ghi nhận.",
         "overview.active_model": "Mô hình đang dùng: {model}",
+        "model.auto": "tự động (mô hình miễn phí tốt nhất từ OpenCode Go)",
         "overview.fallback": " · dự phòng: {models}",
         # Records
         "records.section.title": "Khám phá bản ghi",

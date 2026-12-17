@@ -8,126 +8,86 @@ dedupe_fields:
 api:
   base_url: https://e.vnexpress.net
   endpoints:
-  - name: business
-    method: GET
-    path: /rss/business.rss
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-  - name: sports
-    method: GET
-    path: /rss/sports.rss
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-  - name: travel
-    method: GET
-    path: /rss/travel.rss
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-  - name: world
-    method: GET
-    path: /rss/world.rss
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-  - name: life
-    method: GET
-    path: /rss/life.rss
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
   - name: tech
     method: GET
     path: /rss/tech.rss
     params: {}
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
+      records_path: $
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
-  - name: opinion
+        title: title
+        url: link
+  - name: business
     method: GET
-    path: /rss/opinion.rss
+    path: /rss/business.rss
     params: {}
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
+      records_path: $
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
   - name: news
     method: GET
     path: /rss/news.rss
     params: {}
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
+      records_path: $
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
+        title: title
+        url: link
+  - name: world
+    method: GET
+    path: /rss/world.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      records_path: $
+      fields:
         guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: life
+    method: GET
+    path: /rss/life.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      records_path: $
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
   timeout_seconds: 20.0
   max_retries: 3
   rate_limit_per_second: 1.0

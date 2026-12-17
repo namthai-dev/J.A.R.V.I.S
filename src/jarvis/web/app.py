@@ -600,6 +600,14 @@ def t(key: str, *, default: str | None = None, **params: Any) -> str:
     return translate(current_language(), key, default=default, **params)
 
 
+def configured_model_label(settings: Any) -> str:
+    brain = getattr(settings, "brain", None)
+    model = str(getattr(brain, "model", "") or "").strip()
+    if not model or model.lower() == "auto":
+        return t("model.auto")
+    return model
+
+
 def health_label(health: str | None, *, lang: str | None = None) -> str:
     if not health:
         return "—"
@@ -1174,7 +1182,7 @@ def render_overview(
             st.markdown(
                 f'<div class="jv-tags">{tags}</div>'
                 f'<div class="jv-list-sub" style="margin-top:.45rem">'
-                f'{esc(t("overview.active_model", model=settings.brain.model))}'
+                f'{esc(t("overview.active_model", model=configured_model_label(settings)))}'
                 + (
                     esc(t("overview.fallback", models=", ".join(settings.brain.fallback_models)))
                     if settings.brain.fallback_models
@@ -1467,7 +1475,7 @@ def render_brain(dashboard: dict[str, Any], data_dir: Path, settings: Any) -> No
         tags = "".join(f'<span class="jv-tag">{esc(topic)}</span>' for topic in topics)
         st.markdown(
             f'<div class="jv-list-sub" style="margin:.7rem 0 .2rem">'
-            f'{esc(t("brain.model_line", model=settings.brain.model))}'
+            f'{esc(t("brain.model_line", model=configured_model_label(settings)))}'
             + (
                 esc(t("brain.fallback", models=", ".join(settings.brain.fallback_models)))
                 if settings.brain.fallback_models

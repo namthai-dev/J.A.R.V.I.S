@@ -1,13 +1,17 @@
 from types import SimpleNamespace
 
+import httpx
 import pytest
+import respx
 
 from jarvis.brain.client import (
+    AUTO_MODEL,
     ChatResponse,
     LLMClient,
     LLMConfigError,
     ToolCall,
     create_llm_client,
+    select_free_models,
 )
 from jarvis.config.schemas import BrainSettings
 
@@ -196,3 +200,367 @@ def test_fallback_models_validation():
         BrainSettings.model_validate({"fallback_models": [""]})
     with pytest.raises(ValueError):
         BrainSettings.model_validate({"fallback_models": ["m", "m"]})
+
+
+FREE_MODELS_PAYLOAD = {
+    "data": [
+        {
+            "id": "paid-model",
+            "type": "chat",
+            "recommended_api": "chat-completions",
+            "api": {"chat-completions": {}},
+            "cost": {"text": {"input": {"price": 1}, "output": {"price": 2}}},
+            "capabilities": {"tools": {"supported": True}},
+        },
+        {
+            "id": "responses-only-free",
+            "type": "chat",
+            "recommended_api": "responses",
+            "api": {"responses": {}},
+            "cost": {"text": {"input": {"price": 0}, "output": {"price": 0}}},
+            "capabilities": {"tools": {"supported": True}},
+        },
+        {
+            "id": "free-best",
+            "type": "chat",
+            "recommended_api": "chat-completions",
+            "api": {"chat-completions": {}},
+            "cost": {"text": {"input": {"price": 0}, "output": {"price": 0}}},
+            "capabilities": {
+                "tools": {"supported": True},
+                "reasoning": {"supported": True},
+            },
+            "limit": {"context": 1000000, "output": 100000},
+            "release_date": "2026-12-01",
+            "last_updated": "2026-12-01",
+            "go": {"limited_regions": False, "featured": False},
+        },
+        {
+            "id": "free-second",
+            "type": "chat",
+            "recommended_api": "chat-completions",
+            "api": {"chat-completions": {}},
+            "cost": {"text": {"input": {"price": 0}, "output": {"price": 0}}},
+            "capabilities": {"tools": {"supported": True}},
+            "limit": {"context": 2000000, "output": 100000},
+            "release_date": "2026-12-05",
+            "last_updated": "2026-12-05",
+            "go": {"limited_regions": True},
+        },
+        {
+            "id": "free-beta",
+            "type": "chat",
+            "status": "beta",
+            "recommended_api": "chat-completions",
+            "api": {"chat-completions": {}},
+            "cost": {"text": {"input": {"price": 0}, "output": {"price": 0}}},
+            "capabilities": {"tools": {"supported": True}},
+            "limit": {"context": 500000, "output": 50000},
+            "release_date": "2026-12-06",
+            "last_updated": "2026-12-06",
+            "go": {"limited_regions": False},
+        },
+        {
+            "id": "free-no-tools",
+            "type": "chat",
+            "recommended_api": "chat-completions",
+            "api": {"chat-completions": {}},
+            "cost": {"text": {"input": {"price": 0}, "output": {"price": 0}}},
+            "capabilities": {},
+            "limit": {"context": 9000000, "output": 900000},
+            "release_date": "2026-12-10",
+            "last_updated": "2026-12-10",
+        },
+        {
+            "id": "free-embedding",
+            "type": "embedding",
+            "cost": {"text": {"input": {"price": 0}, "output": {"price": 0}}},
+        },
+    ]
+}
+
+
+def test_select_free_models_filters_and_ranks_candidates():
+    assert select_free_models(FREE_MODELS_PAYLOAD) == [
+        "free-best",
+        "responses-only-free",
+        "free-second",
+        "free-beta",
+        "free-no-tools",
+    ]
+    assert select_free_models({"data": []}) == []
+    assert select_free_models([]) == []
+
+
+def test_create_llm_client_defaults_to_auto_free_models():
+    client = create_llm_client(BrainSettings(), env={"OPENCODE_API_KEY": "secret"})
+    assert client.model == AUTO_MODEL
+    assert client.auto_free_models is True
+    assert client.models == []
+
+
+@respx.mock
+async def test_auto_mode_discovers_falls_back_and_cools_down_failed_model():
+    route = respx.get("https://api.example.com/v1/models").mock(
+        return_value=httpx.Response(200, json=FREE_MODELS_PAYLOAD)
+    )
+    sdk = ModelAwareSDK(
+        {
+            "free-best": RuntimeError("rate limited"),
+            "free-second": sdk_response(content="backup answer"),
+        }
+    )
+    client = LLMClient(
+        model="auto",
+        base_url="https://api.example.com/v1",
+        api_key="secret",
+        sdk_client=sdk,
+        model_failure_cooldown_seconds=60,
+    )
+    response = await client.chat([{"role": "user", "content": "hi"}])
+    assert response.content == "backup answer"
+    assert client.last_model_used == "free-second"
+    assert [call["model"] for call in sdk.calls] == ["free-best", "free-second"]
+    assert route.calls[0].request.headers["authorization"] == "Bearer secret"
+
+    second = await client.chat([{"role": "user", "content": "again"}])
+    assert second.content == "backup answer"
+    assert route.call_count == 1
+    assert [call["model"] for call in sdk.calls] == [
+        "free-best",
+        "free-second",
+        "free-second",
+    ]
+
+
+@respx.mock
+async def test_auto_mode_tries_all_free_models_and_refreshes_list_once():
+    payload = {
+        "data": [model for model in FREE_MODELS_PAYLOAD["data"] if model["id"].startswith("free-")]
+    }
+    route = respx.get("https://api.example.com/v1/models").mock(
+        return_value=httpx.Response(200, json=payload)
+    )
+    sdk = ModelAwareSDK(
+        {
+            "free-best": RuntimeError("best failed"),
+            "free-second": RuntimeError("second failed"),
+            "free-beta": RuntimeError("beta failed"),
+            "free-no-tools": RuntimeError("no tools failed"),
+        }
+    )
+    client = LLMClient(
+        model="auto",
+        base_url="https://api.example.com/v1",
+        api_key="secret",
+        sdk_client=sdk,
+    )
+    with pytest.raises(RuntimeError, match="no tools failed"):
+        await client.chat([{"role": "user", "content": "hi"}])
+    assert route.call_count == 2
+    assert [call["model"] for call in sdk.calls] == [
+        "free-best",
+        "free-second",
+        "free-beta",
+        "free-no-tools",
+    ]
+
+
+@respx.mock
+async def test_auto_mode_raises_config_error_when_discovery_fails():
+    respx.get("https://api.example.com/v1/models").mock(
+        return_value=httpx.Response(503, text="unavailable")
+    )
+    client = LLMClient(
+        model="auto",
+        base_url="https://api.example.com/v1",
+        api_key="secret",
+        sdk_client=FakeSDK(sdk_response(content="x")),
+    )
+    with pytest.raises(LLMConfigError, match="failed to fetch free models"):
+        await client.chat([{"role": "user", "content": "hi"}])
+
+
+@respx.mock
+async def test_auto_mode_raises_when_no_free_models_available():
+    respx.get("https://api.example.com/v1/models").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "data": [
+                    {
+                        "id": "paid",
+                        "type": "chat",
+                        "api": {"chat-completions": {}},
+                        "cost": {"text": {"input": {"price": 1}, "output": {"price": 1}}},
+                    }
+                ]
+            },
+        )
+    )
+    client = LLMClient(
+        model="auto",
+        base_url="https://api.example.com/v1",
+        api_key="secret",
+        sdk_client=FakeSDK(sdk_response(content="x")),
+    )
+    with pytest.raises(LLMConfigError, match="no usable free models"):
+        await client.chat([{"role": "user", "content": "hi"}])
+
+
+class FakeResponsesSDK:
+    def __init__(self, responses):
+        self._responses = list(responses)
+        self.calls = []
+        self.responses = SimpleNamespace(create=self._create)
+
+    async def _create(self, **kwargs):
+        self.calls.append(kwargs)
+        behavior = self._responses.pop(0)
+        if isinstance(behavior, Exception):
+            raise behavior
+        return behavior
+
+
+def responses_message(text):
+    item = SimpleNamespace(
+        type="message",
+        content=[SimpleNamespace(text=text)],
+    )
+    return SimpleNamespace(output=[item], output_text=text)
+
+
+RESPONSES_FREE_PAYLOAD = {
+    "data": [
+        {
+            "id": "free-responses",
+            "type": "chat",
+            "recommended_api": "responses",
+            "api": {"responses": {}},
+            "cost": {"text": {"input": {"price": 0}, "output": {"price": 0}}},
+            "capabilities": {
+                "tools": {"supported": True},
+                "reasoning": {"supported": True},
+            },
+            "go": {"training": False, "limited_regions": False, "featured": True},
+            "release_date": "2026-12-06",
+            "last_updated": "2026-12-06",
+        }
+    ]
+}
+
+
+@respx.mock
+async def test_auto_mode_supports_responses_api_free_models():
+    respx.get("https://api.example.com/v1/models").mock(
+        return_value=httpx.Response(200, json=RESPONSES_FREE_PAYLOAD)
+    )
+    sdk = FakeResponsesSDK([responses_message("responses answer")])
+    client = LLMClient(
+        model="auto",
+        base_url="https://api.example.com/v1",
+        api_key="secret",
+        sdk_client=sdk,
+    )
+    tools = [
+        {
+            "type": "function",
+            "function": {
+                "name": "calc_add",
+                "description": "Add two integers",
+                "parameters": {
+                    "type": "object",
+                    "properties": {"a": {"type": "integer"}},
+                    "required": ["a"],
+                },
+            },
+        }
+    ]
+    response = await client.chat(
+        [
+            {"role": "system", "content": "You are helpful."},
+            {"role": "user", "content": "hello"},
+        ],
+        tools=tools,
+    )
+    assert response == ChatResponse(content="responses answer", tool_calls=[])
+    assert client.last_model_used == "free-responses"
+    call = sdk.calls[0]
+    assert call["model"] == "free-responses"
+    assert call["instructions"] == "You are helpful."
+    assert call["input"] == [{"role": "user", "content": "hello"}]
+    assert call["tools"] == [
+        {
+            "type": "function",
+            "name": "calc_add",
+            "description": "Add two integers",
+            "parameters": {
+                "type": "object",
+                "properties": {"a": {"type": "integer"}},
+                "required": ["a"],
+            },
+        }
+    ]
+    assert call["tool_choice"] == "auto"
+
+
+@respx.mock
+async def test_responses_api_function_call_roundtrip():
+    respx.get("https://api.example.com/v1/models").mock(
+        return_value=httpx.Response(200, json=RESPONSES_FREE_PAYLOAD)
+    )
+    function_call = SimpleNamespace(
+        type="function_call",
+        call_id="call_123",
+        name="calc_add",
+        arguments='{"a": 2, "b": 3}',
+    )
+    first = SimpleNamespace(output=[function_call], output_text="")
+    sdk = FakeResponsesSDK([first, responses_message("2 + 3 = 5")])
+    client = LLMClient(
+        model="auto",
+        base_url="https://api.example.com/v1",
+        api_key="secret",
+        sdk_client=sdk,
+    )
+    response = await client.chat([{"role": "user", "content": "add 2 and 3"}])
+    assert response.content is None
+    assert response.tool_calls == [
+        ToolCall(
+            id="call_123",
+            name="calc_add",
+            arguments={"a": 2, "b": 3},
+            raw_arguments='{"a": 2, "b": 3}',
+            parse_error=None,
+        )
+    ]
+    followup = await client.chat(
+        [
+            {"role": "user", "content": "add 2 and 3"},
+            {
+                "role": "assistant",
+                "content": None,
+                "tool_calls": [
+                    {
+                        "id": "call_123",
+                        "type": "function",
+                        "function": {"name": "calc_add", "arguments": '{"a": 2, "b": 3}'},
+                    }
+                ],
+            },
+            {"role": "tool", "tool_call_id": "call_123", "content": '{"result": 5}'},
+        ]
+    )
+    assert followup.content == "2 + 3 = 5"
+    second_input = sdk.calls[1]["input"]
+    assert {
+        "type": "function_call",
+        "call_id": "call_123",
+        "name": "calc_add",
+        "arguments": '{"a": 2, "b": 3}',
+    } in second_input
+    assert {
+        "type": "function_call_output",
+        "call_id": "call_123",
+        "output": '{"result": 5}',
+    } in second_input

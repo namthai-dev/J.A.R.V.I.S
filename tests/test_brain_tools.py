@@ -124,7 +124,7 @@ async def test_inspect_tools(env):
     assert env["calls"][0][0] == "list_workers"
 
     settings_result = await tools.call("read_settings", {})
-    assert settings_result["settings"]["brain"]["model"] == "deepseek-v4.1-flash"
+    assert settings_result["settings"]["brain"]["model"] == "auto"
 
     config_result = await tools.call("read_source_config", {"source_id": "example_news"})
     assert "Example News" in config_result["yaml"]

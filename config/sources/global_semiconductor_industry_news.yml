@@ -16,7 +16,7 @@ api:
       gl: US
       hl: en-US
       q: (semiconductor OR chipmaker OR foundry OR "chip manufacturing" OR EDA) (report
-        OR investment OR fab OR production OR "export controls") when:5d
+        OR investment OR fab OR production OR "export controls") when:2d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -31,7 +31,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 3600
+      overlap_seconds: 600
   - name: semiconductor_supply_chain
     method: GET
     path: /rss/search
@@ -41,7 +41,7 @@ api:
       hl: en-US
       q: ("chip supply chain" OR "semiconductor equipment" OR "advanced packaging"
         OR "chip export" OR "wafer fab") (investment OR expansion OR report OR restrictions)
-        when:5d
+        when:2d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -56,7 +56,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 3600
+      overlap_seconds: 600
   - name: data_center_ai_infrastructure
     method: GET
     path: /rss/search
@@ -65,7 +65,7 @@ api:
       gl: US
       hl: en-US
       q: ("data center" OR "AI infrastructure" OR "cloud infrastructure" OR "GPU cluster")
-        (investment OR launch OR expansion OR capacity) when:3d
+        (investment OR launch OR expansion OR capacity) when:2d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -80,7 +80,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 3600
+      overlap_seconds: 600
   - name: hbm_ai_accelerators
     method: GET
     path: /rss/search
@@ -104,7 +104,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 3600
+      overlap_seconds: 600
   - name: chip_industry_earnings
     method: GET
     path: /rss/search
@@ -128,176 +128,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 3600
-  - name: eda_chip_design
-    method: GET
-    path: /rss/search
-    params:
-      ceid: US:en
-      gl: US
-      hl: en-US
-      q: (EDA OR "chip design" OR "semiconductor design" OR "design center") (TSMC
-        OR Synopsys OR Cadence OR Arm OR startup OR opensource) when:7d
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 3600
-  - name: vietnam_semiconductor_policy
-    method: GET
-    path: /rss/search
-    params:
-      ceid: US:en
-      gl: US
-      hl: en-US
-      q: (Vietnam OR "Viet Nam") (semiconductor OR chip OR "chip design" OR fab) (investment
-        OR factory OR production OR training OR "design center") when:7d
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 3600
-  - name: emerging_chip_tech
-    method: GET
-    path: /rss/search
-    params:
-      ceid: US:en
-      gl: US
-      hl: en-US
-      q: ("silicon photonics" OR "chiplet" OR "RISC-V" OR "GaN" OR "SiC" OR "power
-        semiconductor") (funding OR production OR expansion OR launch) when:3d
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 3600
-  - name: global_fab_expansion
-    method: GET
-    path: /rss/search
-    params:
-      ceid: US:en
-      gl: US
-      hl: en-US
-      q: (India OR Japan OR "South Korea" OR Malaysia OR Singapore OR Europe) (semiconductor
-        OR fab OR "chip plant" OR "assembly test") (investment OR subsidy OR "new
-        plant") when:3d
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 3600
-  - name: memory_pricing_cycle
-    method: GET
-    path: /rss/search
-    params:
-      ceid: US:en
-      gl: US
-      hl: en-US
-      q: (DRAM OR NAND OR HBM OR "memory chip") (price OR pricing OR contract OR shortage
-        OR oversupply OR inventory) when:3d
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 3600
-  - name: chip_policy_tariffs
-    method: GET
-    path: /rss/search
-    params:
-      ceid: US:en
-      gl: US
-      hl: en-US
-      q: (semiconductor OR chip) (tariffs OR "export ban" OR "export controls" OR
-        antitrust OR subsidy OR "CHIPS Act" OR sanctions) when:3d
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 3600
-  - name: semiconductor_workforce_talent
-    method: GET
-    path: /rss/search
-    params:
-      ceid: US:en
-      gl: US
-      hl: en-US
-      q: ("chip workforce" OR "semiconductor talent" OR "semiconductor jobs" OR "semiconductor
-        education" OR "chip engineer") when:7d
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 3600
+      overlap_seconds: 600
   - name: korea_semiconductor_industry
     method: GET
     path: /rss/search
@@ -306,7 +137,7 @@ api:
       gl: KR
       hl: ko
       q: (반도체 OR 파운드리 OR HBM OR "SK하이닉스" OR 삼성전자) (투자 OR 공장 OR 생산 OR 수출 OR 실적 OR 인력)
-        when:3d
+        when:2d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -321,7 +152,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 3600
+      overlap_seconds: 600
   - name: vietnam_semiconductor_vi_news
     method: GET
     path: /rss/search
@@ -330,7 +161,7 @@ api:
       gl: VN
       hl: vi
       q: (bán dẫn OR "nhà máy chip" OR "thiết kế chip" OR "đóng gói") (đầu tư OR nhà
-        máy OR sản xuất OR đào tạo OR "trung tâm" OR hợp tác) when:7d
+        máy OR sản xuất OR đào tạo OR "trung tâm" OR hợp tác) when:2d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -345,17 +176,16 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 3600
-  - name: hyperscaler_ai_capex
+      overlap_seconds: 600
+  - name: ai_inference_custom_silicon
     method: GET
     path: /rss/search
     params:
       ceid: US:en
       gl: US
       hl: en-US
-      q: ("AI capex" OR "capital expenditure" OR "data center spending" OR "AI spending")
-        (Microsoft OR Google OR Amazon OR Meta OR Oracle OR CoreWeave OR Anthropic
-        OR OpenAI) when:3d
+      q: ("AI inference" OR "custom silicon" OR "in-house chip" OR "TPU" OR "ASIC")
+        (launch OR production OR deployment OR milestone) when:2d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -370,16 +200,17 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 3600
-  - name: chip_startup_funding
+      overlap_seconds: 600
+  - name: china_chip_localization
     method: GET
     path: /rss/search
     params:
       ceid: US:en
       gl: US
       hl: en-US
-      q: (fabless OR "AI chip" OR semiconductor OR photonic chip) (raises OR funding
-        OR "Series A" OR "Series B" OR valuation) when:3d
+      q: (SMIC OR Huawei OR "Yangtze Memory" OR CXMT OR "China chip" OR "Chinese semiconductor")
+        (capacity OR production OR breakthrough OR expansion OR self-sufficiency)
+        when:2d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -394,16 +225,17 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 3600
-  - name: advanced_packaging_osat
+      overlap_seconds: 600
+  - name: chip_workforce_design_centers
     method: GET
     path: /rss/search
     params:
       ceid: US:en
       gl: US
       hl: en-US
-      q: (OSAT OR "advanced packaging" OR CoWoS OR "assembly and test" OR "chip on
-        wafer") (capacity OR expansion OR investment OR partnership OR order) when:3d
+      q: ("semiconductor jobs" OR "chip engineer" OR "semiconductor design center"
+        OR "chip design center" OR "chip workforce" OR "semiconductor talent") (opens
+        OR hiring OR investment OR training OR expansion) when:2d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -418,16 +250,17 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 3600
-  - name: custom_asic_ai_inference
+      overlap_seconds: 600
+  - name: chip_design_eda_tools
     method: GET
     path: /rss/search
     params:
       ceid: US:en
       gl: US
       hl: en-US
-      q: ("custom silicon" OR ASIC OR "inference chip" OR "AI inference" OR TPU OR
-        NPU) (design win OR tape-out OR launch OR deployment OR order) when:3d
+      q: ("chip design" OR "IC design" OR "VLSI" OR "electronic design automation"
+        OR "EDA tools") (Synopsys OR Cadence OR "Siemens EDA" OR Ansys OR engineers
+        OR investment OR expansion) when:2d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -442,17 +275,17 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 3600
-  - name: chip_equipment_materials_orders
+      overlap_seconds: 600
+  - name: data_center_asia_buildout
     method: GET
     path: /rss/search
     params:
       ceid: US:en
       gl: US
       hl: en-US
-      q: (ASML OR Applied Materials OR Lam Research OR Tokyo Electron OR KLA OR "wafer
-        fab equipment") (orders OR bookings OR shipments OR expansion OR results)
-        when:3d
+      q: ("data center" OR "data centre" OR hyperscale OR "cloud region") ("Southeast
+        Asia" OR Vietnam OR Asia OR power OR cooling) (launch OR open OR invest OR
+        capacity) when:2d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -467,17 +300,17 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 3600
-  - name: india_semiconductor_eda
+      overlap_seconds: 600
+  - name: chip_subsidy_tariff_policy
     method: GET
     path: /rss/search
     params:
       ceid: US:en
       gl: US
       hl: en-US
-      q: (India OR Bengaluru OR "Bangalore" OR "Design Linked Incentive") (semiconductor
-        OR chip OR "chip design" OR fab OR "design center") (investment OR plant OR
-        hiring OR partnership OR policy) when:7d
+      q: (chips OR semiconductor) (tariff OR subsidy OR "CHIPS Act" OR "export rule"
+        OR sanctions OR "new rule") (government OR ministry OR policy OR announce)
+        when:2d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -492,7 +325,55 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 3600
+      overlap_seconds: 600
+  - name: wafer_equipment_bookings
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (ASML OR "Applied Materials" OR "Lam Research" OR "Tokyo Electron" OR KLA)
+        (orders OR bookings OR shipments OR revenue OR outlook) when:2d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 600
+  - name: emerging_chip_technologies
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (RISC-V OR "silicon photonics" OR chiplet OR "power semiconductor" OR SiC
+        OR GaN) (investment OR production OR expansion OR launch) when:2d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 600
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5

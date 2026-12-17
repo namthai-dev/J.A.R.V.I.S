@@ -1,7 +1,7 @@
 id: nvd_recent_cves
 name: NVD Recent CVEs
 enabled: true
-schedule: 55 */6 * * *
+schedule: 55 */12 * * *
 mode: api
 dedupe_fields:
 - cve_id
@@ -12,52 +12,78 @@ api:
     method: GET
     path: /rest/json/cves/2.0
     params:
-      resultsPerPage: 1000
-      startIndex: 0
-      pubStartDate: '2026-12-15T00:00:00.000'
       pubEndDate: '2027-04-12T00:00:00.000'
+      pubStartDate: '2026-12-15T00:00:00.000'
+      resultsPerPage: 500
+      startIndex: 0
     headers:
-      User-Agent: jarvis/0.1.0
       Accept: application/json
+      User-Agent: jarvis/0.1.0
     extract:
       format: json
       records_path: $.vulnerabilities
       fields:
         cve_id: $.cve.id
-        published: $.cve.published
-        last_modified: $.cve.lastModified
-        status: $.cve.vulnStatus
-        source: $.cve.sourceIdentifier
         description: $.cve.descriptions[0].value
+        last_modified: $.cve.lastModified
+        published: $.cve.published
+        source: $.cve.sourceIdentifier
+        status: $.cve.vulnStatus
     incremental:
       param: pubStartDate
       template: '{since_iso}'
-      overlap_seconds: 3600
+      overlap_seconds: 300
+  - name: critical_cves
+    method: GET
+    path: /rest/json/cves/2.0
+    params:
+      cvssV3Severity: CRITICAL
+      pubEndDate: '2027-04-12T00:00:00.000'
+      pubStartDate: '2026-12-15T00:00:00.000'
+      resultsPerPage: 200
+      startIndex: 0
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.vulnerabilities
+      fields:
+        cve_id: $.cve.id
+        description: $.cve.descriptions[0].value
+        last_modified: $.cve.lastModified
+        published: $.cve.published
+        source: $.cve.sourceIdentifier
+        status: $.cve.vulnStatus
+    incremental:
+      param: pubStartDate
+      template: '{since_iso}'
+      overlap_seconds: 300
   - name: modified_cves
     method: GET
     path: /rest/json/cves/2.0
     params:
-      resultsPerPage: 1000
-      startIndex: 0
-      lastModStartDate: '2026-12-15T00:00:00.000'
       lastModEndDate: '2027-04-12T00:00:00.000'
+      lastModStartDate: '2026-12-15T00:00:00.000'
+      resultsPerPage: 500
+      startIndex: 0
     headers:
-      User-Agent: jarvis/0.1.0
       Accept: application/json
+      User-Agent: jarvis/0.1.0
     extract:
       format: json
       records_path: $.vulnerabilities
       fields:
         cve_id: $.cve.id
-        published: $.cve.published
-        last_modified: $.cve.lastModified
-        status: $.cve.vulnStatus
-        source: $.cve.sourceIdentifier
         description: $.cve.descriptions[0].value
+        last_modified: $.cve.lastModified
+        published: $.cve.published
+        source: $.cve.sourceIdentifier
+        status: $.cve.vulnStatus
     incremental:
       param: lastModStartDate
       template: '{since_iso}'
-      overlap_seconds: 3600
+      overlap_seconds: 300
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.1

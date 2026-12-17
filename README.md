@@ -57,7 +57,7 @@ J.A.R.V.I.S should be able to:
 │ `jarvis brain`   │ (Unix socket)   │ `jarvis supervisor`     │
 │ OpenAI SDK →     │◄── run events ──│ spawn / restart / stop  │
 │ opencode.ai      │                 │ scale worker processes  │
-│ deepseek-v4.1-flash               └───────────┬─────────────┘
+│ free models (auto)                └───────────┬─────────────┘
 │ every 15 min OR  │                             │ independent OS
 │ on worker done   │                             │ processes
 └──────────────────┘               ┌─────────────┼─────────────┐
@@ -99,7 +99,7 @@ OpenAI-compatible client.
 |---|---|---|
 | Language / runtime | **Python 3.15**, project-local `.venv` | Requested baseline; modern asyncio and typing. |
 | Config / validation | **YAML** + **Pydantic v2** (`pydantic-settings`) | Human-editable source configs with strict schema validation and clear errors. |
-| LLM brain | **openai** Python SDK against the OpenAI-compatible endpoint `https://opencode.ai/inference/go/openai/v1`, default model `muse-ember-1.1-free` with fallback `deepseek-v4.1-flash` (`OPENCODE_API_KEY`) | One brain powers browser navigation and autonomous system control; standard SDK with no vendor lock-in. |
+| LLM brain | **openai** Python SDK against the OpenAI-compatible endpoint `https://opencode.ai/inference/go/openai/v1`; by default discovers free models (chat-completions and Responses API) from the endpoint's `/models` catalog, ranks them (tool support, non-training, stability, availability, capabilities, recency, context), and falls back across the ranked free models (`OPENCODE_API_KEY`) | One brain powers browser navigation and autonomous system control; standard SDK with no vendor lock-in. |
 | HTTP client | **httpx** (async) + **tenacity** | Fast async requests, connection pooling, declarative retries/backoff. |
 | Browser automation | **Playwright** (async) | Reliable cross-browser automation with good async support. |
 | Browser agent | Playwright action tools driven by the brain's tool-calling loop | Turns a YAML goal into navigation/extraction actions. |
@@ -112,8 +112,9 @@ OpenAI-compatible client.
 ## The brain
 
 All LLM calls go through the OpenAI-compatible Python SDK configured from
-environment variables (`config/jarvis.yml` holds the default model and
-base URL):
+environment variables (`config/jarvis.yml` holds the base URL; by default
+`model: auto` discovers and ranks free models from the OpenCode Go `/models`
+endpoint, falling back to the next free model when one fails):
 
 ```python
 import os
@@ -125,7 +126,7 @@ client = OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="deepseek-v4.1-flash",
+    model="auto",  # or an explicit model ID override
     messages=[{"role": "user", "content": "Say hi"}],
 )
 ```
@@ -134,7 +135,7 @@ response = client.chat.completions.create(
 # config/jarvis.yml
 brain:
   base_url: https://opencode.ai/inference/go/openai/v1
-  model: deepseek-v4.1-flash
+  model: auto                  # auto-select best free model / or explicit ID
   api_key_env: OPENCODE_API_KEY
   check_interval_minutes: 15   # periodic full status check
   on_worker_complete: true     # wake brain when any crawl finishes
@@ -361,7 +362,7 @@ All roadmap milestones are implemented:
 3. **API crawler worker** — async `httpx` fetcher with retries, rate
    limiting, JSONPath extraction, normalization, dedupe, JSONL storage,
    raw captures, and structured run logs.
-4. **Brain loop** — OpenAI-compatible client (`muse-ember-1.1-free` with fallback `deepseek-v4.1-flash`),
+4. **Brain loop** — OpenAI-compatible client (auto-discovers and ranks free OpenCode Go models with fallback across them),
    periodic status check + worker-completion wakeups, chain-depth and
    cooldown guards, full control tool set, validation/snapshots, and
    audit logging under `data/runs/brain/`.

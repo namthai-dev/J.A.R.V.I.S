@@ -261,7 +261,7 @@ class BrainSettings(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     base_url: str = "https://opencode.ai/inference/go/openai/v1"
-    model: str = "deepseek-v4.1-flash"
+    model: str = "auto"
     fallback_models: list[str] = Field(default_factory=list)
     api_key_env: str = "OPENCODE_API_KEY"
     check_interval_minutes: float = Field(default=15.0, gt=0)

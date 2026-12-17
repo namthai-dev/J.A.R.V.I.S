@@ -2,7 +2,7 @@ id: weworkremotely_tech_jobs
 name: We Work Remotely Remote Jobs (Programming, DevOps, Product, Design, Sales/Marketing
   & Support)
 enabled: true
-schedule: 18 6 * * *
+schedule: 18 */6 * * *
 mode: api
 dedupe_fields:
 - guid
@@ -26,7 +26,7 @@ api:
         summary: description
         title: title
         url: link
-  - name: programming_jobs
+  - name: category_programming_jobs
     method: GET
     path: /categories/remote-programming-jobs.rss
     params: {}
@@ -43,41 +43,7 @@ api:
         summary: description
         title: title
         url: link
-  - name: full_stack_programming_jobs
-    method: GET
-    path: /categories/remote-full-stack-programming-jobs.rss
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        category: category
-        guid: guid
-        published_at: pubDate
-        region: region
-        summary: description
-        title: title
-        url: link
-  - name: back_end_programming_jobs
-    method: GET
-    path: /categories/remote-back-end-programming-jobs.rss
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        category: category
-        guid: guid
-        published_at: pubDate
-        region: region
-        summary: description
-        title: title
-        url: link
-  - name: devops_sysadmin_jobs
+  - name: category_devops_sysadmin_jobs
     method: GET
     path: /categories/remote-devops-sysadmin-jobs.rss
     params: {}
@@ -94,9 +60,9 @@ api:
         summary: description
         title: title
         url: link
-  - name: design_jobs
+  - name: category_product_jobs
     method: GET
-    path: /categories/remote-design-jobs.rss
+    path: /categories/remote-product-jobs.rss
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
@@ -111,9 +77,9 @@ api:
         summary: description
         title: title
         url: link
-  - name: customer_support_jobs
+  - name: category_design_jobs
     method: GET
-    path: /categories/remote-customer-support-jobs.rss
+    path: /categories/remote-design-jobs.rss
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
