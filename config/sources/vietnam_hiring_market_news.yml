@@ -4,7 +4,7 @@ enabled: true
 schedule: 55 6 * * *
 mode: api
 dedupe_fields:
-- guid
+- title
 api:
   base_url: https://news.google.com
   endpoints:
@@ -15,7 +15,7 @@ api:
       ceid: VN:vi
       gl: VN
       hl: vi
-      q: '"thị trường lao động" (báo cáo OR khảo sát OR xu hướng OR số liệu) when:7d'
+      q: '"thị trường lao động" (báo cáo OR khảo sát OR xu hướng OR số liệu) when:3d'
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -39,7 +39,7 @@ api:
       gl: VN
       hl: vi
       q: ("tuyển dụng" OR "người lao động") ("lương" OR "sa thải" OR "việc làm") (khảo
-        sát OR báo cáo OR xu hướng) when:7d
+        sát OR báo cáo OR xu hướng) when:3d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -63,7 +63,7 @@ api:
       gl: VN
       hl: vi
       q: ("sa thải" OR "cắt giảm nhân sự" OR "tinh giản" OR "hiring freeze") (công
-        nghệ OR IT OR "phần mềm" OR "bán dẫn" OR chip) when:7d
+        nghệ OR IT OR "phần mềm" OR "bán dẫn" OR chip) when:3d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -87,7 +87,7 @@ api:
       gl: VN
       hl: vi
       q: ("nhân lực IT" OR "nhân lực công nghệ" OR "mức lương" OR "thu nhập") (báo
-        cáo OR khảo sát OR thống kê OR dự báo OR xu hướng) when:7d
+        cáo OR khảo sát OR thống kê OR dự báo OR xu hướng) when:3d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -111,7 +111,7 @@ api:
       gl: VN
       hl: vi
       q: ("bán dẫn" OR "vi mạch" OR "chip" OR "kỹ sư thiết kế") (tuyển dụng OR nhân
-        lực OR đào tạo OR lương) when:7d
+        lực OR đào tạo OR lương) when:3d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -135,7 +135,7 @@ api:
       gl: VN
       hl: vi
       q: ("sinh viên" OR "mới tốt nghiệp" OR "thực tập") ("việc làm" OR "tuyển dụng"
-        OR IT OR "công nghệ") when:7d
+        OR IT OR "công nghệ") when:3d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -159,7 +159,7 @@ api:
       gl: VN
       hl: vi
       q: ("làm việc từ xa" OR "remote" OR "outsourcing" OR "gia công phần mềm") (tuyển
-        dụng OR nhân lực OR lương OR báo cáo) when:7d
+        dụng OR nhân lực OR lương OR báo cáo) when:3d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -183,7 +183,252 @@ api:
       gl: VN
       hl: vi
       q: ("luật lao động" OR "bảo hiểm thất nghiệp" OR "lương tối thiểu" OR "thưởng
-        Tết") (chính sách OR đề xuất OR báo cáo) when:7d
+        Tết") (chính sách OR đề xuất OR báo cáo) when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: vietnam_ai_jobs_skills
+    method: GET
+    path: /rss/search
+    params:
+      ceid: VN:vi
+      gl: VN
+      hl: vi
+      q: ("trí tuệ nhân tạo" OR AI OR "tự động hóa") ("việc làm" OR "nhân lực" OR
+        "kỹ năng" OR đào tạo OR "sa thải") (báo cáo OR khảo sát OR xu hướng) when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: vietnam_tech_talent_war
+    method: GET
+    path: /rss/search
+    params:
+      ceid: VN:vi
+      gl: VN
+      hl: vi
+      q: ("thu hút nhân tài" OR "giữ chân nhân sự" OR "nhảy việc" OR "nghỉ việc" OR
+        "đãi ngộ") (công nghệ OR IT OR "công ty") (báo cáo OR khảo sát OR xu hướng)
+        when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: sea_tech_hiring_english
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (hiring OR "job market" OR "talent demand" OR "job cuts") (Vietnam OR Singapore
+        OR India OR Indonesia OR "Southeast Asia") (tech OR semiconductor OR software)
+        when:2d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: vietnam_labor_export_factory_workers
+    method: GET
+    path: /rss/search
+    params:
+      ceid: VN:vi
+      gl: VN
+      hl: vi
+      q: ("xuất khẩu lao động" OR "công nhân" OR "khu công nghiệp" OR "lao động nước
+        ngoài") (tuyển dụng OR "việc làm" OR lương OR "thiếu hụt") when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: vietnam_job_platforms_news
+    method: GET
+    path: /rss/search
+    params:
+      ceid: VN:vi
+      gl: VN
+      hl: vi
+      q: (VietnamWorks OR ITviec OR TopCV OR CareerViet OR Navigos OR "vieclam24h")
+        (tuyển dụng OR lương OR nhân sự OR "việc làm") when:2d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: vietnam_it_services_hiring_fdi
+    method: GET
+    path: /rss/search
+    params:
+      ceid: VN:vi
+      gl: VN
+      hl: vi
+      q: ("FPT" OR "CMC" OR "VNG" OR "Viettel" OR "VinAI" OR "VINFAST" OR "Samsung"
+        OR "Intel" OR "NVIDIA") (tuyển dụng OR "tuyển hàng loạt" OR "nhân sự" OR "kỹ
+        sư") (số lượng OR kế hoạch OR mở rộng OR "nghìn") when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: vietnam_wages_salary_tables
+    method: GET
+    path: /rss/search
+    params:
+      ceid: VN:vi
+      gl: VN
+      hl: vi
+      q: ("bảng lương" OR "thang lương" OR "mức trợ cấp" OR "lương khởi điểm" OR "thu
+        nhập bình quân") (công chức OR "người lao động" OR "kỹ sư" OR IT OR "áp dụng")
+        when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: vietnam_fdi_electronics_hiring
+    method: GET
+    path: /rss/search
+    params:
+      ceid: VN:vi
+      gl: VN
+      hl: vi
+      q: (Foxconn OR Luxshare OR Goertek OR Jabil OR Amkor OR "Hana Micron" OR Apple
+        OR Samsung) (tuyển dụng OR "tuyển hàng loạt" OR "lao động" OR "kỹ sư" OR mở
+        rộng) when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: vietnam_hr_tech_future_of_work
+    method: GET
+    path: /rss/search
+    params:
+      ceid: VN:vi
+      gl: VN
+      hl: vi
+      q: ("HR tech" OR "quản trị nhân sự" OR "chuyển đổi số nhân sự" OR "nơi làm việc")
+        (AI OR công nghệ OR phần mềm) (xu hướng OR báo cáo OR khảo sát) when:2d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: vietnam_it_salary_offers
+    method: GET
+    path: /rss/search
+    params:
+      ceid: VN:vi
+      gl: VN
+      hl: vi
+      q: ("lương IT" OR "lương lập trình viên" OR "tăng lương" OR "đãi ngộ IT") (triệu
+        đồng OR khảo sát OR công bố OR "bình quân") when:2d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)

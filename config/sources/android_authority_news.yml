@@ -1,7 +1,7 @@
 id: android_authority_news
 name: Android Authority Smartphone Reviews & Prices
 enabled: true
-schedule: 20 */12 * * *
+schedule: 20 5 * * *
 mode: api
 dedupe_fields:
 - guid
@@ -28,6 +28,478 @@ api:
       start_page: 1
       max_pages: 1
       stop_on_empty: true
-  timeout_seconds: 20.0
+  - name: keyword_reviews
+    method: GET
+    path: /feed/
+    params:
+      s: review
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: keyword_price
+    method: GET
+    path: /feed/
+    params:
+      s: price
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: tag_samsung
+    method: GET
+    path: /tag/samsung/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_google_pixel
+    method: GET
+    path: /tag/google-pixel/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_deals
+    method: GET
+    path: /tag/deals/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_xiaomi
+    method: GET
+    path: /tag/xiaomi/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_qualcomm
+    method: GET
+    path: /tag/qualcomm/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_oneplus
+    method: GET
+    path: /tag/oneplus/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_smartwatches
+    method: GET
+    path: /tag/smartwatches/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_wearables
+    method: GET
+    path: /tag/wearables/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_android_tablets
+    method: GET
+    path: /tag/android-tablets/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_mediatek
+    method: GET
+    path: /tag/mediatek/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_apple
+    method: GET
+    path: /tag/apple/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_laptops
+    method: GET
+    path: /tag/laptops/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_oppo
+    method: GET
+    path: /tag/oppo/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_sony
+    method: GET
+    path: /tag/sony/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_motorola
+    method: GET
+    path: /tag/motorola/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_nothing
+    method: GET
+    path: /tag/nothing/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_apple_iphone
+    method: GET
+    path: /tag/apple-iphone/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_realme
+    method: GET
+    path: /tag/realme/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_honor
+    method: GET
+    path: /tag/honor/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_vivo
+    method: GET
+    path: /tag/vivo/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_samsung_galaxy
+    method: GET
+    path: /tag/samsung-galaxy/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_chromebooks
+    method: GET
+    path: /tag/chromebooks/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  timeout_seconds: 25.0
   max_retries: 3
   rate_limit_per_second: 0.25

@@ -1,7 +1,7 @@
 id: vietnam_startup_investment_news
 name: Vietnam Startup Funding & Tech Investment News (Gọi vốn, Đầu tư công nghệ)
 enabled: true
-schedule: 38 3,15 * * *
+schedule: 38 4 * * *
 mode: api
 dedupe_fields:
 - guid
@@ -13,7 +13,7 @@ api:
     path: /rss/search
     params:
       q: ("gọi vốn" OR "đầu tư mạo hiểm" OR "vòng gọi vốn" OR startup) (công nghệ
-        OR AI OR bán dẫn OR khởi nghiệp) when:14d
+        OR AI OR bán dẫn OR khởi nghiệp) when:3d
       hl: vi
       gl: VN
       ceid: VN:vi
@@ -31,13 +31,13 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 3600
+      overlap_seconds: 1800
   - name: vietnam_tech_investment
     method: GET
     path: /rss/search
     params:
       q: ("đầu tư" OR "vốn đầu tư" OR "mở rộng") (công nghệ OR bán dẫn OR AI OR "trung
-        tâm dữ liệu") when:14d
+        tâm dữ liệu") when:3d
       hl: vi
       gl: VN
       ceid: VN:vi
@@ -55,14 +55,14 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 3600
+      overlap_seconds: 1800
   - name: vietnam_startup_deals_vi
     method: GET
     path: /rss/search
     params:
       q: ("quỹ đầu tư" OR "đầu tư khởi nghiệp" OR "thương vụ" OR "rót vốn" OR "gọi
         vốn triệu USD") (startup OR công nghệ OR AI OR fintech OR "thương mại điện
-        tử") when:7d
+        tử") when:2d
       hl: vi
       gl: VN
       ceid: VN:vi
@@ -80,13 +80,13 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 3600
+      overlap_seconds: 1800
   - name: vietnam_startup_funding_en
     method: GET
     path: /rss/search
     params:
       q: (Vietnam OR Vietnamese) (startup OR fintech OR "tech company" OR "e-commerce")
-        (funding OR "Series A" OR "Series B" OR "seed round" OR raises) when:7d
+        (funding OR "Series A" OR "Series B" OR "seed round" OR raises) when:2d
       hl: en-US
       gl: US
       ceid: US:en
@@ -104,13 +104,13 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 3600
+      overlap_seconds: 1800
   - name: vietnam_vc_funds
     method: GET
     path: /rss/search
     params:
       q: ("venture capital" OR "VC fund" OR "startup ecosystem" OR "innovation") (Vietnam
-        OR "Việt Nam") (fund OR investment OR report) when:14d
+        OR "Việt Nam") (fund OR investment OR report) when:3d
       hl: en-US
       gl: US
       ceid: US:en
@@ -128,7 +128,228 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 3600
+      overlap_seconds: 1800
+  - name: vietnam_startup_ma_exits
+    method: GET
+    path: /rss/search
+    params:
+      q: (Vietnam OR Vietnamese OR "Southeast Asia") (startup OR "tech company") (acquisition
+        OR acquires OR merger OR IPO OR "mua lại" OR sáp nhập) when:2d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: vietnam_deep_tech_investment
+    method: GET
+    path: /rss/search
+    params:
+      q: (Vietnam OR "Việt Nam") ("bán dẫn" OR semiconductor OR "trí tuệ nhân tạo"
+        OR "AI" OR "trung tâm dữ liệu" OR "data center" OR "năng lượng") (đầu tư OR
+        "investment" OR "nhà máy" OR plant OR fund OR "tỷ USD") when:3d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: vietnam_startup_unicorn_emerging
+    method: GET
+    path: /rss/search
+    params:
+      q: (startup OR fintech OR "e-commerce" OR "game studio" OR "AI company") (Vietnam
+        OR "Việt Nam") ("unicorn" OR "valuation" OR "tăng trưởng" OR "gọi vốn thành
+        công" OR "IPO") when:4d
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: vietnam_ai_startup_funding
+    method: GET
+    path: /rss/search
+    params:
+      q: (Vietnam OR "Việt Nam" OR Vietnamese) ("AI startup" OR "artificial intelligence"
+        OR "trí tuệ nhân tạo" OR "AI company") (funding OR raises OR investment OR
+        "gọi vốn" OR "đầu tư") when:3d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: vietnam_tech_listing_valuation
+    method: GET
+    path: /rss/search
+    params:
+      q: (Vietnam OR Vietnamese) (startup OR "tech company" OR fintech OR "e-commerce")
+        (IPO OR "chào sàn" OR "niêm yết" OR "định giá" OR "valuation" OR "huy động
+        vốn") when:3d
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: vietnam_vc_funds_and_investors_vi
+    method: GET
+    path: /rss/search
+    params:
+      q: (Do Ventures OR VinaCapital OR "Sequoia Vietnam" OR "500 Startups Vietnam"
+        OR "Mekong Capital" OR "Vietnam Investment" OR "đầu tư mạo hiểm") (startup
+        OR công nghệ OR AI OR fintech) when:3d
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: vietnam_data_center_ai_projects
+    method: GET
+    path: /rss/search
+    params:
+      q: (Vietnam OR Việt Nam) ("trung tâm dữ liệu" OR "data center" OR "nhà máy chip"
+        OR "AI") (khởi công OR đầu tư OR tuyển dụng OR đào tạo OR "vốn") when:4d
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: vietnam_fdi_tech_investment
+    method: GET
+    path: /rss/search
+    params:
+      q: (FDI OR "đầu tư nước ngoài" OR "vốn ngoại" OR "nhà đầu tư nước ngoài") ("Việt
+        Nam" OR Vietnam) (công nghệ OR bán dẫn OR "trung tâm dữ liệu" OR AI) when:3d
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: vietnam_fintech_ecommerce_funding
+    method: GET
+    path: /rss/search
+    params:
+      q: (fintech OR "ngân hàng số" OR "ví điện tử" OR "thương mại điện tử") ("Việt
+        Nam" OR Vietnam) (gọi vốn OR "tăng vốn" OR "rót vốn" OR đầu tư) when:3d
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5

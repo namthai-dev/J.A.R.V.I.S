@@ -267,7 +267,7 @@ class Brain:
         run_store: RunStore | None = None,
         env: Mapping[str, str] | None = None,
         auditor: BrainAuditor | None = None,
-        max_tool_iterations: int = 20,
+        max_tool_iterations: int = 30,
     ) -> None:
         self.config_dir = Path(config_dir)
         self.data_dir = Path(data_dir)
@@ -283,7 +283,7 @@ class Brain:
         )
         self.auditor = auditor or BrainAuditor(self.data_dir)
         self.investigations = InvestigationStore(self.data_dir)
-        self.max_tool_iterations = max_tool_iterations
+        self.max_tool_iterations = int(max_tool_iterations)
         self.logger = configure_process_logging()
         self._shutdown_event = asyncio.Event()
         self._wake_event = asyncio.Event()

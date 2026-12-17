@@ -1,223 +1,125 @@
 id: thanh_nien_news
 name: Thanh Nien Vietnam News
 enabled: true
-schedule: 35 */12 * * *
+schedule: 35 5 * * *
 mode: api
 dedupe_fields:
 - url
 api:
   base_url: https://thanhnien.vn
   endpoints:
-  - name: xe
-    method: GET
-    path: /rss/xe.rss
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-  - name: thoi_su
-    method: GET
-    path: /rss/thoi-su.rss
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
   - name: cong_nghe
     method: GET
     path: /rss/cong-nghe.rss
     params: {}
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
         published_at: pubDate
         summary: description
-  - name: the_gioi
-    method: GET
-    path: /rss/the-gioi.rss
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
         title: title
         url: link
-        published_at: pubDate
-        summary: description
   - name: kinh_te
     method: GET
     path: /rss/kinh-te.rss
     params: {}
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
         published_at: pubDate
         summary: description
-  - name: the_thao
+        title: title
+        url: link
+  - name: thoi_su
     method: GET
-    path: /rss/the-thao.rss
+    path: /rss/thoi-su.rss
     params: {}
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
         published_at: pubDate
         summary: description
-  - name: giai_tri
+        title: title
+        url: link
+  - name: the_gioi
     method: GET
-    path: /rss/giai-tri.rss
+    path: /rss/the-gioi.rss
     params: {}
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
         published_at: pubDate
         summary: description
-  - name: suc_khoe
+        title: title
+        url: link
+  - name: xe
     method: GET
-    path: /rss/suc-khoe.rss
+    path: /rss/xe.rss
     params: {}
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
         published_at: pubDate
         summary: description
+        title: title
+        url: link
   - name: giao_duc
     method: GET
     path: /rss/giao-duc.rss
     params: {}
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
         published_at: pubDate
         summary: description
-  - name: doi_song
-    method: GET
-    path: /rss/doi-song.rss
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
         title: title
         url: link
-        published_at: pubDate
-        summary: description
-  - name: van_hoa
-    method: GET
-    path: /rss/van-hoa.rss
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-  - name: du_lich
-    method: GET
-    path: /rss/du-lich.rss
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
   - name: ban_doc
     method: GET
     path: /rss/ban-doc.rss
     params: {}
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
         published_at: pubDate
         summary: description
+        title: title
+        url: link
   - name: gioi_tre
     method: GET
     path: /rss/gioi-tre.rss
     params: {}
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
         published_at: pubDate
         summary: description
-  - name: video
-    method: GET
-    path: /rss/video.rss
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
         title: title
         url: link
-        published_at: pubDate
-        summary: description
   timeout_seconds: 20.0
   max_retries: 3
   rate_limit_per_second: 1.0

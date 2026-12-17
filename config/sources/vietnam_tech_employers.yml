@@ -498,7 +498,7 @@ api:
     method: GET
     path: /rss/search
     params:
-      q: AWS Vietnam cloud
+      q: AWS Vietnam
       hl: en-US
       gl: VN
       ceid: VN:en
@@ -540,11 +540,11 @@ api:
       param: q
       template: '{base} after:{since_date}'
       overlap_seconds: 172800
-  - name: lg_electronics_vietnam
+  - name: lg_vietnam
     method: GET
     path: /rss/search
     params:
-      q: LG Electronics Vietnam R&D
+      q: LG Vietnam
       hl: en-US
       gl: VN
       ceid: VN:en
@@ -567,7 +567,7 @@ api:
     method: GET
     path: /rss/search
     params:
-      q: Panasonic Vietnam R&D
+      q: Panasonic Vietnam
       hl: en-US
       gl: VN
       ceid: VN:en
@@ -632,11 +632,11 @@ api:
       param: q
       template: '{base} after:{since_date}'
       overlap_seconds: 172800
-  - name: cmc_global
+  - name: cmc_vietnam
     method: GET
     path: /rss/search
     params:
-      q: CMC Global Vietnam
+      q: CMC Vietnam technology
       hl: en-US
       gl: VN
       ceid: VN:en
@@ -659,7 +659,7 @@ api:
     method: GET
     path: /rss/search
     params:
-      q: VNPT Vietnam technology
+      q: VNPT Vietnam
       hl: en-US
       gl: VN
       ceid: VN:en

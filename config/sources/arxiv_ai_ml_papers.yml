@@ -12,183 +12,485 @@ api:
     method: GET
     path: /api/query
     params:
+      max_results: 150
       search_query: cat:cs.AI OR cat:cs.LG OR cat:cs.CL OR cat:cs.CV OR cat:stat.ML
         OR cat:cs.NE OR cat:cs.MA
-      start: 0
-      max_results: 100
       sortBy: submittedDate
       sortOrder: descending
+      start: 0
     headers:
-      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
       Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
     extract:
       format: atom
       fields:
-        title: title
-        url: id
         paper_id: id
         published_at: published
-        updated_at: updated
         summary: summary
-    incremental:
-      param: search_query
-      template: '{base}'
-      overlap_seconds: 7200
+        title: title
+        updated_at: updated
+        url: id
+  - name: semiconductor_chip_design
+    method: GET
+    path: /api/query
+    params:
+      max_results: 75
+      search_query: cat:cs.AR OR cat:cs.ET OR ti:semiconductor OR abs:"chip design"
+        OR abs:EDA OR abs:"hardware verification"
+      sortBy: submittedDate
+      sortOrder: descending
+      start: 0
+    headers:
+      Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
+    extract:
+      format: atom
+      fields:
+        paper_id: id
+        published_at: published
+        summary: summary
+        title: title
+        updated_at: updated
+        url: id
   - name: systems_security_hci
     method: GET
     path: /api/query
     params:
+      max_results: 100
       search_query: cat:cs.CR OR cat:cs.OS OR cat:cs.DC OR cat:cs.SE OR cat:cs.PL
         OR cat:cs.HC OR cat:cs.DB OR cat:cs.AR OR cat:cs.PF OR cat:cs.NI
-      start: 0
-      max_results: 100
       sortBy: submittedDate
       sortOrder: descending
+      start: 0
     headers:
-      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
       Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
     extract:
       format: atom
       fields:
-        title: title
-        url: id
         paper_id: id
         published_at: published
-        updated_at: updated
         summary: summary
-    incremental:
-      param: search_query
-      template: '{base}'
-      overlap_seconds: 7200
+        title: title
+        updated_at: updated
+        url: id
   - name: emerging_theory_data
     method: GET
     path: /api/query
     params:
+      max_results: 100
       search_query: cat:cs.RO OR cat:cs.IR OR cat:eess.IV OR cat:cs.CC OR cat:cs.LO
         OR cat:cs.GT OR cat:stat.AP OR cat:math.OC OR ti:"large language model" OR
         ti:"foundation model"
-      start: 0
-      max_results: 100
       sortBy: submittedDate
       sortOrder: descending
+      start: 0
     headers:
-      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
       Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
     extract:
       format: atom
       fields:
-        title: title
-        url: id
         paper_id: id
         published_at: published
-        updated_at: updated
         summary: summary
-    incremental:
-      param: search_query
-      template: '{base}'
-      overlap_seconds: 7200
+        title: title
+        updated_at: updated
+        url: id
   - name: systems_control_robotics
     method: GET
     path: /api/query
     params:
-      search_query: cat:cs.SY OR cat:eess.SY OR cat:cs.ET
-      start: 0
       max_results: 50
+      search_query: cat:cs.SY OR cat:eess.SY OR cat:cs.ET
       sortBy: submittedDate
       sortOrder: descending
+      start: 0
     headers:
-      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
       Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
     extract:
       format: atom
       fields:
-        title: title
-        url: id
         paper_id: id
         published_at: published
-        updated_at: updated
         summary: summary
-    incremental:
-      param: search_query
-      template: '{base}'
-      overlap_seconds: 7200
+        title: title
+        updated_at: updated
+        url: id
+  - name: data_centers_cloud_systems
+    method: GET
+    path: /api/query
+    params:
+      max_results: 75
+      search_query: abs:"data center" OR abs:datacenter OR abs:"cloud infrastructure"
+        OR abs:"cluster scheduling" OR abs:"energy-efficient computing"
+      sortBy: submittedDate
+      sortOrder: descending
+      start: 0
+    headers:
+      Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
+    extract:
+      format: atom
+      fields:
+        paper_id: id
+        published_at: published
+        summary: summary
+        title: title
+        updated_at: updated
+        url: id
   - name: theory_data_structure
     method: GET
     path: /api/query
     params:
+      max_results: 100
       search_query: cat:cs.SI OR cat:cs.DS OR cat:cs.CG OR cat:cs.GR OR cat:cs.FL
         OR cat:cs.DM
-      start: 0
-      max_results: 100
       sortBy: submittedDate
       sortOrder: descending
+      start: 0
     headers:
-      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
       Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
     extract:
       format: atom
       fields:
-        title: title
-        url: id
         paper_id: id
         published_at: published
-        updated_at: updated
         summary: summary
-    incremental:
-      param: search_query
-      template: '{base}'
-      overlap_seconds: 7200
+        title: title
+        updated_at: updated
+        url: id
   - name: llm_reasoning_agents
     method: GET
     path: /api/query
     params:
+      max_results: 50
       search_query: ti:"chain-of-thought" OR ti:"reasoning model" OR ti:"AI agent"
         OR ti:"world model"
-      start: 0
-      max_results: 50
       sortBy: submittedDate
       sortOrder: descending
+      start: 0
     headers:
-      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
       Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
     extract:
       format: atom
       fields:
-        title: title
-        url: id
         paper_id: id
         published_at: published
-        updated_at: updated
         summary: summary
-    incremental:
-      param: search_query
-      template: '{base}'
-      overlap_seconds: 7200
+        title: title
+        updated_at: updated
+        url: id
   - name: ai_safety_alignment
     method: GET
     path: /api/query
     params:
-      search_query: ti:"AI safety" OR ti:alignment OR ti:hallucination
-      start: 0
       max_results: 50
+      search_query: ti:"AI safety" OR ti:alignment OR ti:hallucination
       sortBy: submittedDate
       sortOrder: descending
+      start: 0
     headers:
-      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
       Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
     extract:
       format: atom
       fields:
-        title: title
-        url: id
         paper_id: id
         published_at: published
-        updated_at: updated
         summary: summary
-    incremental:
-      param: search_query
-      template: '{base}'
-      overlap_seconds: 7200
+        title: title
+        updated_at: updated
+        url: id
+  - name: jepa_world_models
+    method: GET
+    path: /api/query
+    params:
+      max_results: 75
+      search_query: all:JEPA OR ti:JEPA OR abs:"joint embedding predictive architecture"
+        OR abs:"joint-embedding predictive"
+      sortBy: submittedDate
+      sortOrder: descending
+      start: 0
+    headers:
+      Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
+    extract:
+      format: atom
+      fields:
+        paper_id: id
+        published_at: published
+        summary: summary
+        title: title
+        updated_at: updated
+        url: id
+  - name: ai_code_software_engineering
+    method: GET
+    path: /api/query
+    params:
+      max_results: 75
+      search_query: cat:cs.SE AND (ti:"large language model" OR ti:agent OR ti:benchmark
+        OR abs:"code generation" OR abs:"program repair")
+      sortBy: submittedDate
+      sortOrder: descending
+      start: 0
+    headers:
+      Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
+    extract:
+      format: atom
+      fields:
+        paper_id: id
+        published_at: published
+        summary: summary
+        title: title
+        updated_at: updated
+        url: id
+  - name: speech_audio_music_ml
+    method: GET
+    path: /api/query
+    params:
+      max_results: 75
+      search_query: cat:cs.SD OR cat:eess.AS
+      sortBy: submittedDate
+      sortOrder: descending
+      start: 0
+    headers:
+      Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
+    extract:
+      format: atom
+      fields:
+        paper_id: id
+        published_at: published
+        summary: summary
+        title: title
+        updated_at: updated
+        url: id
+  - name: ai_bio_medicine
+    method: GET
+    path: /api/query
+    params:
+      max_results: 75
+      search_query: cat:cs.AI AND (abs:protein OR abs:genomics OR abs:clinical OR
+        abs:medical OR abs:"drug discovery")
+      sortBy: submittedDate
+      sortOrder: descending
+      start: 0
+    headers:
+      Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
+    extract:
+      format: atom
+      fields:
+        paper_id: id
+        published_at: published
+        summary: summary
+        title: title
+        updated_at: updated
+        url: id
+  - name: quantum_ml
+    method: GET
+    path: /api/query
+    params:
+      max_results: 50
+      search_query: cat:quant-ph AND (abs:"machine learning" OR abs:"neural network"
+        OR abs:"quantum algorithm")
+      sortBy: submittedDate
+      sortOrder: descending
+      start: 0
+    headers:
+      Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
+    extract:
+      format: atom
+      fields:
+        paper_id: id
+        published_at: published
+        summary: summary
+        title: title
+        updated_at: updated
+        url: id
+  - name: vietnamese_multilingual_nlp
+    method: GET
+    path: /api/query
+    params:
+      max_results: 50
+      search_query: cat:cs.CL AND (abs:Vietnamese OR abs:"Southeast Asian" OR abs:multilingual
+        OR abs:"low-resource")
+      sortBy: submittedDate
+      sortOrder: descending
+      start: 0
+    headers:
+      Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
+    extract:
+      format: atom
+      fields:
+        paper_id: id
+        published_at: published
+        summary: summary
+        title: title
+        updated_at: updated
+        url: id
+  - name: vietnam_southeast_asia_tech
+    method: GET
+    path: /api/query
+    params:
+      max_results: 50
+      search_query: (abs:Vietnam OR abs:"Southeast Asia") AND (abs:semiconductor OR
+        abs:"artificial intelligence" OR abs:technology)
+      sortBy: submittedDate
+      sortOrder: descending
+      start: 0
+    headers:
+      Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
+    extract:
+      format: atom
+      fields:
+        paper_id: id
+        published_at: published
+        summary: summary
+        title: title
+        updated_at: updated
+        url: id
+  - name: rag_retrieval_generation
+    method: GET
+    path: /api/query
+    params:
+      max_results: 60
+      search_query: (cat:cs.IR OR cat:cs.CL) AND (abs:"retrieval-augmented" OR abs:"retrieval
+        augmented" OR abs:"vector database" OR abs:"semantic search")
+      sortBy: submittedDate
+      sortOrder: descending
+      start: 0
+    headers:
+      Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
+    extract:
+      format: atom
+      fields:
+        paper_id: id
+        published_at: published
+        summary: summary
+        title: title
+        updated_at: updated
+        url: id
+  - name: diffusion_flow_generative
+    method: GET
+    path: /api/query
+    params:
+      max_results: 60
+      search_query: (cat:cs.CV OR cat:cs.LG) AND (abs:"diffusion model" OR abs:"flow
+        matching" OR abs:"video generation" OR abs:"image generation")
+      sortBy: submittedDate
+      sortOrder: descending
+      start: 0
+    headers:
+      Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
+    extract:
+      format: atom
+      fields:
+        paper_id: id
+        published_at: published
+        summary: summary
+        title: title
+        updated_at: updated
+        url: id
+  - name: rlhf_agent_training
+    method: GET
+    path: /api/query
+    params:
+      max_results: 60
+      search_query: (cat:cs.LG OR cat:cs.AI) AND (abs:RLHF OR abs:"preference optimization"
+        OR abs:"reward model" OR abs:"reinforcement learning from human feedback")
+      sortBy: submittedDate
+      sortOrder: descending
+      start: 0
+    headers:
+      Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
+    extract:
+      format: atom
+      fields:
+        paper_id: id
+        published_at: published
+        summary: summary
+        title: title
+        updated_at: updated
+        url: id
+  - name: hiring_labor_future_of_work
+    method: GET
+    path: /api/query
+    params:
+      max_results: 50
+      search_query: abs:hiring OR abs:"labor market" OR abs:"job market" OR abs:recruitment
+        OR abs:"labor economics" OR abs:"employee satisfaction" OR abs:layoffs OR
+        abs:"remote work" OR abs:"future of work"
+      sortBy: submittedDate
+      sortOrder: descending
+      start: 0
+    headers:
+      Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
+    extract:
+      format: atom
+      fields:
+        paper_id: id
+        published_at: published
+        summary: summary
+        title: title
+        updated_at: updated
+        url: id
+  - name: agentic_tool_use_evaluation
+    method: GET
+    path: /api/query
+    params:
+      max_results: 75
+      search_query: (abs:"tool use" OR abs:"tool-use" OR abs:"model context protocol"
+        OR abs:"computer use" OR abs:"agent benchmark")
+      sortBy: submittedDate
+      sortOrder: descending
+      start: 0
+    headers:
+      Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
+    extract:
+      format: atom
+      fields:
+        paper_id: id
+        published_at: published
+        summary: summary
+        title: title
+        updated_at: updated
+        url: id
+  - name: efficient_inference_serving
+    method: GET
+    path: /api/query
+    params:
+      max_results: 60
+      search_query: (abs:"inference serving" OR abs:quantization OR abs:"KV cache"
+        OR abs:"model compression" OR abs:"speculative decoding" OR abs:"GPU scheduling")
+      sortBy: submittedDate
+      sortOrder: descending
+      start: 0
+    headers:
+      Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
+    extract:
+      format: atom
+      fields:
+        paper_id: id
+        published_at: published
+        summary: summary
+        title: title
+        updated_at: updated
+        url: id
   timeout_seconds: 120.0
   max_retries: 3
   rate_limit_per_second: 0.1

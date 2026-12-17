@@ -4,7 +4,7 @@ enabled: true
 schedule: 50 6 * * *
 mode: api
 dedupe_fields:
-- guid
+- title
 api:
   base_url: https://news.google.com
   endpoints:
@@ -234,6 +234,229 @@ api:
       hl: en-US
       q: (Indeed OR LinkedIn OR Glassdoor OR Upwork OR ZipRecruiter OR Workday) (jobs
         data OR hiring OR layoffs OR report) when:2d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: wages_labor_policy
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("minimum wage" OR "labor law" OR "paid leave" OR "overtime rule" OR unionization
+        OR "labor union") (law OR ruling OR policy OR report OR vote) when:7d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: tech_talent_demand
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("software engineer" OR developer OR "tech talent" OR "engineering jobs")
+        (hiring OR "job postings" OR demand OR shortage OR "salary") (data OR report
+        OR survey) when:7d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: jolts_job_openings_data
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("job openings" OR JOLTS OR "hiring rate" OR "quits rate" OR ADP OR "nonfarm
+        payrolls") (report OR data OR release OR survey) when:7d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: ai_job_displacement_study
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (AI OR automation OR agents) ("job displacement" OR "jobs at risk" OR "entry-level
+        jobs" OR "workforce reduction" OR "headcount") (study OR report OR data OR
+        forecast) when:7d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: entry_level_campus_hiring
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("entry-level" OR "new grad" OR "new graduate" OR internship OR "campus hiring"
+        OR "graduate scheme") (hiring OR recruiting OR offers OR slowdown OR data)
+        when:2d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: frontline_healthcare_service_hiring
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (nurses OR healthcare OR retail OR hospitality OR "frontline workers" OR
+        warehouse) (hiring OR staffing OR shortage OR "jobs report" OR "job cuts")
+        when:2d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: public_sector_trades_hiring
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("public sector" OR government OR "civil service" OR manufacturing OR construction
+        OR "skilled trades") (hiring OR workforce OR "job openings" OR recruitment)
+        when:2d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: vietnam_asia_hiring_market
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (Vietnam OR "Southeast Asia" OR Singapore OR India OR Indonesia) (hiring
+        OR "job market" OR layoffs OR "talent" OR "salary" OR recruitment) (report
+        OR data OR survey OR plan) when:2d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: employee_benefits_wellbeing
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("employee benefits" OR "mental health at work" OR "burnout" OR "employee
+        engagement" OR "productivity metrics" OR "manager survey") (report OR survey
+        OR data) when:2d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)

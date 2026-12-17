@@ -446,6 +446,162 @@ api:
       param: numericFilters
       template: '{base},created_at_i>{since_unix}'
       overlap_seconds: 3600
+  - name: data_center_cloud_infra_recent
+    method: GET
+    path: /search_by_date
+    params:
+      hitsPerPage: 30
+      numericFilters: points>15
+      query: data center cloud infrastructure
+      tags: story
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.hits
+      fields:
+        author: $.author
+        created_at: $.created_at
+        num_comments: $.num_comments
+        object_id: $.objectID
+        points: $.points
+        title: $.title
+        url: $.url
+    incremental:
+      param: numericFilters
+      template: '{base},created_at_i>{since_unix}'
+      overlap_seconds: 3600
+  - name: eda_chip_design_recent
+    method: GET
+    path: /search_by_date
+    params:
+      hitsPerPage: 30
+      numericFilters: points>5
+      query: EDA chip design RISC-V
+      tags: story
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.hits
+      fields:
+        author: $.author
+        created_at: $.created_at
+        num_comments: $.num_comments
+        object_id: $.objectID
+        points: $.points
+        title: $.title
+        url: $.url
+    incremental:
+      param: numericFilters
+      template: '{base},created_at_i>{since_unix}'
+      overlap_seconds: 3600
+  - name: server_hardware_homelab_recent
+    method: GET
+    path: /search_by_date
+    params:
+      hitsPerPage: 30
+      numericFilters: points>10
+      query: server hardware homelab
+      tags: story
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.hits
+      fields:
+        author: $.author
+        created_at: $.created_at
+        num_comments: $.num_comments
+        object_id: $.objectID
+        points: $.points
+        title: $.title
+        url: $.url
+    incremental:
+      param: numericFilters
+      template: '{base},created_at_i>{since_unix}'
+      overlap_seconds: 3600
+  - name: salary_compensation_recent
+    method: GET
+    path: /search_by_date
+    params:
+      hitsPerPage: 30
+      numericFilters: points>10
+      query: salary compensation offer
+      tags: story
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.hits
+      fields:
+        author: $.author
+        created_at: $.created_at
+        num_comments: $.num_comments
+        object_id: $.objectID
+        points: $.points
+        title: $.title
+        url: $.url
+    incremental:
+      param: numericFilters
+      template: '{base},created_at_i>{since_unix}'
+      overlap_seconds: 3600
+  - name: startup_funding_vc_recent
+    method: GET
+    path: /search_by_date
+    params:
+      hitsPerPage: 30
+      numericFilters: points>10
+      query: startup funding venture capital
+      tags: story
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.hits
+      fields:
+        author: $.author
+        created_at: $.created_at
+        num_comments: $.num_comments
+        object_id: $.objectID
+        points: $.points
+        title: $.title
+        url: $.url
+    incremental:
+      param: numericFilters
+      template: '{base},created_at_i>{since_unix}'
+      overlap_seconds: 3600
+  - name: remote_jobs_recent
+    method: GET
+    path: /search_by_date
+    params:
+      hitsPerPage: 30
+      numericFilters: points>5
+      query: remote jobs is hiring
+      tags: story
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.hits
+      fields:
+        author: $.author
+        created_at: $.created_at
+        num_comments: $.num_comments
+        object_id: $.objectID
+        points: $.points
+        title: $.title
+        url: $.url
+    incremental:
+      param: numericFilters
+      template: '{base},created_at_i>{since_unix}'
+      overlap_seconds: 3600
   timeout_seconds: 20.0
   max_retries: 3
   rate_limit_per_second: 2.0

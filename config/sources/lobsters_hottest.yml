@@ -3,7 +3,7 @@ name: Lobsters Newest, ML, AI, Security, Programming, Rust, Linux, Go, Databases
   Web, Python, JavaScript, Hardware, Networking, Math, Compsci, Formal Methods, FreeBSD,
   Performance, Graphics, C & Unix Stories
 enabled: true
-schedule: 30 */12 * * *
+schedule: 30 6,18 * * *
 mode: api
 dedupe_fields:
 - story_id

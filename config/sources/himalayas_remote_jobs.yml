@@ -1,0 +1,274 @@
+id: himalayas_remote_jobs
+name: Himalayas Remote Jobs API (Tech, Engineering & Product Listings)
+enabled: true
+schedule: 42 */8 * * *
+mode: api
+dedupe_fields:
+- guid
+api:
+  base_url: https://himalayas.app
+  endpoints:
+  - name: latest_jobs
+    method: GET
+    path: /jobs/api
+    params:
+      limit: 20
+      offset: 0
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector; credits Himalayas)
+    extract:
+      format: json
+      records_path: $.jobs
+      fields:
+        categories: $.categories
+        company_name: $.companyName
+        company_slug: $.companySlug
+        currency: $.currency
+        employment_type: $.employmentType
+        excerpt: $.excerpt
+        guid: $.guid
+        location_restrictions: $.locationRestrictions
+        max_salary: $.maxSalary
+        min_salary: $.minSalary
+        parent_categories: $.parentCategories
+        published_at: $.pubDate
+        salary_period: $.salaryPeriod
+        seniority: $.seniority
+        title: $.title
+        url: $.applicationLink
+  - name: jobs_slice_200
+    method: GET
+    path: /jobs/api
+    params:
+      limit: 20
+      offset: 200
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector; credits Himalayas)
+    extract:
+      format: json
+      records_path: $.jobs
+      fields:
+        categories: $.categories
+        company_name: $.companyName
+        company_slug: $.companySlug
+        currency: $.currency
+        employment_type: $.employmentType
+        excerpt: $.excerpt
+        guid: $.guid
+        location_restrictions: $.locationRestrictions
+        max_salary: $.maxSalary
+        min_salary: $.minSalary
+        parent_categories: $.parentCategories
+        published_at: $.pubDate
+        salary_period: $.salaryPeriod
+        seniority: $.seniority
+        title: $.title
+        url: $.applicationLink
+  - name: jobs_slice_500
+    method: GET
+    path: /jobs/api
+    params:
+      limit: 20
+      offset: 500
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector; credits Himalayas)
+    extract:
+      format: json
+      records_path: $.jobs
+      fields:
+        categories: $.categories
+        company_name: $.companyName
+        company_slug: $.companySlug
+        currency: $.currency
+        employment_type: $.employmentType
+        excerpt: $.excerpt
+        guid: $.guid
+        location_restrictions: $.locationRestrictions
+        max_salary: $.maxSalary
+        min_salary: $.minSalary
+        parent_categories: $.parentCategories
+        published_at: $.pubDate
+        salary_period: $.salaryPeriod
+        seniority: $.seniority
+        title: $.title
+        url: $.applicationLink
+  - name: jobs_slice_1000
+    method: GET
+    path: /jobs/api
+    params:
+      limit: 20
+      offset: 1000
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector; credits Himalayas)
+    extract:
+      format: json
+      records_path: $.jobs
+      fields:
+        categories: $.categories
+        company_name: $.companyName
+        company_slug: $.companySlug
+        currency: $.currency
+        employment_type: $.employmentType
+        excerpt: $.excerpt
+        guid: $.guid
+        location_restrictions: $.locationRestrictions
+        max_salary: $.maxSalary
+        min_salary: $.minSalary
+        parent_categories: $.parentCategories
+        published_at: $.pubDate
+        salary_period: $.salaryPeriod
+        seniority: $.seniority
+        title: $.title
+        url: $.applicationLink
+  - name: jobs_slice_2000
+    method: GET
+    path: /jobs/api
+    params:
+      limit: 20
+      offset: 2000
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector; credits Himalayas)
+    extract:
+      format: json
+      records_path: $.jobs
+      fields:
+        categories: $.categories
+        company_name: $.companyName
+        company_slug: $.companySlug
+        currency: $.currency
+        employment_type: $.employmentType
+        excerpt: $.excerpt
+        guid: $.guid
+        location_restrictions: $.locationRestrictions
+        max_salary: $.maxSalary
+        min_salary: $.minSalary
+        parent_categories: $.parentCategories
+        published_at: $.pubDate
+        salary_period: $.salaryPeriod
+        seniority: $.seniority
+        title: $.title
+        url: $.applicationLink
+  - name: jobs_slice_4000
+    method: GET
+    path: /jobs/api
+    params:
+      limit: 20
+      offset: 4000
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector; credits Himalayas)
+    extract:
+      format: json
+      records_path: $.jobs
+      fields:
+        categories: $.categories
+        company_name: $.companyName
+        company_slug: $.companySlug
+        currency: $.currency
+        employment_type: $.employmentType
+        excerpt: $.excerpt
+        guid: $.guid
+        location_restrictions: $.locationRestrictions
+        max_salary: $.maxSalary
+        min_salary: $.minSalary
+        parent_categories: $.parentCategories
+        published_at: $.pubDate
+        salary_period: $.salaryPeriod
+        seniority: $.seniority
+        title: $.title
+        url: $.applicationLink
+  - name: jobs_slice_6000
+    method: GET
+    path: /jobs/api
+    params:
+      limit: 20
+      offset: 6000
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector; credits Himalayas)
+    extract:
+      format: json
+      records_path: $.jobs
+      fields:
+        categories: $.categories
+        company_name: $.companyName
+        company_slug: $.companySlug
+        currency: $.currency
+        employment_type: $.employmentType
+        excerpt: $.excerpt
+        guid: $.guid
+        location_restrictions: $.locationRestrictions
+        max_salary: $.maxSalary
+        min_salary: $.minSalary
+        parent_categories: $.parentCategories
+        published_at: $.pubDate
+        salary_period: $.salaryPeriod
+        seniority: $.seniority
+        title: $.title
+        url: $.applicationLink
+  - name: jobs_slice_9000
+    method: GET
+    path: /jobs/api
+    params:
+      limit: 20
+      offset: 9000
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector; credits Himalayas)
+    extract:
+      format: json
+      records_path: $.jobs
+      fields:
+        categories: $.categories
+        company_name: $.companyName
+        company_slug: $.companySlug
+        currency: $.currency
+        employment_type: $.employmentType
+        excerpt: $.excerpt
+        guid: $.guid
+        location_restrictions: $.locationRestrictions
+        max_salary: $.maxSalary
+        min_salary: $.minSalary
+        parent_categories: $.parentCategories
+        published_at: $.pubDate
+        salary_period: $.salaryPeriod
+        seniority: $.seniority
+        title: $.title
+        url: $.applicationLink
+  - name: jobs_slice_9800
+    method: GET
+    path: /jobs/api
+    params:
+      limit: 20
+      offset: 9800
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector; credits Himalayas)
+    extract:
+      format: json
+      records_path: $.jobs
+      fields:
+        categories: $.categories
+        company_name: $.companyName
+        company_slug: $.companySlug
+        currency: $.currency
+        employment_type: $.employmentType
+        excerpt: $.excerpt
+        guid: $.guid
+        location_restrictions: $.locationRestrictions
+        max_salary: $.maxSalary
+        min_salary: $.minSalary
+        parent_categories: $.parentCategories
+        published_at: $.pubDate
+        salary_period: $.salaryPeriod
+        seniority: $.seniority
+        title: $.title
+        url: $.applicationLink
+  timeout_seconds: 30.0
+  max_retries: 2
+  rate_limit_per_second: 0.5

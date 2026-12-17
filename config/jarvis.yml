@@ -5,9 +5,9 @@ brain:
   - deepseek-v4.1-flash
   api_key_env: OPENCODE_API_KEY
   check_interval_minutes: 15.0
-  on_worker_complete: true
+  on_worker_complete: false
   max_chain_depth: 1
-  cooldown_seconds: 30.0
+  cooldown_seconds: 300.0
   max_sources: 45
   max_discovery_calls_per_cycle: 8
   discovery_topics:

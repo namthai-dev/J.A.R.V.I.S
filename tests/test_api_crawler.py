@@ -265,6 +265,29 @@ class TestApiCrawler:
         assert route.call_count == 2
 
     @respx.mock
+    async def test_retries_malformed_rss_then_succeeds(self):
+        route = respx.get("https://api.example.com/v1/feed").mock(
+            side_effect=[
+                httpx.Response(200, text=""),
+                httpx.Response(200, text=RSS_XML),
+            ]
+        )
+        source = make_custom_source(
+            {
+                "path": "/feed",
+                "extract": {
+                    "format": "rss",
+                    "fields": {"title": "title", "url": "link"},
+                },
+            },
+            max_retries=1,
+        )
+        crawler = ApiCrawler(source, env={}, retry_backoff_seconds=0)
+        result = await crawler.crawl()
+        assert [record["title"] for record in result.records] == ["First story", "Second story"]
+        assert route.call_count == 2
+
+    @respx.mock
     async def test_client_error_does_not_retry(self):
         route = respx.get("https://api.example.com/v1/articles").mock(
             return_value=httpx.Response(404)

@@ -1,7 +1,7 @@
 id: global_semiconductor_industry_news
 name: Global Semiconductor & AI Infrastructure Industry News
 enabled: true
-schedule: 8 3,15 * * *
+schedule: 8 5 * * *
 mode: api
 dedupe_fields:
 - guid
@@ -12,22 +12,22 @@ api:
     method: GET
     path: /rss/search
     params:
-      q: (semiconductor OR chipmaker OR foundry OR "chip manufacturing" OR EDA) (report
-        OR investment OR fab OR production OR "export controls") when:30d
-      hl: en-US
-      gl: US
       ceid: US:en
+      gl: US
+      hl: en-US
+      q: (semiconductor OR chipmaker OR foundry OR "chip manufacturing" OR EDA) (report
+        OR investment OR fab OR production OR "export controls") when:5d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
@@ -36,23 +36,23 @@ api:
     method: GET
     path: /rss/search
     params:
+      ceid: US:en
+      gl: US
+      hl: en-US
       q: ("chip supply chain" OR "semiconductor equipment" OR "advanced packaging"
         OR "chip export" OR "wafer fab") (investment OR expansion OR report OR restrictions)
-        when:30d
-      hl: en-US
-      gl: US
-      ceid: US:en
+        when:5d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
@@ -61,22 +61,22 @@ api:
     method: GET
     path: /rss/search
     params:
-      q: ("data center" OR "AI infrastructure" OR "cloud infrastructure" OR "GPU cluster")
-        (investment OR launch OR expansion OR capacity) when:30d
-      hl: en-US
-      gl: US
       ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("data center" OR "AI infrastructure" OR "cloud infrastructure" OR "GPU cluster")
+        (investment OR launch OR expansion OR capacity) when:3d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
@@ -85,22 +85,22 @@ api:
     method: GET
     path: /rss/search
     params:
-      q: ("HBM" OR "high bandwidth memory" OR "AI accelerator" OR "AI chip") (TSMC
-        OR Samsung OR "SK Hynix" OR Micron OR NVIDIA OR AMD OR Broadcom) when:7d
-      hl: en-US
-      gl: US
       ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("HBM" OR "high bandwidth memory" OR "AI accelerator" OR "AI chip") (TSMC
+        OR Samsung OR "SK Hynix" OR Micron OR NVIDIA OR AMD OR Broadcom) when:2d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
@@ -109,22 +109,22 @@ api:
     method: GET
     path: /rss/search
     params:
-      q: (semiconductor OR chipmaker OR foundry) (earnings OR revenue OR forecast
-        OR "market share" OR guidance OR results) when:7d
-      hl: en-US
-      gl: US
       ceid: US:en
+      gl: US
+      hl: en-US
+      q: (semiconductor OR chipmaker OR foundry) (earnings OR revenue OR forecast
+        OR "market share" OR guidance OR results) when:2d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
@@ -133,22 +133,22 @@ api:
     method: GET
     path: /rss/search
     params:
-      q: (EDA OR "chip design" OR "semiconductor design" OR "design center") (TSMC
-        OR Synopsys OR Cadence OR Arm OR startup OR opensource) when:14d
-      hl: en-US
-      gl: US
       ceid: US:en
+      gl: US
+      hl: en-US
+      q: (EDA OR "chip design" OR "semiconductor design" OR "design center") (TSMC
+        OR Synopsys OR Cadence OR Arm OR startup OR opensource) when:7d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
@@ -157,22 +157,22 @@ api:
     method: GET
     path: /rss/search
     params:
-      q: (Vietnam OR "Viet Nam") (semiconductor OR chip OR "chip design" OR fab) (investment
-        OR factory OR production OR training OR "design center") when:14d
-      hl: en-US
-      gl: US
       ceid: US:en
+      gl: US
+      hl: en-US
+      q: (Vietnam OR "Viet Nam") (semiconductor OR chip OR "chip design" OR fab) (investment
+        OR factory OR production OR training OR "design center") when:7d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
@@ -181,22 +181,22 @@ api:
     method: GET
     path: /rss/search
     params:
-      q: ("silicon photonics" OR "chiplet" OR "RISC-V" OR "GaN" OR "SiC" OR "power
-        semiconductor") (funding OR production OR expansion OR launch) when:7d
-      hl: en-US
-      gl: US
       ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("silicon photonics" OR "chiplet" OR "RISC-V" OR "GaN" OR "SiC" OR "power
+        semiconductor") (funding OR production OR expansion OR launch) when:3d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
@@ -205,23 +205,23 @@ api:
     method: GET
     path: /rss/search
     params:
+      ceid: US:en
+      gl: US
+      hl: en-US
       q: (India OR Japan OR "South Korea" OR Malaysia OR Singapore OR Europe) (semiconductor
         OR fab OR "chip plant" OR "assembly test") (investment OR subsidy OR "new
-        plant") when:7d
-      hl: en-US
-      gl: US
-      ceid: US:en
+        plant") when:3d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
@@ -230,22 +230,22 @@ api:
     method: GET
     path: /rss/search
     params:
-      q: (DRAM OR NAND OR HBM OR "memory chip") (price OR pricing OR contract OR shortage
-        OR oversupply OR inventory) when:7d
-      hl: en-US
-      gl: US
       ceid: US:en
+      gl: US
+      hl: en-US
+      q: (DRAM OR NAND OR HBM OR "memory chip") (price OR pricing OR contract OR shortage
+        OR oversupply OR inventory) when:3d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
@@ -254,22 +254,22 @@ api:
     method: GET
     path: /rss/search
     params:
-      q: (semiconductor OR chip) (tariffs OR "export ban" OR "export controls" OR
-        antitrust OR subsidy OR "CHIPS Act" OR sanctions) when:7d
-      hl: en-US
-      gl: US
       ceid: US:en
+      gl: US
+      hl: en-US
+      q: (semiconductor OR chip) (tariffs OR "export ban" OR "export controls" OR
+        antitrust OR subsidy OR "CHIPS Act" OR sanctions) when:3d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
@@ -278,22 +278,22 @@ api:
     method: GET
     path: /rss/search
     params:
-      q: ("chip workforce" OR "semiconductor talent" OR "semiconductor jobs" OR "semiconductor
-        education" OR "chip engineer") when:14d
-      hl: en-US
-      gl: US
       ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("chip workforce" OR "semiconductor talent" OR "semiconductor jobs" OR "semiconductor
+        education" OR "chip engineer") when:7d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
@@ -302,22 +302,22 @@ api:
     method: GET
     path: /rss/search
     params:
-      q: (반도체 OR 파운드리 OR HBM OR "SK하이닉스" OR 삼성전자) (투자 OR 공장 OR 생산 OR 수출 OR 실적 OR 인력)
-        when:7d
-      hl: ko
-      gl: KR
       ceid: KR:ko
+      gl: KR
+      hl: ko
+      q: (반도체 OR 파운드리 OR HBM OR "SK하이닉스" OR 삼성전자) (투자 OR 공장 OR 생산 OR 수출 OR 실적 OR 인력)
+        when:3d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
@@ -326,22 +326,169 @@ api:
     method: GET
     path: /rss/search
     params:
-      q: (bán dẫn OR "nhà máy chip" OR "thiết kế chip" OR "đóng gói") (đầu tư OR nhà
-        máy OR sản xuất OR đào tạo OR "trung tâm" OR hợp tác) when:14d
-      hl: vi
-      gl: VN
       ceid: VN:vi
+      gl: VN
+      hl: vi
+      q: (bán dẫn OR "nhà máy chip" OR "thiết kế chip" OR "đóng gói") (đầu tư OR nhà
+        máy OR sản xuất OR đào tạo OR "trung tâm" OR hợp tác) when:7d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: hyperscaler_ai_capex
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("AI capex" OR "capital expenditure" OR "data center spending" OR "AI spending")
+        (Microsoft OR Google OR Amazon OR Meta OR Oracle OR CoreWeave OR Anthropic
+        OR OpenAI) when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
         guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: chip_startup_funding
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (fabless OR "AI chip" OR semiconductor OR photonic chip) (raises OR funding
+        OR "Series A" OR "Series B" OR valuation) when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: advanced_packaging_osat
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (OSAT OR "advanced packaging" OR CoWoS OR "assembly and test" OR "chip on
+        wafer") (capacity OR expansion OR investment OR partnership OR order) when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: custom_asic_ai_inference
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("custom silicon" OR ASIC OR "inference chip" OR "AI inference" OR TPU OR
+        NPU) (design win OR tape-out OR launch OR deployment OR order) when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: chip_equipment_materials_orders
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (ASML OR Applied Materials OR Lam Research OR Tokyo Electron OR KLA OR "wafer
+        fab equipment") (orders OR bookings OR shipments OR expansion OR results)
+        when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: india_semiconductor_eda
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (India OR Bengaluru OR "Bangalore" OR "Design Linked Incentive") (semiconductor
+        OR chip OR "chip design" OR fab OR "design center") (investment OR plant OR
+        hiring OR partnership OR policy) when:7d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'

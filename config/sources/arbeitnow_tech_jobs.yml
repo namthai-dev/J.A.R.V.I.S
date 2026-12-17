@@ -1,0 +1,40 @@
+id: arbeitnow_tech_jobs
+name: Arbeitnow Job Board API (Remote & Tech Jobs, Germany/EU)
+enabled: true
+schedule: 27 2,10,18 * * *
+mode: api
+dedupe_fields:
+- slug
+api:
+  base_url: https://www.arbeitnow.com
+  endpoints:
+  - name: latest_jobs
+    method: GET
+    path: /api/job-board-api
+    params:
+      page: 1
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        company: $.company_name
+        created_at: $.created_at
+        description: $.description
+        job_types: $.job_types
+        location: $.location
+        remote: $.remote
+        slug: $.slug
+        tags: $.tags
+        title: $.title
+        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 24
+      stop_on_empty: true
+  timeout_seconds: 30.0
+  max_retries: 2
+  rate_limit_per_second: 0.5

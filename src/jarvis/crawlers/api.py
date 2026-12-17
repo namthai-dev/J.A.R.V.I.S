@@ -330,11 +330,16 @@ class ApiCrawler:
                     try:
                         payload = response.json()
                     except ValueError as exc:
-                        raise CrawlError(
+                        raise _RetryableCrawlError(
                             f"{endpoint.name}: response from {url} is not valid JSON"
                         ) from exc
                 else:
-                    payload = parse_feed_document(response.text)
+                    try:
+                        payload = parse_feed_document(response.text)
+                    except CrawlError as exc:
+                        raise _RetryableCrawlError(
+                            f"{endpoint.name}: {exc}"
+                        ) from exc
                 return RawCapture(
                     endpoint=endpoint.name,
                     request_url=str(response.request.url),

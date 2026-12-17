@@ -11,11 +11,11 @@ dedupe_fields:
 api:
   base_url: https://news.google.com
   endpoints:
-  - name: renesas
+  - name: eda_companies_vietnam
     method: GET
     path: /rss/search
     params:
-      q: '"Renesas" Vietnam'
+      q: ("Synopsys" OR "Cadence" OR "Siemens EDA" OR "Ansys") Vietnam chip design
       hl: en-US
       gl: VN
       ceid: VN:en
@@ -33,12 +33,13 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: synopsys
+      overlap_seconds: 43200
+  - name: chip_firms_vietnam_us_jp
     method: GET
     path: /rss/search
     params:
-      q: Synopsys Vietnam
+      q: ("Renesas" OR "Marvell" OR "Ampere Computing" OR "Microchip" OR "MediaTek")
+        Vietnam
       hl: en-US
       gl: VN
       ceid: VN:en
@@ -56,12 +57,13 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: cadence
+      overlap_seconds: 43200
+  - name: chip_firms_vietnam_eu
     method: GET
     path: /rss/search
     params:
-      q: '"Cadence Design Systems" Vietnam'
+      q: ("Infineon" OR "NXP" OR "onsemi" OR "Qorvo" OR "Skyworks" OR "Silicon Labs")
+        Vietnam
       hl: en-US
       gl: VN
       ceid: VN:en
@@ -79,12 +81,13 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: marvell
+      overlap_seconds: 43200
+  - name: big_tech_vietnam_fabs
     method: GET
     path: /rss/search
     params:
-      q: Marvell Vietnam
+      q: ("Intel" OR "Samsung" OR "NVIDIA" OR "Qualcomm") Vietnam (semiconductor OR
+        plant OR factory OR AI) (investment OR expand OR hiring)
       hl: en-US
       gl: VN
       ceid: VN:en
@@ -102,12 +105,13 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: ampere_computing
+      overlap_seconds: 43200
+  - name: vietnam_chip_design_centers
     method: GET
     path: /rss/search
     params:
-      q: '"Ampere Computing" Vietnam'
+      q: Vietnam ("chip design" OR "IC design" OR "design center" OR "semiconductor
+        design")
       hl: en-US
       gl: VN
       ceid: VN:en
@@ -125,12 +129,13 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: bos_semiconductors
+      overlap_seconds: 43200
+  - name: vietnam_semiconductor_workforce
     method: GET
     path: /rss/search
     params:
-      q: '"BOS Semiconductors" Vietnam'
+      q: Vietnam semiconductor (workforce OR "chip engineers" OR training OR "human
+        resources" OR university)
       hl: en-US
       gl: VN
       ceid: VN:en
@@ -148,12 +153,37 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: viettel_semiconductor
+      overlap_seconds: 43200
+  - name: vietnam_semiconductor_vi
     method: GET
     path: /rss/search
     params:
-      q: '"Viettel Semiconductor" OR "Viettel" chip'
+      q: Việt Nam (bán dẫn OR "vi mạch" OR "chip") (nhà máy OR đầu tư OR thiết kế
+        OR trung tâm)
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 43200
+  - name: vietnam_domestic_chip_firms
+    method: GET
+    path: /rss/search
+    params:
+      q: ("Viettel" OR "FPT Semiconductor" OR "FPT Semi" OR "BOS Semiconductors" OR
+        "VinaChip") (chip OR semiconductor OR IC)
       hl: en-US
       gl: VN
       ceid: VN:en
@@ -171,12 +201,13 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: intel_products_vietnam
+      overlap_seconds: 43200
+  - name: vietnam_packaging_testing
     method: GET
     path: /rss/search
     params:
-      q: '"Intel" Vietnam semiconductor plant'
+      q: Vietnam (semiconductor OR chip) ("packaging" OR "testing" OR ATP OR OSAT
+        OR fabless OR foundry)
       hl: en-US
       gl: VN
       ceid: VN:en
@@ -194,329 +225,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: samsung_electronics_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: Samsung Vietnam semiconductor factory
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: nvidia_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: NVIDIA Vietnam AI
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: qualcomm_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: Qualcomm Vietnam
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: nxp_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: NXP Vietnam
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: infineon_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: Infineon Vietnam
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: onsemi_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: onsemi Vietnam
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: microchip_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: Microchip Technology Vietnam
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: mediatek_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: MediaTek Vietnam
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: qorvo_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: '"Qorvo" Vietnam'
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: skyworks_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: Skyworks Vietnam
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: cirrus_logic_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: '"Cirrus Logic" Vietnam'
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: silicon_labs_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: '"Silicon Labs" Vietnam'
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: synaptics_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: Synaptics Vietnam
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: fpt_semiconductor
-    method: GET
-    path: /rss/search
-    params:
-      q: FPT Semiconductor Vietnam
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
+      overlap_seconds: 43200
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5

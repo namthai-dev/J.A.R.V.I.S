@@ -12,50 +12,124 @@ api:
     method: GET
     path: /rss/search
     params:
-      q: site:facebook.com ("smartphone" OR "tablet" OR "laptop" OR "smartwatch" OR
-        "mini pc" OR "server") ("review" OR "launch" OR "price") when:30d
-      hl: en-US
-      gl: US
       ceid: US:en
+      gl: US
+      hl: en-US
+      q: site:facebook.com ("review" OR "hands-on" OR "unboxing" OR "specs") ("smartphone"
+        OR "tablet" OR "laptop" OR "smartwatch" OR "mini pc" OR "server") (price OR
+        launch) when:10d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 86400
+      overlap_seconds: 43200
   - name: facebook_gadget_reviews
     method: GET
     path: /rss/search
     params:
-      q: site:facebook.com (review OR "hands-on" OR launch OR price) (gadget OR smartphone
-        OR laptop OR tablet OR watch) when:30d
-      hl: en-US
-      gl: US
       ceid: US:en
+      gl: US
+      hl: en-US
+      q: site:facebook.com ("hands-on" OR "first look" OR "specs" OR "price") (smartphone
+        OR laptop OR tablet OR smartwatch OR "mini pc" OR NAS) (review OR launch OR
+        sale OR deal) when:10d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 86400
+      overlap_seconds: 43200
+  - name: facebook_ai_hardware_posts
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: site:facebook.com ("AI" OR GPU OR chip OR "data center" OR "mini pc" OR laptop)
+        (launch OR announce OR review OR benchmark) (price OR specs) when:10d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 43200
+  - name: facebook_device_deals
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: site:facebook.com ("price drop" OR discount OR deal OR "giá giảm") (iPhone
+        OR Samsung OR iPad OR laptop OR smartwatch OR "Galaxy Tab") when:10d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 43200
+  - name: facebook_wearables_tablets_posts
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: site:facebook.com ("Galaxy Watch" OR "Apple Watch" OR "Galaxy Tab" OR "iPad"
+        OR "Xiaomi Pad") (review OR price OR launch OR comparison) when:10d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 43200
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5

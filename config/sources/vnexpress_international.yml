@@ -1,7 +1,7 @@
 id: vnexpress_international
 name: VnExpress International (Vietnam News in English)
 enabled: true
-schedule: 25 */12 * * *
+schedule: 25 6 * * *
 mode: api
 dedupe_fields:
 - url

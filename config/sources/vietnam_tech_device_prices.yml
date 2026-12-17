@@ -32,7 +32,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 46800
+      overlap_seconds: 43200
   - name: mini_pc_price_vn
     method: GET
     path: /rss/search
@@ -56,7 +56,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 46800
+      overlap_seconds: 43200
   - name: smartphone_price_vn
     method: GET
     path: /rss/search
@@ -80,7 +80,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 46800
+      overlap_seconds: 43200
   - name: tablet_price_vn
     method: GET
     path: /rss/search
@@ -103,7 +103,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 46800
+      overlap_seconds: 43200
   - name: laptop_price_vn
     method: GET
     path: /rss/search
@@ -126,7 +126,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 46800
+      overlap_seconds: 43200
   - name: smartwatch_price_vn
     method: GET
     path: /rss/search
@@ -150,7 +150,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 46800
+      overlap_seconds: 43200
   - name: server_hardware_price_vn
     method: GET
     path: /rss/search
@@ -174,7 +174,31 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 46800
+      overlap_seconds: 43200
+  - name: tech_deals_promo_vn
+    method: GET
+    path: /rss/search
+    params:
+      q: ("khuyến mãi" OR "giảm giá" OR "mở bán" OR "đặt trước") (iPhone OR Samsung
+        OR Xiaomi OR OPPO OR laptop OR tablet OR smartwatch) (giá OR đồng)
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 43200
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5

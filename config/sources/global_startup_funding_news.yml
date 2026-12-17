@@ -1,61 +1,453 @@
 id: global_startup_funding_news
 name: Global Startup Funding & Venture Capital News
 enabled: true
-schedule: 48 2,14 * * *
+schedule: 48 3 * * *
 mode: api
 dedupe_fields:
-- guid
+- title
 api:
   base_url: https://news.google.com
   endpoints:
+  - name: late_stage_rounds_and_preseed
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("Series C" OR "Series D" OR "growth round" OR "pre-seed" OR "seed extension"
+        OR "bridge round") (technology OR AI OR startup OR fintech OR biotech OR robotics)
+        when:1d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
   - name: startup_funding_rounds
     method: GET
     path: /rss/search
     params:
-      q: (startup funding OR "raises" OR "Series A" OR "Series B" OR "seed round")
-        (technology OR AI OR semiconductor OR SaaS) when:30d
-      hl: en-US
-      gl: US
       ceid: US:en
+      gl: US
+      hl: en-US
+      q: (startup funding OR "raises" OR "Series A" OR "Series B" OR "seed round")
+        (technology OR AI OR semiconductor OR SaaS) when:3d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
+      overlap_seconds: 1800
   - name: venture_capital_tech
     method: GET
     path: /rss/search
     params:
-      q: ("venture capital" OR "VC firm" OR "funding round") (technology OR startup
-        OR AI OR fintech) when:30d
-      hl: en-US
-      gl: US
       ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("venture capital" OR "VC firm" OR "funding round") (technology OR startup
+        OR AI OR fintech) when:3d
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
+      overlap_seconds: 1800
+  - name: ai_startup_funding
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("AI startup" OR "artificial intelligence startup" OR "generative AI" OR
+        LLM) (funding OR raises OR "Series A" OR "Series B" OR seed OR valuation)
+        when:2d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: deep_tech_semiconductor_funding
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (semiconductor OR chip OR "data center" OR robotics OR "quantum computing")
+        (funding OR raises OR "Series A" OR "Series B" OR investment OR valuation)
+        when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: startup_ipo_ma_exits
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (startup OR "tech company") (IPO OR acquisition OR acquires OR "goes public")
+        (valuation OR exit OR "secondary sale") when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: climate_energy_funding
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("climate tech" OR "clean energy" OR battery OR solar OR grid) (funding OR
+        raises OR "Series A" OR "Series B" OR investment) when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: biotech_health_funding
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (biotech OR "health tech" OR medtech OR therapeutics OR "drug discovery")
+        (funding OR raises OR "Series A" OR "Series B" OR investment) when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: fintech_crypto_funding
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (fintech OR payments OR insurtech OR stablecoin OR "digital assets") (funding
+        OR raises OR "Series A" OR "Series B" OR valuation) when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: asia_seed_and_small_rounds
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (startup funding OR "Series A" OR "Series B" OR "seed round" OR "pre-seed")
+        (vietnam OR "Southeast Asia" OR Singapore OR Indonesia OR Malaysia OR Philippines
+        OR Thailand) when:7d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: cybersecurity_startup_funding
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (cybersecurity OR "security startup" OR appsec OR "identity security") (funding
+        OR raises OR "Series A" OR "Series B" OR seed OR valuation) when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: space_defense_tech_funding
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("space tech" OR "defense tech" OR "dual-use" OR satellite OR drone) (funding
+        OR raises OR "Series A" OR "Series B" OR contract OR valuation) when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: commerce_retail_logistics_funding
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (ecommerce OR "retail tech" OR "supply chain" OR logistics OR proptech OR
+        "construction tech" OR edtech) (funding OR raises OR "Series A" OR "Series
+        B" OR seed) when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: accelerators_venture_debt
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("venture debt" OR "revenue-based financing" OR accelerator OR "demo day"
+        OR "startup accelerator") (startup OR tech OR investment OR fund) when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: europe_uk_startup_funding
+    method: GET
+    path: /rss/search
+    params:
+      ceid: GB:en
+      gl: GB
+      hl: en-GB
+      q: (startup OR tech) (funding OR raises OR "Series A" OR "Series B" OR seed
+        OR "growth round") (UK OR Britain OR Germany OR France OR Europe OR Nordic)
+        when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: india_japan_korea_startup_funding
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (startup OR "tech company") (funding OR raises OR "Series A" OR "Series B"
+        OR seed OR IPO) (India OR Japan OR Korea OR "South Korea" OR China) when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: ai_agents_infra_funding
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("AI agents" OR "agentic AI" OR inference OR "AI infrastructure" OR "data
+        center" OR "GPU cloud") (funding OR raises OR seed OR "Series A" OR "Series
+        B" OR valuation) when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
+  - name: latam_africa_mena_funding
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: (startup OR fintech OR "tech company") (funding OR raises OR "Series A" OR
+        "seed round") (Brazil OR Mexico OR "Latin America" OR Africa OR Nigeria OR
+        Kenya OR Egypt OR UAE OR "Middle East") when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5
