@@ -196,12 +196,25 @@ class BrowserConfig(BaseModel):
     goal: str = Field(min_length=1)
     credentials_env: dict[str, str] = Field(default_factory=dict)
     output_schema: dict[str, Any]
+    search_url: str | None = None
     guardrails: Guardrails = Field(default_factory=Guardrails)
 
     @field_validator("start_url")
     @classmethod
     def _validate_start_url(cls, value: str) -> str:
         return _validate_http_url(value, field_name="start_url")
+
+    @field_validator("search_url")
+    @classmethod
+    def _validate_search_url(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        if "{query}" not in value:
+            raise ValueError("search_url must contain the {query} placeholder")
+        _validate_http_url(
+            value.replace("{query}", "test"), field_name="search_url"
+        )
+        return value
 
     @field_validator("output_schema")
     @classmethod

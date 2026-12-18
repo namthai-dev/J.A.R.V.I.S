@@ -409,3 +409,30 @@ class TestMergePatch:
         merge_patch(base, patch)
         assert base == {"a": {"x": 1}}
         assert patch == {"a": {"y": 2}}
+
+
+def test_browser_search_url_validation():
+    base = {
+        "id": "search_source",
+        "name": "Search Source",
+        "mode": "browser",
+        "browser": {
+            "start_url": "https://example.com",
+            "goal": "Search and extract",
+            "output_schema": {"type": "array", "items": {"type": "object"}},
+        },
+    }
+    valid = SourceConfig.model_validate(
+        {**base, "browser": {**base["browser"], "search_url": "https://example.com/search?q={query}"}}
+    )
+    assert valid.browser is not None
+    assert valid.browser.search_url == "https://example.com/search?q={query}"
+
+    with pytest.raises(ValidationError, match="placeholder"):
+        SourceConfig.model_validate(
+            {**base, "browser": {**base["browser"], "search_url": "https://example.com/search"}}
+        )
+    with pytest.raises(ValidationError):
+        SourceConfig.model_validate(
+            {**base, "browser": {**base["browser"], "search_url": "ftp://example.com/?q={query}"}}
+        )

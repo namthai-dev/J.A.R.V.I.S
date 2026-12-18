@@ -55,7 +55,10 @@ Supported source-config fields (use ONLY these; do not invent others):
   {since_unix}, {since_iso}, {since_date}, {base}. On the first run (no stored cursor)
   the endpoint's base params are used unchanged.
 - browser: start_url, goal, credentials_env, output_schema,
-  guardrails {allowed_domains, max_steps, respect_robots_txt}.
+  search_url (optional search page template containing {query}; enables
+  browser_search),
+  guardrails {allowed_domains, max_steps, respect_robots_txt}. Use
+  allowed_domains ["*"] only when the agent should follow external search results.
 
 Coverage and discovery:
 - Watch for sources that yield few genuinely new items across runs. Prefer identity-based

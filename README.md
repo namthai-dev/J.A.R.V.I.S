@@ -254,6 +254,8 @@ browser:
   goal: >
     Open the latest monthly report and extract every row of the table
     (date, title, status, url).
+  # Optional: enables the browser_search(query) tool for a site's own search page.
+  # search_url: https://portal.example.com/search?q={query}
   credentials_env:
     username: PORTAL_USERNAME
     password: PORTAL_PASSWORD
@@ -272,6 +274,14 @@ browser:
     max_steps: 30
     respect_robots_txt: true
 ```
+
+When `search_url` is set, the agent can call `browser_search(query)` to open the
+configured search page (URL-encoded `{query}`), read the ranked result links and
+snapshot, and follow relevant links. The search page host is added to the allowed
+domains automatically; use `allowed_domains: ["*"]` to let the agent follow search
+results on any public http(s) domain. `robots.txt`, `max_steps`, and rate limits
+are still enforced. Public search engines that disallow `/search` in robots.txt
+should not be used; configure the source's own search page instead.
 
 ### Auto mode
 

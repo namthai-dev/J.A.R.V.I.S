@@ -26,7 +26,7 @@ api:
     pagination:
       param: paged
       start_page: 1
-      max_pages: 1
+      max_pages: 4
       stop_on_empty: true
   - name: samsung_tag_feed
     method: GET

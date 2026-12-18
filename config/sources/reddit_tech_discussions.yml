@@ -14,7 +14,8 @@ api:
     params:
       subreddit: technology
       limit: 100
-      sort: asc
+      sort: desc
+      sort_type: created_utc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -43,7 +44,8 @@ api:
     params:
       subreddit: gadgets
       limit: 100
-      sort: asc
+      sort: desc
+      sort_type: created_utc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -72,7 +74,8 @@ api:
     params:
       subreddit: hardware
       limit: 100
-      sort: asc
+      sort: desc
+      sort_type: created_utc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -101,7 +104,8 @@ api:
     params:
       subreddit: buildapc
       limit: 100
-      sort: asc
+      sort: desc
+      sort_type: created_utc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -130,7 +134,8 @@ api:
     params:
       subreddit: Smartphones
       limit: 100
-      sort: asc
+      sort: desc
+      sort_type: created_utc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -159,7 +164,8 @@ api:
     params:
       subreddit: apple
       limit: 100
-      sort: asc
+      sort: desc
+      sort_type: created_utc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -188,7 +194,8 @@ api:
     params:
       subreddit: laptops
       limit: 100
-      sort: asc
+      sort: desc
+      sort_type: created_utc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -217,7 +224,8 @@ api:
     params:
       subreddit: smartwatch
       limit: 100
-      sort: asc
+      sort: desc
+      sort_type: created_utc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -246,7 +254,8 @@ api:
     params:
       subreddit: tablets
       limit: 100
-      sort: asc
+      sort: desc
+      sort_type: created_utc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -275,7 +284,8 @@ api:
     params:
       subreddit: MiniPCs
       limit: 100
-      sort: asc
+      sort: desc
+      sort_type: created_utc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -304,7 +314,8 @@ api:
     params:
       subreddit: homelab
       limit: 100
-      sort: asc
+      sort: desc
+      sort_type: created_utc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -333,7 +344,8 @@ api:
     params:
       subreddit: chipdesign
       limit: 100
-      sort: asc
+      sort: desc
+      sort_type: created_utc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -362,7 +374,8 @@ api:
     params:
       subreddit: cscareerquestions
       limit: 100
-      sort: asc
+      sort: desc
+      sort_type: created_utc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json

@@ -9,7 +9,7 @@ import uuid
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import quote_plus, urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
 
 import httpx
@@ -38,6 +38,12 @@ BROWSER_TOOL_SPECS: dict[str, BrowserToolSpec] = {
         "Navigate the browser to a URL (absolute or relative to the current page).",
         {"url": _STRING},
         ("url",),
+    ),
+    "browser_search": BrowserToolSpec(
+        "Search using the configured search_url template for a query and return the "
+        "search results page snapshot and result links.",
+        {"query": _STRING},
+        ("query",),
     ),
     "browser_snapshot": BrowserToolSpec(
         "Get a text snapshot of the current page: URL, title, visible text, links, "
@@ -98,6 +104,9 @@ BROWSER_TOOL_SCHEMAS: list[dict[str, Any]] = [
     }
     for name, spec in BROWSER_TOOL_SPECS.items()
 ]
+BROWSER_TOOL_SCHEMA_BY_NAME: dict[str, dict[str, Any]] = {
+    schema["function"]["name"]: schema for schema in BROWSER_TOOL_SCHEMAS
+}
 
 
 class RobotsChecker:
@@ -178,6 +187,38 @@ class PlaywrightSession:
 
     async def wait_for(self, selector: str, timeout_ms: int = 10000) -> None:
         await self.page.wait_for_selector(selector, timeout=timeout_ms)
+
+    async def search_results(self, max_results: int = 200) -> list[dict[str, str]]:
+        try:
+            return await self.page.evaluate(
+                """(maxResults) => {
+                    const results = [];
+                    const seen = new Set();
+                    for (const anchor of document.querySelectorAll('a[href]')) {
+                        let href = anchor.href || '';
+                        if (!/^https?:\\/\\//.test(href)) continue;
+                        const text = (anchor.innerText || anchor.textContent || '')
+                            .trim().replace(/\\s+/g, ' ');
+                        if (text.length < 8) continue;
+                        try {
+                            const parsed = new URL(href);
+                            if (parsed.hostname.endsWith('duckduckgo.com')) {
+                                const target = parsed.searchParams.get('uddg');
+                                if (target) href = decodeURIComponent(target);
+                            }
+                        } catch (error) {}
+                        const key = href.split('#')[0];
+                        if (!key || seen.has(key)) continue;
+                        seen.add(key);
+                        results.push({title: text.slice(0, 180), url: key});
+                        if (results.length >= maxResults) break;
+                    }
+                    return results;
+                }""",
+                max_results,
+            )
+        except Exception:
+            return []
 
     async def snapshot(self, max_chars: int = 8000) -> str:
         url = self.page.url
@@ -283,14 +324,24 @@ class BrowserCrawler:
         configured = [d.lower().strip() for d in self.config.guardrails.allowed_domains]
         configured = [d for d in configured if d]
         if configured:
-            return configured
-        host = (urlsplit(self.config.start_url).hostname or "").lower()
-        return [host] if host else []
+            domains = list(configured)
+        else:
+            host = (urlsplit(self.config.start_url).hostname or "").lower()
+            domains = [host] if host else []
+        if self.config.search_url and "*" not in domains:
+            search_host = (
+                urlsplit(self.config.search_url.replace("{query}", "query")).hostname or ""
+            ).lower()
+            if search_host and search_host not in domains:
+                domains.append(search_host)
+        return domains
 
     def _ensure_domain_allowed(self, url: str, allowed_domains: list[str]) -> None:
         parts = urlsplit(url)
         if parts.scheme not in {"http", "https"} or not parts.hostname:
             raise CrawlError(f"URL {url!r} is not an allowed http(s) URL")
+        if "*" in allowed_domains:
+            return
         host = parts.hostname.lower()
         if not any(host == d or host.endswith("." + d) for d in allowed_domains):
             raise CrawlError(
@@ -324,9 +375,23 @@ class BrowserCrawler:
 
     # ---- prompts ---------------------------------------------------------
 
+    def _tool_schemas(self) -> list[dict[str, Any]]:
+        return [
+            schema
+            for name, schema in BROWSER_TOOL_SCHEMA_BY_NAME.items()
+            if name != "browser_search" or self.config.search_url
+        ]
+
     def _system_prompt(self, allowed_domains: list[str]) -> str:
         credential_names = ", ".join(sorted(self.config.credentials_env)) or "none"
         schema_text = json.dumps(self.config.output_schema, ensure_ascii=False, indent=2)
+        search_hint = ""
+        if self.config.search_url:
+            search_hint = (
+                "- Use browser_search(query) to open the configured search page for a query; "
+                "read the returned result links/snapshot and then open relevant links with "
+                "browser_goto or browser_click.\n"
+            )
         return (
             "You are a browser automation agent extracting structured data from a website.\n"
             f"Goal: {self.config.goal}\n"
@@ -340,6 +405,7 @@ class BrowserCrawler:
             "How to work:\n"
             "- Use browser_snapshot to see the current page's visible text, links, "
             "and form fields.\n"
+            f"{search_hint}"
             "- Use CSS selectors with browser_click, browser_fill (text or credential), "
             "and browser_press.\n"
             "- Use browser_wait or browser_wait_for when content loads asynchronously.\n"
@@ -439,6 +505,63 @@ class BrowserCrawler:
             await session.goto(resolved)
             snapshot = await session.snapshot(max_chars=6000)
             return {"url": resolved, "snapshot": snapshot}
+
+        if name == "browser_search":
+            if not self.config.search_url:
+                raise ValueError("browser_search is not configured (search_url is not set)")
+            query = arguments["query"]
+            if not isinstance(query, str) or not query.strip():
+                raise ValueError("query must be a non-empty string")
+            cleaned_query = query.strip()
+            search_url = self.config.search_url.replace(
+                "{query}", quote_plus(cleaned_query)
+            )
+            try:
+                await self._ensure_url_allowed(search_url, allowed_domains, robots)
+            except CrawlError as exc:
+                return {"error": str(exc)}
+            await session.goto(search_url)
+            await session.wait(1.0)
+            snapshot = await session.snapshot(max_chars=10000)
+            extract_results = getattr(session, "search_results", None)
+            raw_results = (
+                await extract_results(max_results=300) if callable(extract_results) else []
+            )
+            search_base = urlsplit(search_url)
+            search_host = (search_base.hostname or "").lower()
+            search_path = search_base.path.rstrip("/")
+
+            def is_search_page_link(result: dict[str, Any]) -> bool:
+                parsed = urlsplit(str(result.get("url") or ""))
+                return (
+                    (parsed.hostname or "").lower() == search_host
+                    and parsed.path.rstrip("/") == search_path
+                )
+
+            raw_results = [
+                result
+                for result in raw_results
+                if not is_search_page_link(result)
+            ]
+            if raw_results:
+                query_tokens = [
+                    token for token in cleaned_query.lower().split() if token
+                ]
+
+                def relevance(result: dict[str, Any]) -> tuple[int, int]:
+                    haystack = f"{result.get('title', '')} {result.get('url', '')}".lower()
+                    return (
+                        sum(1 for token in query_tokens if token in haystack),
+                        len(str(result.get("title") or "")),
+                    )
+
+                raw_results = sorted(raw_results, key=relevance, reverse=True)
+            return {
+                "query": cleaned_query,
+                "url": await session.current_url(),
+                "results": raw_results[:12],
+                "snapshot": snapshot,
+            }
 
         if name == "browser_snapshot":
             max_chars = max(500, min(int(arguments.get("max_chars", 8000)), 20000))
@@ -562,7 +685,7 @@ class BrowserCrawler:
                 for _ in range(max_steps):
                     response: ChatResponse = await llm.chat(
                         messages,
-                        tools=BROWSER_TOOL_SCHEMAS,
+                        tools=self._tool_schemas(),
                         session_id=llm_session_id,
                     )
                     if not response.tool_calls:

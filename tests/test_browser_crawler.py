@@ -191,6 +191,7 @@ async def test_agent_completes_extraction_flow():
     assert "Reports table" in combined
     schema_names = {t["function"]["name"] for t in llm.calls[0]["tools"]}
     assert {"browser_goto", "browser_snapshot", "browser_fill", "finish"} <= schema_names
+    assert "browser_search" not in schema_names
     session_ids = {call["session_id"] for call in llm.calls}
     assert len(session_ids) == 1
     assert next(iter(session_ids)).startswith("browser-")
@@ -541,3 +542,188 @@ async def test_non_http_goto_rejected():
     assert goto_actions == [("goto", "https://portal.example.com/reports")]
     tool_message = llm.calls[1]["messages"][-1]
     assert "error" in tool_message["content"]
+
+
+class SearchFakeSession(FakeSession):
+    def __init__(self):
+        super().__init__()
+        self.search_results_payload = [
+            {
+                "title": "Unrelated navigation link",
+                "url": "https://portal.example.com/about",
+            },
+            {
+                "title": "Mini PC buying guide",
+                "url": "https://portal.example.com/mini-pc-guide",
+            },
+            {
+                "title": "Mini PC search filter",
+                "url": "https://search.example.com/find?q=mini+pc",
+            },
+        ]
+
+    async def search_results(self, max_results=60):
+        self.actions.append(("search_results", max_results))
+        return list(self.search_results_payload)
+
+
+@respx.mock
+async def test_browser_search_tool_renders_query_and_returns_result_links():
+    respx.get("https://portal.example.com/robots.txt").mock(
+        return_value=httpx.Response(200, text=ROBOTS_ALLOW)
+    )
+    respx.get("https://search.example.com/robots.txt").mock(
+        return_value=httpx.Response(200, text=ROBOTS_ALLOW)
+    )
+    session = SearchFakeSession()
+    llm = FakeLLM(
+        [
+            ChatResponse(
+                content="Searching.",
+                tool_calls=[
+                    tool_call("c1", "browser_search", {"query": "mini pc & laptop"})
+                ],
+            ),
+            ChatResponse(
+                content="Done.",
+                tool_calls=[tool_call("c2", "finish", {"records": []})],
+            ),
+        ]
+    )
+    source = browser_source(
+        start_url="https://portal.example.com/search",
+        search_url="https://search.example.com/find?q={query}",
+        goal="Search for mini PC reviews and extract the best result links.",
+        guardrails={
+            "allowed_domains": ["portal.example.com"],
+            "max_steps": 10,
+            "respect_robots_txt": True,
+        },
+    )
+    crawler = BrowserCrawler(
+        source,
+        settings=JarvisSettings(),
+        env={},
+        llm=llm,
+        session_factory=lambda: session,
+    )
+    result = await crawler.crawl()
+    assert result.records == []
+
+    goto_actions = [a for a in session.actions if a[0] == "goto"]
+    assert goto_actions == [
+        ("goto", "https://portal.example.com/search"),
+        ("goto", "https://search.example.com/find?q=mini+pc+%26+laptop"),
+    ]
+    tool_message = llm.calls[1]["messages"][-1]
+    payload = json.loads(tool_message["content"])
+    assert payload["query"] == "mini pc & laptop"
+    assert payload["url"] == "https://search.example.com/find?q=mini+pc+%26+laptop"
+    assert payload["results"][0]["title"] == "Mini PC buying guide"
+    assert payload["results"][1]["title"] == "Unrelated navigation link"
+    assert "snapshot" in payload
+    first_tools = {t["function"]["name"] for t in llm.calls[0]["tools"]}
+    assert "browser_search" in first_tools
+
+
+@respx.mock
+async def test_wildcard_allowed_domains_permits_external_goto():
+    respx.get("https://portal.example.com/robots.txt").mock(
+        return_value=httpx.Response(200, text=ROBOTS_ALLOW)
+    )
+    respx.get("https://external.example.com/robots.txt").mock(
+        return_value=httpx.Response(200, text=ROBOTS_ALLOW)
+    )
+    session = FakeSession()
+    llm = FakeLLM(
+        [
+            ChatResponse(
+                content="Opening result.",
+                tool_calls=[
+                    tool_call(
+                        "c1",
+                        "browser_goto",
+                        {"url": "https://external.example.com/article"},
+                    )
+                ],
+            ),
+            ChatResponse(
+                content="Done.",
+                tool_calls=[tool_call("c2", "finish", {"records": []})],
+            ),
+        ]
+    )
+    source = browser_source(
+        guardrails={
+            "allowed_domains": ["*"],
+            "max_steps": 10,
+            "respect_robots_txt": True,
+        }
+    )
+    crawler = BrowserCrawler(
+        source,
+        settings=JarvisSettings(),
+        env={},
+        llm=llm,
+        session_factory=lambda: session,
+    )
+    await crawler.crawl()
+    goto_actions = [a for a in session.actions if a[0] == "goto"]
+    assert ("goto", "https://external.example.com/article") in goto_actions
+
+
+@respx.mock
+async def test_search_host_is_automatically_allowed_but_other_domains_still_blocked():
+    respx.get("https://portal.example.com/robots.txt").mock(
+        return_value=httpx.Response(200, text=ROBOTS_ALLOW)
+    )
+    respx.get("https://search.example.com/robots.txt").mock(
+        return_value=httpx.Response(200, text=ROBOTS_ALLOW)
+    )
+    session = SearchFakeSession()
+    llm = FakeLLM(
+        [
+            ChatResponse(
+                content="Testing boundaries.",
+                tool_calls=[
+                    tool_call("c1", "browser_search", {"query": "mini pc"}),
+                    tool_call(
+                        "c2",
+                        "browser_goto",
+                        {"url": "https://blocked.example.com/page"},
+                    ),
+                ],
+            ),
+            ChatResponse(
+                content="Done.",
+                tool_calls=[tool_call("c3", "finish", {"records": []})],
+            ),
+        ]
+    )
+    source = browser_source(
+        start_url="https://portal.example.com/search",
+        search_url="https://search.example.com/find?q={query}",
+        guardrails={
+            "allowed_domains": ["portal.example.com"],
+            "max_steps": 10,
+            "respect_robots_txt": True,
+        },
+    )
+    crawler = BrowserCrawler(
+        source,
+        settings=JarvisSettings(),
+        env={},
+        llm=llm,
+        session_factory=lambda: session,
+    )
+    await crawler.crawl()
+    goto_actions = [a for a in session.actions if a[0] == "goto"]
+    assert ("goto", "https://search.example.com/find?q=mini+pc") in goto_actions
+    assert ("goto", "https://blocked.example.com/page") not in goto_actions
+    tool_messages = [
+        message
+        for message in llm.calls[1]["messages"]
+        if message.get("role") == "tool"
+    ]
+    blocked_payload = json.loads(tool_messages[-1]["content"])
+    assert "allowed_domains" in blocked_payload["error"]

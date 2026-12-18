@@ -1,0 +1,38 @@
+id: vnexpress_browser_search
+name: VnExpress Browser Tech Search (Mini PC, Tablet, Laptop, Smartphone)
+enabled: true
+schedule: 25 */12 * * *
+mode: browser
+dedupe_fields:
+- url
+browser:
+  start_url: https://timkiem.vnexpress.net/
+  goal: Find recent VnExpress articles about mini PCs, tablets, laptops and smartphones
+    by searching the site with browser_search for queries such as 'mini pc', 'iPad',
+    'laptop' and 'smartphone'. Extract up to 8 relevant article records from the search
+    results with query, title, url and a short summary when visible.
+  credentials_env: {}
+  output_schema:
+    type: array
+    items:
+      type: object
+      properties:
+        query:
+          type: string
+        title:
+          type: string
+        url:
+          type: string
+        summary:
+          type: string
+      required:
+      - query
+      - title
+      - url
+  search_url: https://timkiem.vnexpress.net/?q={query}
+  guardrails:
+    allowed_domains:
+    - timkiem.vnexpress.net
+    - vnexpress.net
+    max_steps: 10
+    respect_robots_txt: true
