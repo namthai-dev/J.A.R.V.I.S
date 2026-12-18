@@ -2,14 +2,14 @@ id: weworkremotely_tech_jobs
 name: We Work Remotely Remote Jobs (Programming, DevOps, Product, Design, Sales/Marketing
   & Support)
 enabled: true
-schedule: 18 */6 * * *
+schedule: 18 */12 * * *
 mode: api
 dedupe_fields:
 - guid
 api:
   base_url: https://weworkremotely.com
   endpoints:
-  - name: all_remote_jobs
+  - name: main_feed
     method: GET
     path: /remote-jobs.rss
     params: {}
@@ -26,7 +26,24 @@ api:
         summary: description
         title: title
         url: link
-  - name: category_programming_jobs
+  - name: category_all_other_jobs
+    method: GET
+    path: /categories/all-other-remote-jobs.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        category: category
+        guid: guid
+        published_at: pubDate
+        region: region
+        summary: description
+        title: title
+        url: link
+  - name: category_programming
     method: GET
     path: /categories/remote-programming-jobs.rss
     params: {}
@@ -43,7 +60,7 @@ api:
         summary: description
         title: title
         url: link
-  - name: category_devops_sysadmin_jobs
+  - name: category_devops
     method: GET
     path: /categories/remote-devops-sysadmin-jobs.rss
     params: {}
@@ -60,7 +77,58 @@ api:
         summary: description
         title: title
         url: link
-  - name: category_product_jobs
+  - name: category_front_end_programming
+    method: GET
+    path: /categories/remote-front-end-programming-jobs.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        category: category
+        guid: guid
+        published_at: pubDate
+        region: region
+        summary: description
+        title: title
+        url: link
+  - name: category_back_end_programming
+    method: GET
+    path: /categories/remote-back-end-programming-jobs.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        category: category
+        guid: guid
+        published_at: pubDate
+        region: region
+        summary: description
+        title: title
+        url: link
+  - name: category_design
+    method: GET
+    path: /categories/remote-design-jobs.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        category: category
+        guid: guid
+        published_at: pubDate
+        region: region
+        summary: description
+        title: title
+        url: link
+  - name: category_product
     method: GET
     path: /categories/remote-product-jobs.rss
     params: {}
@@ -77,9 +145,43 @@ api:
         summary: description
         title: title
         url: link
-  - name: category_design_jobs
+  - name: category_sales_marketing
     method: GET
-    path: /categories/remote-design-jobs.rss
+    path: /categories/remote-sales-and-marketing-jobs.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        category: category
+        guid: guid
+        published_at: pubDate
+        region: region
+        summary: description
+        title: title
+        url: link
+  - name: category_customer_support
+    method: GET
+    path: /categories/remote-customer-support-jobs.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        category: category
+        guid: guid
+        published_at: pubDate
+        region: region
+        summary: description
+        title: title
+        url: link
+  - name: category_full_stack_programming
+    method: GET
+    path: /categories/remote-full-stack-programming-jobs.rss
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*

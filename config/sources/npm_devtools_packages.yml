@@ -158,6 +158,181 @@ api:
         npm_url: $.package.links.npm
         repository_url: $.package.links.repository
         publisher: $.package.publisher.username
+  - name: typescript_packages
+    method: GET
+    path: /-/v1/search
+    params:
+      text: keywords:typescript
+      size: 250
+      sort: updated
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.objects
+      fields:
+        package_name: $.package.name
+        version: $.package.version
+        description: $.package.description
+        published_date: $.package.date
+        last_updated: $.updated
+        monthly_downloads: $.downloads.monthly
+        weekly_downloads: $.downloads.weekly
+        score: $.score.final
+        npm_url: $.package.links.npm
+        repository_url: $.package.links.repository
+        publisher: $.package.publisher.username
+  - name: rust_packages
+    method: GET
+    path: /-/v1/search
+    params:
+      text: keywords:rust
+      size: 250
+      sort: updated
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.objects
+      fields:
+        package_name: $.package.name
+        version: $.package.version
+        description: $.package.description
+        published_date: $.package.date
+        last_updated: $.updated
+        monthly_downloads: $.downloads.monthly
+        weekly_downloads: $.downloads.weekly
+        score: $.score.final
+        npm_url: $.package.links.npm
+        repository_url: $.package.links.repository
+        publisher: $.package.publisher.username
+  - name: docker_packages
+    method: GET
+    path: /-/v1/search
+    params:
+      text: keywords:docker
+      size: 250
+      sort: updated
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.objects
+      fields:
+        package_name: $.package.name
+        version: $.package.version
+        description: $.package.description
+        published_date: $.package.date
+        last_updated: $.updated
+        monthly_downloads: $.downloads.monthly
+        weekly_downloads: $.downloads.weekly
+        score: $.score.final
+        npm_url: $.package.links.npm
+        repository_url: $.package.links.repository
+        publisher: $.package.publisher.username
+  - name: database_packages
+    method: GET
+    path: /-/v1/search
+    params:
+      text: keywords:database
+      size: 250
+      sort: updated
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.objects
+      fields:
+        package_name: $.package.name
+        version: $.package.version
+        description: $.package.description
+        published_date: $.package.date
+        last_updated: $.updated
+        monthly_downloads: $.downloads.monthly
+        weekly_downloads: $.downloads.weekly
+        score: $.score.final
+        npm_url: $.package.links.npm
+        repository_url: $.package.links.repository
+        publisher: $.package.publisher.username
+  - name: cli_tools_sort_stars
+    method: GET
+    path: /-/v1/search
+    params:
+      text: keywords:cli-tool
+      size: 250
+      sort: updated
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.objects
+      fields:
+        package_name: $.package.name
+        version: $.package.version
+        description: $.package.description
+        published_date: $.package.date
+        last_updated: $.updated
+        monthly_downloads: $.downloads.monthly
+        weekly_downloads: $.downloads.weekly
+        score: $.score.final
+        npm_url: $.package.links.npm
+        repository_url: $.package.links.repository
+        publisher: $.package.publisher.username
+  - name: mcp_packages
+    method: GET
+    path: /-/v1/search
+    params:
+      text: keywords:mcp
+      size: 250
+      sort: updated
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.objects
+      fields:
+        package_name: $.package.name
+        version: $.package.version
+        description: $.package.description
+        published_date: $.package.date
+        last_updated: $.updated
+        monthly_downloads: $.downloads.monthly
+        weekly_downloads: $.downloads.weekly
+        score: $.score.final
+        npm_url: $.package.links.npm
+        repository_url: $.package.links.repository
+        publisher: $.package.publisher.username
+  - name: devops_packages
+    method: GET
+    path: /-/v1/search
+    params:
+      text: keywords:devops
+      size: 250
+      sort: updated
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.objects
+      fields:
+        package_name: $.package.name
+        version: $.package.version
+        description: $.package.description
+        published_date: $.package.date
+        last_updated: $.updated
+        monthly_downloads: $.downloads.monthly
+        weekly_downloads: $.downloads.weekly
+        score: $.score.final
+        npm_url: $.package.links.npm
+        repository_url: $.package.links.repository
+        publisher: $.package.publisher.username
   timeout_seconds: 20.0
   max_retries: 3
   rate_limit_per_second: 1.0

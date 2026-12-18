@@ -1,7 +1,7 @@
 id: android_authority_news
-name: Android Authority Smartphone Reviews & Prices
+name: Android Authority Smartphone Reviews & Prices (RSS feeds, paginated)
 enabled: true
-schedule: 20 */12 * * *
+schedule: 20 */6 * * *
 mode: api
 dedupe_fields:
 - guid
@@ -23,6 +23,131 @@ api:
         summary: description
         title: title
         url: link
-  timeout_seconds: 25.0
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 3
+      stop_on_empty: true
+  - name: samsung_tag_feed
+    method: GET
+    path: /tag/samsung/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+  - name: google_tag_feed
+    method: GET
+    path: /tag/google/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+  - name: wearos_tag_feed
+    method: GET
+    path: /tag/wear-os/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+  - name: xiaomi_tag_feed
+    method: GET
+    path: /tag/xiaomi/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+  - name: oneplus_tag_feed
+    method: GET
+    path: /tag/oneplus/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+  - name: android17_tag_feed
+    method: GET
+    path: /tag/android-17/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+  timeout_seconds: 40.0
   max_retries: 3
   rate_limit_per_second: 0.25

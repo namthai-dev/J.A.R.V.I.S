@@ -197,6 +197,6 @@ api:
       param: q
       template: '{base} AND created:[{since_date} TO *]'
       overlap_seconds: 3600
-  timeout_seconds: 20.0
-  max_retries: 2
+  timeout_seconds: 300.0
+  max_retries: 3
   rate_limit_per_second: 0.5

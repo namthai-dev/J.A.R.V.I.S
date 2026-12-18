@@ -299,6 +299,91 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
+  - name: tag_formalmethods
+    method: GET
+    path: /t/formalmethods.json
+    params: {}
+    headers: {}
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+  - name: tag_performance
+    method: GET
+    path: /t/performance.json
+    params: {}
+    headers: {}
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+  - name: tag_math
+    method: GET
+    path: /t/math.json
+    params: {}
+    headers: {}
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+  - name: tag_javascript
+    method: GET
+    path: /t/javascript.json
+    params: {}
+    headers: {}
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+  - name: tag_distributed
+    method: GET
+    path: /t/distributed.json
+    params: {}
+    headers: {}
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
   timeout_seconds: 20.0
   max_retries: 3
   rate_limit_per_second: 1.0
