@@ -1,5 +1,6 @@
 id: crossref_ai_research
-name: Crossref Recent AI & ML Journal Articles
+name: Crossref Recent AI & ML Journal Articles (relevance-ranked within the incremental
+  date window)
 enabled: true
 schedule: 5 */12 * * *
 mode: api
@@ -13,10 +14,8 @@ api:
     path: /works
     params:
       filter: type:journal-article
-      query: machine learning artificial intelligence large language model
+      query.title: machine learning artificial intelligence large language model
       rows: 100
-      sort: created
-      order: desc
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0

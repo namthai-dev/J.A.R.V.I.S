@@ -8,16 +8,15 @@ dedupe_fields:
 api:
   base_url: https://e.vnexpress.net
   endpoints:
-  - name: tech
+  - name: news
     method: GET
-    path: /rss/tech.rss
+    path: /rss/news.rss
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
-      records_path: $
       fields:
         guid: guid
         published_at: pubDate
@@ -33,23 +32,36 @@ api:
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
-      records_path: $
       fields:
         guid: guid
         published_at: pubDate
         summary: description
         title: title
         url: link
-  - name: news
+  - name: tech
     method: GET
-    path: /rss/news.rss
+    path: /rss/tech.rss
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
-      records_path: $
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: travel
+    method: GET
+    path: /rss/travel.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
       fields:
         guid: guid
         published_at: pubDate
@@ -65,7 +77,21 @@ api:
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
-      records_path: $
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: sports
+    method: GET
+    path: /rss/sports.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
       fields:
         guid: guid
         published_at: pubDate
@@ -81,7 +107,6 @@ api:
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
-      records_path: $
       fields:
         guid: guid
         published_at: pubDate

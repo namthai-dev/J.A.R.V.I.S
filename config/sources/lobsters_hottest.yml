@@ -1,7 +1,6 @@
 id: lobsters_hottest
-name: Lobsters Newest, ML, AI, Security, Programming, Rust, Linux, Go, Databases,
-  Web, Python, JavaScript, Hardware, Networking, Math, Compsci, Formal Methods, FreeBSD,
-  Performance, Graphics, C & Unix Stories
+name: Lobsters Newest, Science, Debugging, Visualization & Privacy Stories (plus ML,
+  AI, Security, Programming, Rust, Linux, Go and more)
 enabled: true
 schedule: 30 6 * * *
 mode: api
@@ -27,6 +26,11 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 8
+      stop_on_empty: true
   - name: hottest
     method: GET
     path: /hottest.json
@@ -44,9 +48,60 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
+  - name: front_page_2
+    method: GET
+    path: /page/2.json
+    params: {}
+    headers: {}
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+  - name: front_page_3
+    method: GET
+    path: /page/3.json
+    params: {}
+    headers: {}
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
   - name: tag_ai
     method: GET
     path: /t/ai.json
+    params: {}
+    headers: {}
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+  - name: tag_ml
+    method: GET
+    path: /t/ml.json
     params: {}
     headers: {}
     extract:
@@ -95,23 +150,6 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
-  - name: tag_ml
-    method: GET
-    path: /t/ml.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
   - name: tag_rust
     method: GET
     path: /t/rust.json
@@ -146,9 +184,9 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
-  - name: tag_go
+  - name: tag_privacy
     method: GET
-    path: /t/go.json
+    path: /t/privacy.json
     params: {}
     headers: {}
     extract:
@@ -163,9 +201,9 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
-  - name: tag_python
+  - name: tag_science
     method: GET
-    path: /t/python.json
+    path: /t/science.json
     params: {}
     headers: {}
     extract:
@@ -180,9 +218,9 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
-  - name: tag_databases
+  - name: tag_debugging
     method: GET
-    path: /t/databases.json
+    path: /t/debugging.json
     params: {}
     headers: {}
     extract:
@@ -197,26 +235,9 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
-  - name: tag_web
+  - name: tag_visualization
     method: GET
-    path: /t/web.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-  - name: tag_hardware
-    method: GET
-    path: /t/hardware.json
+    path: /t/visualization.json
     params: {}
     headers: {}
     extract:
@@ -248,9 +269,9 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
-  - name: tag_compsci
+  - name: tag_hardware
     method: GET
-    path: /t/compsci.json
+    path: /t/hardware.json
     params: {}
     headers: {}
     extract:
@@ -265,9 +286,9 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
-  - name: tag_graphics
+  - name: tag_databases
     method: GET
-    path: /t/graphics.json
+    path: /t/databases.json
     params: {}
     headers: {}
     extract:
@@ -282,9 +303,9 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
-  - name: tag_reversing
+  - name: tag_distributed
     method: GET
-    path: /t/reversing.json
+    path: /t/distributed.json
     params: {}
     headers: {}
     extract:
@@ -299,9 +320,9 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
-  - name: tag_formalmethods
+  - name: tag_compilers
     method: GET
-    path: /t/formalmethods.json
+    path: /t/compilers.json
     params: {}
     headers: {}
     extract:
@@ -333,6 +354,74 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
+  - name: tag_devops
+    method: GET
+    path: /t/devops.json
+    params: {}
+    headers: {}
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+  - name: tag_wasm
+    method: GET
+    path: /t/wasm.json
+    params: {}
+    headers: {}
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+  - name: tag_web
+    method: GET
+    path: /t/web.json
+    params: {}
+    headers: {}
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+  - name: tag_android
+    method: GET
+    path: /t/android.json
+    params: {}
+    headers: {}
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
   - name: tag_math
     method: GET
     path: /t/math.json
@@ -350,9 +439,9 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
-  - name: tag_javascript
+  - name: tag_graphics
     method: GET
-    path: /t/javascript.json
+    path: /t/graphics.json
     params: {}
     headers: {}
     extract:
@@ -367,9 +456,43 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
-  - name: tag_distributed
+  - name: tag_cryptography
     method: GET
-    path: /t/distributed.json
+    path: /t/cryptography.json
+    params: {}
+    headers: {}
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+  - name: tag_scaling
+    method: GET
+    path: /t/scaling.json
+    params: {}
+    headers: {}
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.submitter_user
+        comments_url: $.comments_url
+        created_at: $.created_at
+        score: $.score
+        story_id: $.short_id
+        tags: $.tags
+        title: $.title
+        url: $.url
+  - name: tag_video
+    method: GET
+    path: /t/video.json
     params: {}
     headers: {}
     extract:

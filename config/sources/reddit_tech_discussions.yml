@@ -14,7 +14,7 @@ api:
     params:
       subreddit: technology
       limit: 100
-      sort: desc
+      sort: asc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -36,14 +36,14 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 3600
+      overlap_seconds: 60
   - name: gadgets
     method: GET
     path: /api/posts/search
     params:
       subreddit: gadgets
       limit: 100
-      sort: desc
+      sort: asc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -65,14 +65,14 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 3600
+      overlap_seconds: 60
   - name: hardware
     method: GET
     path: /api/posts/search
     params:
       subreddit: hardware
       limit: 100
-      sort: desc
+      sort: asc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -94,14 +94,14 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 3600
+      overlap_seconds: 60
   - name: buildapc
     method: GET
     path: /api/posts/search
     params:
       subreddit: buildapc
       limit: 100
-      sort: desc
+      sort: asc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -123,14 +123,14 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 3600
+      overlap_seconds: 60
   - name: smartphones
     method: GET
     path: /api/posts/search
     params:
       subreddit: Smartphones
       limit: 100
-      sort: desc
+      sort: asc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -152,14 +152,14 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 3600
+      overlap_seconds: 60
   - name: apple
     method: GET
     path: /api/posts/search
     params:
       subreddit: apple
       limit: 100
-      sort: desc
+      sort: asc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -181,14 +181,14 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 3600
+      overlap_seconds: 60
   - name: laptops
     method: GET
     path: /api/posts/search
     params:
       subreddit: laptops
       limit: 100
-      sort: desc
+      sort: asc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -210,14 +210,14 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 3600
+      overlap_seconds: 60
   - name: smartwatch
     method: GET
     path: /api/posts/search
     params:
       subreddit: smartwatch
       limit: 100
-      sort: desc
+      sort: asc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -239,14 +239,14 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 3600
+      overlap_seconds: 60
   - name: tablets
     method: GET
     path: /api/posts/search
     params:
       subreddit: tablets
       limit: 100
-      sort: desc
+      sort: asc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -268,14 +268,14 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 3600
+      overlap_seconds: 60
   - name: minipcs
     method: GET
     path: /api/posts/search
     params:
       subreddit: MiniPCs
       limit: 100
-      sort: desc
+      sort: asc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -297,14 +297,14 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 3600
+      overlap_seconds: 60
   - name: homelab
     method: GET
     path: /api/posts/search
     params:
       subreddit: homelab
       limit: 100
-      sort: desc
+      sort: asc
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
@@ -326,7 +326,65 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 3600
+      overlap_seconds: 60
+  - name: chipdesign
+    method: GET
+    path: /api/posts/search
+    params:
+      subreddit: chipdesign
+      limit: 100
+      sort: asc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        id: $.id
+        title: $.title
+        url: $.url
+        permalink: $.permalink
+        subreddit: $.subreddit
+        author: $.author
+        score: $.score
+        comments: $.num_comments
+        published_at: $.created_utc
+        selftext: $.selftext
+        flair: $.link_flair_text
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 60
+  - name: cscareerquestions
+    method: GET
+    path: /api/posts/search
+    params:
+      subreddit: cscareerquestions
+      limit: 100
+      sort: asc
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/json
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        id: $.id
+        title: $.title
+        url: $.url
+        permalink: $.permalink
+        subreddit: $.subreddit
+        author: $.author
+        score: $.score
+        comments: $.num_comments
+        published_at: $.created_utc
+        selftext: $.selftext
+        flair: $.link_flair_text
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 60
   timeout_seconds: 60.0
   max_retries: 8
   rate_limit_per_second: 0.06

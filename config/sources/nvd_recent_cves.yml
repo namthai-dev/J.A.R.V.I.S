@@ -12,9 +12,9 @@ api:
     method: GET
     path: /rest/json/cves/2.0
     params:
-      lastModEndDate: '2027-04-01T00:00:00Z'
-      lastModStartDate: '2026-12-17T00:00:00Z'
-      resultsPerPage: 500
+      lastModStartDate: '2026-12-18T00:00:00.000+00:00'
+      lastModEndDate: '2027-04-16T00:00:00.000+00:00'
+      resultsPerPage: 200
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -32,12 +32,12 @@ api:
     pagination:
       param: startIndex
       start_page: 0
-      max_pages: 2
+      max_pages: 4
       stop_on_empty: true
     incremental:
       param: lastModStartDate
       template: '{since_iso}'
-      overlap_seconds: 600
+      overlap_seconds: 900
   timeout_seconds: 60.0
   max_retries: 5
   rate_limit_per_second: 0.1

@@ -4,7 +4,7 @@ enabled: true
 schedule: 48 3 * * *
 mode: api
 dedupe_fields:
-- title
+- guid
 api:
   base_url: https://news.google.com
   endpoints:
