@@ -344,8 +344,31 @@ jarvis data sources                          # list sources and record counts
 jarvis data records example_news --limit 10  # inspect stored records
 jarvis data search "keyword"                 # search records across sources
 jarvis brain --once                          # run a single brain cycle (debugging)
+jarvis desktop run "Search VnExpress for mini PC news" \
+  --url https://timkiem.vnexpress.net/ \
+  --search-url 'https://timkiem.vnexpress.net/?q={query}' \
+  --allowed-domain timkiem.vnexpress.net --allowed-domain vnexpress.net
 make web                                     # Streamlit web app at http://localhost:8501
 ```
+
+## Desktop agent (Brave-only)
+
+`jarvis desktop run "<goal>"` opens the installed **Brave Browser** app through
+Playwright (dedicated profile at `data/desktop/brave-profile`, so your normal
+Brave windows/profile are untouched) and runs an LLM tool loop confined to Brave.
+
+- Tools: `brave_goto`, `brave_search` (when `--search-url` with `{query}` is
+  provided), `brave_snapshot`, `brave_screenshot`, `brave_click`, `brave_fill`,
+  `brave_press`, `brave_wait`, `brave_wait_for`, `brave_list_tabs`,
+  `brave_new_tab`, `brave_select_tab`, `brave_copy`, `finish`.
+- **Only Brave Browser is allowed right now**; other apps are rejected by the
+  allowlist. Additional apps can be added later.
+- Guardrails: `--allowed-domain` allowlist (default any http/https, robots.txt
+  still enforced), `--max-steps`, page content treated as untrusted data, no
+  other app or terminal automation. `--headless` runs Brave without a visible
+  window.
+- Each run logs steps and the final result under `data/desktop/runs/`; screenshots
+  go to `data/desktop/screenshots/<run_id>/`.
 
 ## Tests and quality checks
 

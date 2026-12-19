@@ -6,7 +6,7 @@ brain:
   check_interval_minutes: 15.0
   on_worker_complete: false
   max_chain_depth: 1
-  cooldown_seconds: 300.0
+  cooldown_seconds: 1800.0
   max_sources: 49
   max_discovery_calls_per_cycle: 8
   discovery_topics:

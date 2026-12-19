@@ -71,6 +71,32 @@ def build_parser() -> argparse.ArgumentParser:
     _add_dir_options(status)
     status.set_defaults(func=_cmd_status)
 
+    desktop = subparsers.add_parser(
+        "desktop", help="desktop agent (currently restricted to Brave Browser only)"
+    )
+    desktop_sub = desktop.add_subparsers(dest="desktop_command", required=True)
+    desktop_run = desktop_sub.add_parser("run", help="run a goal in Brave Browser")
+    desktop_run.add_argument("goal")
+    desktop_run.add_argument("--url", default=None, help="initial URL to open in Brave")
+    desktop_run.add_argument(
+        "--search-url",
+        default=None,
+        help="site search URL template containing {query}, e.g. https://site/search?q={query}",
+    )
+    desktop_run.add_argument(
+        "--allowed-domain",
+        action="append",
+        default=[],
+        help="restrict Brave navigation to this domain (repeatable; default any http/https)",
+    )
+    desktop_run.add_argument("--max-steps", type=int, default=20)
+    desktop_run.add_argument(
+        "--headless", action="store_true", help="run Brave headless (no visible window)"
+    )
+    desktop_run.add_argument("--json", action="store_true")
+    _add_dir_options(desktop_run)
+    desktop_run.set_defaults(func=_cmd_desktop_run)
+
     data = subparsers.add_parser("data", help="query collected data")
     data_sub = data.add_subparsers(dest="data_command", required=True)
 
@@ -252,6 +278,38 @@ def _cmd_status(args: argparse.Namespace) -> int:
             f"error={run.get('error')}"
         )
     print("\n".join(lines))
+    return 0
+
+
+def _cmd_desktop_run(args: argparse.Namespace) -> int:
+    from jarvis.desktop import DesktopAgent, DesktopError
+
+    config_dir = resolve_config_dir(args.config_dir)
+    data_dir = resolve_data_dir(args.data_dir)
+    try:
+        settings = load_settings(config_dir)
+        agent = DesktopAgent(
+            data_dir=data_dir,
+            settings=settings,
+            headless=args.headless,
+            start_url=args.url,
+            search_url=args.search_url,
+            allowed_domains=args.allowed_domain or None,
+            max_steps=args.max_steps,
+        )
+        record = asyncio.run(agent.run(args.goal))
+    except (ConfigError, DesktopError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    if args.json:
+        print(json.dumps(record, ensure_ascii=False, indent=2))
+        return 0
+    print(record.get("result") or "")
+    print(
+        f"\nrun_id: {record.get('run_id')} | model: {record.get('model')} | "
+        f"log: {record.get('log_path')}",
+        file=sys.stderr,
+    )
     return 0
 
 

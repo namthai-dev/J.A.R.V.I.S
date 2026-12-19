@@ -1,21 +1,58 @@
 id: gitlab_new_projects
-name: GitLab New Machine Learning and Security Projects
+name: GitLab New Projects (ML, Security, Systems, Web, Go, Rust, Python, DevOps, AI
+  - newest first within incremental window)
 enabled: true
-schedule: 20 4 * * *
+schedule: 20 */6 * * *
 mode: api
 dedupe_fields:
 - project_id
 api:
   base_url: https://gitlab.com/api/v4
   endpoints:
+  - name: ml_topic_projects
+    method: GET
+    path: /projects
+    params:
+      order_by: created_at
+      per_page: 100
+      simple: true
+      sort: desc
+      topic: machine-learning
+      with_programming_language: Python
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        created_at: $.created_at
+        description: $.description
+        forks: $.forks_count
+        last_activity_at: $.last_activity_at
+        name: $.name_with_namespace
+        path_with_namespace: $.path_with_namespace
+        project_id: $.id
+        stars: $.star_count
+        topics: $.topics
+        web_url: $.web_url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: created_after
+      template: '{since_iso}'
+      overlap_seconds: 600
   - name: web_topic_projects
     method: GET
     path: /projects
     params:
       order_by: created_at
-      sort: desc
       per_page: 100
       simple: true
+      sort: desc
       topic: web-development
     headers:
       Accept: application/json
@@ -32,11 +69,12 @@ api:
         path_with_namespace: $.path_with_namespace
         project_id: $.id
         stars: $.star_count
+        topics: $.topics
         web_url: $.web_url
     pagination:
       param: page
       start_page: 1
-      max_pages: 1
+      max_pages: 2
       stop_on_empty: true
     incremental:
       param: created_after
@@ -47,9 +85,9 @@ api:
     path: /projects
     params:
       order_by: created_at
-      sort: desc
       per_page: 100
       simple: true
+      sort: desc
       topic: systems-programming
     headers:
       Accept: application/json
@@ -66,11 +104,12 @@ api:
         path_with_namespace: $.path_with_namespace
         project_id: $.id
         stars: $.star_count
+        topics: $.topics
         web_url: $.web_url
     pagination:
       param: page
       start_page: 1
-      max_pages: 1
+      max_pages: 2
       stop_on_empty: true
     incremental:
       param: created_after
@@ -81,9 +120,9 @@ api:
     path: /projects
     params:
       order_by: created_at
-      sort: desc
       per_page: 100
       simple: true
+      sort: desc
       topic: golang
     headers:
       Accept: application/json
@@ -100,45 +139,12 @@ api:
         path_with_namespace: $.path_with_namespace
         project_id: $.id
         stars: $.star_count
+        topics: $.topics
         web_url: $.web_url
     pagination:
       param: page
       start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-    incremental:
-      param: created_after
-      template: '{since_iso}'
-      overlap_seconds: 600
-  - name: ml_topic_projects
-    method: GET
-    path: /projects
-    params:
-      order_by: created_at
-      sort: desc
-      per_page: 100
-      simple: true
-      topic: machine-learning
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0
-    extract:
-      format: json
-      records_path: $
-      fields:
-        created_at: $.created_at
-        description: $.description
-        forks: $.forks_count
-        last_activity_at: $.last_activity_at
-        name: $.name_with_namespace
-        path_with_namespace: $.path_with_namespace
-        project_id: $.id
-        stars: $.star_count
-        web_url: $.web_url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
+      max_pages: 2
       stop_on_empty: true
     incremental:
       param: created_after
@@ -149,9 +155,9 @@ api:
     path: /projects
     params:
       order_by: created_at
-      sort: desc
       per_page: 100
       simple: true
+      sort: desc
       topic: security
     headers:
       Accept: application/json
@@ -168,11 +174,152 @@ api:
         path_with_namespace: $.path_with_namespace
         project_id: $.id
         stars: $.star_count
+        topics: $.topics
         web_url: $.web_url
     pagination:
       param: page
       start_page: 1
-      max_pages: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: created_after
+      template: '{since_iso}'
+      overlap_seconds: 600
+  - name: rust_topic_projects
+    method: GET
+    path: /projects
+    params:
+      order_by: created_at
+      per_page: 100
+      simple: true
+      sort: desc
+      topic: rust
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        created_at: $.created_at
+        description: $.description
+        forks: $.forks_count
+        last_activity_at: $.last_activity_at
+        name: $.name_with_namespace
+        path_with_namespace: $.path_with_namespace
+        project_id: $.id
+        stars: $.star_count
+        topics: $.topics
+        web_url: $.web_url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: created_after
+      template: '{since_iso}'
+      overlap_seconds: 600
+  - name: python_topic_projects
+    method: GET
+    path: /projects
+    params:
+      order_by: created_at
+      per_page: 100
+      simple: true
+      sort: desc
+      topic: python
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        created_at: $.created_at
+        description: $.description
+        forks: $.forks_count
+        last_activity_at: $.last_activity_at
+        name: $.name_with_namespace
+        path_with_namespace: $.path_with_namespace
+        project_id: $.id
+        stars: $.star_count
+        topics: $.topics
+        web_url: $.web_url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: created_after
+      template: '{since_iso}'
+      overlap_seconds: 600
+  - name: devops_topic_projects
+    method: GET
+    path: /projects
+    params:
+      order_by: created_at
+      per_page: 100
+      simple: true
+      sort: desc
+      topic: devops
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        created_at: $.created_at
+        description: $.description
+        forks: $.forks_count
+        last_activity_at: $.last_activity_at
+        name: $.name_with_namespace
+        path_with_namespace: $.path_with_namespace
+        project_id: $.id
+        stars: $.star_count
+        topics: $.topics
+        web_url: $.web_url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: created_after
+      template: '{since_iso}'
+      overlap_seconds: 600
+  - name: ai_topic_projects
+    method: GET
+    path: /projects
+    params:
+      order_by: created_at
+      per_page: 100
+      simple: true
+      sort: desc
+      topic: artificial-intelligence
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        created_at: $.created_at
+        description: $.description
+        forks: $.forks_count
+        last_activity_at: $.last_activity_at
+        name: $.name_with_namespace
+        path_with_namespace: $.path_with_namespace
+        project_id: $.id
+        stars: $.star_count
+        topics: $.topics
+        web_url: $.web_url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
       stop_on_empty: true
     incremental:
       param: created_after

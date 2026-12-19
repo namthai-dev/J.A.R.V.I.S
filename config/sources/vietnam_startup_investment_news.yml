@@ -374,6 +374,29 @@ api:
       param: q
       template: '{base} after:{since_date}'
       overlap_seconds: 1800
+  - name: vietnam_semiconductor_design
+    method: GET
+    path: /rss/search
+    params:
+      ceid: VN:vi
+      gl: VN
+      hl: vi
+      q: Việt Nam ("trung tâm thiết kế" OR "thiết kế chip" OR EDA OR "bán dẫn") when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 1800
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5
