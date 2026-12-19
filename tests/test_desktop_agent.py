@@ -85,6 +85,20 @@ class FakeSession:
     async def snapshot(self, max_chars=8000):
         return self.snapshot_text[:max_chars]
 
+    async def capture_data(self, *, max_chars=50000, max_links=200):
+        self.actions.append(("capture_data",))
+        text = self.snapshot_text[:max_chars]
+        return {
+            "url": self.url,
+            "title": "Portal Page",
+            "text": text,
+            "char_count": len(text),
+            "links": [{"text": "Guide", "url": "https://portal.example.com/guide"}][
+                :max_links
+            ],
+            "forms": [],
+        }
+
     async def search_results(self, max_results=300):
         return list(self.search_results_payload)
 
@@ -298,3 +312,222 @@ async def test_search_tool_hidden_when_no_search_url(tmp_path: Path):
     tool_names = {tool["function"]["name"] for tool in llm.calls[0]["tools"]}
     assert "brave_search" not in tool_names
     assert "brave_goto" in tool_names
+
+
+@respx.mock
+async def test_capture_brave_pages_saves_capture_and_ingests(tmp_path: Path):
+    from jarvis.desktop import capture_brave_pages, ingest_brave_capture
+    from jarvis.pipeline.store import FilesystemStore
+
+    respx.get("https://portal.example.com/robots.txt").mock(
+        return_value=httpx.Response(200, text=ROBOTS_ALLOW)
+    )
+    session = FakeSession()
+    capture = await capture_brave_pages(
+        ["https://portal.example.com/page"],
+        data_dir=tmp_path,
+        session_factory=lambda: session,
+        wait_seconds=0,
+        screenshot=True,
+    )
+    assert capture["app"] == "Brave Browser"
+    assert Path(capture["log_path"]).exists()
+    page = capture["pages"][0]
+    assert page["status"] == "ok"
+    assert page["final_url"] == "https://portal.example.com/page"
+    assert page["title"] == "Portal Page"
+    assert page["text"] == "Portal page with a search form."
+    assert page["links"] == [
+        {"text": "Guide", "url": "https://portal.example.com/guide"}
+    ]
+    assert Path(page["screenshot_path"]).exists()
+    assert session.closed is True
+
+    ingested = ingest_brave_capture(tmp_path, capture)
+    assert ingested == {"new": 1, "updated": 0, "duplicates": 0}
+    records = FilesystemStore(tmp_path).read_records("brave_public_capture")
+    assert len(records) == 1
+    assert records[0]["data"]["title"] == "Portal Page"
+    assert records[0]["via"] == "brave_capture"
+
+
+@respx.mock
+async def test_capture_brave_pages_reports_robots_and_domain_blocks(tmp_path: Path):
+    from jarvis.desktop import capture_brave_pages
+
+    respx.get("https://blocked.example.com/robots.txt").mock(
+        return_value=httpx.Response(200, text="User-agent: *\nDisallow: /\n")
+    )
+    session = FakeSession()
+    capture = await capture_brave_pages(
+        [
+            "https://blocked.example.com/page",
+            "https://other.example.com/page",
+        ],
+        data_dir=tmp_path,
+        session_factory=lambda: session,
+        wait_seconds=0,
+        allowed_domains=["blocked.example.com", "portal.example.com"],
+    )
+    statuses = [page["status"] for page in capture["pages"]]
+    assert statuses == ["blocked", "blocked"]
+    assert "robots.txt" in capture["pages"][0]["error"]
+    assert "allowed_domains" in capture["pages"][1]["error"]
+    assert not any(action[0] == "goto" for action in session.actions)
+
+
+def test_detect_browser_challenge_variants():
+    from jarvis.desktop import detect_browser_challenge
+
+    assert detect_browser_challenge(
+        {
+            "url": "https://shopee.vn/verify/traffic/error?home_url=...",
+            "title": "Shopee",
+            "text": "Page Unavailable",
+            "forms": [],
+        }
+    ) == {
+        "type": "verification",
+        "reason": "verification challenge URL detected: "
+        "https://shopee.vn/verify/traffic/error?home_url=...",
+    }
+    captcha = detect_browser_challenge(
+        {
+            "url": "https://www.tiktok.com/@tiktok",
+            "title": "TikTok",
+            "text": "Drag the slider to fit the puzzle",
+            "forms": [],
+        }
+    )
+    assert captcha is not None and captcha["type"] == "captcha"
+    widget = detect_browser_challenge(
+        {
+            "url": "https://portal.example.com",
+            "title": "Portal",
+            "text": "Please verify",
+            "forms": [{"id": "captcha_slide_button", "name": "", "text": ""}],
+        }
+    )
+    assert widget is not None and widget["type"] == "captcha"
+    login = detect_browser_challenge(
+        {
+            "url": "https://portal.example.com",
+            "title": "Portal",
+            "text": "Page Unavailable. Please log in and try again.",
+            "forms": [],
+        }
+    )
+    assert login is not None and login["type"] == "login_wall"
+    assert (
+        detect_browser_challenge(
+            {
+                "url": "https://portal.example.com",
+                "title": "Portal",
+                "text": "Normal public page content",
+                "forms": [],
+            }
+        )
+        is None
+    )
+
+
+class ChallengeSession(FakeSession):
+    def __init__(self, sequence):
+        super().__init__()
+        self.sequence = list(sequence)
+
+    async def capture_data(self, *, max_chars=50000, max_links=200):
+        self.actions.append(("capture_data",))
+        item = self.sequence.pop(0) if len(self.sequence) > 1 else self.sequence[0]
+        return dict(item)
+
+
+@respx.mock
+async def test_capture_flags_captcha_as_blocked_without_solving(tmp_path: Path):
+    from jarvis.desktop import capture_brave_pages, ingest_brave_capture
+
+    respx.get("https://portal.example.com/robots.txt").mock(
+        return_value=httpx.Response(200, text=ROBOTS_ALLOW)
+    )
+    challenge_page = {
+        "url": "https://portal.example.com/page",
+        "title": "Portal",
+        "text": "Please complete the CAPTCHA to continue.",
+        "char_count": 38,
+        "links": [],
+        "forms": [{"id": "captcha", "name": "", "text": ""}],
+    }
+    session = ChallengeSession([challenge_page])
+    capture = await capture_brave_pages(
+        ["https://portal.example.com/page"],
+        data_dir=tmp_path,
+        session_factory=lambda: session,
+        wait_seconds=0,
+    )
+    page = capture["pages"][0]
+    assert page["status"] == "blocked_captcha"
+    assert page["challenge"]["type"] == "captcha"
+    assert page["manually_verified"] is False
+    assert Path(page["screenshot_path"]).exists()
+    assert ingest_brave_capture(tmp_path, capture) == {
+        "new": 0,
+        "updated": 0,
+        "duplicates": 0,
+    }
+
+
+@respx.mock
+async def test_capture_manual_verification_waits_then_continues(tmp_path: Path):
+    from jarvis.desktop import capture_brave_pages
+
+    respx.get("https://portal.example.com/robots.txt").mock(
+        return_value=httpx.Response(200, text=ROBOTS_ALLOW)
+    )
+    challenge_page = {
+        "url": "https://portal.example.com/page",
+        "title": "Just a moment...",
+        "text": "Security verification",
+        "char_count": 19,
+        "links": [],
+        "forms": [],
+    }
+    clean_page = {
+        "url": "https://portal.example.com/page",
+        "title": "Portal Page",
+        "text": "Public content after manual verification",
+        "char_count": 39,
+        "links": [],
+        "forms": [],
+    }
+    session = ChallengeSession([challenge_page, clean_page])
+    messages: list[str] = []
+    capture = await capture_brave_pages(
+        ["https://portal.example.com/page"],
+        data_dir=tmp_path,
+        session_factory=lambda: session,
+        wait_seconds=0,
+        manual_verification=True,
+        manual_timeout=5,
+        poll_interval=0.01,
+        notify=messages.append,
+    )
+    page = capture["pages"][0]
+    assert page["status"] == "ok"
+    assert page["manually_verified"] is True
+    assert page["text"] == "Public content after manual verification"
+    assert len(messages) == 2
+    assert "Challenge detected" in messages[0]
+    assert "Challenge cleared manually" in messages[1]
+    assert sum(1 for a in session.actions if a[0] == "capture_data") == 2
+
+
+async def test_capture_manual_verification_rejects_headless(tmp_path: Path):
+    from jarvis.desktop import capture_brave_pages
+
+    with pytest.raises(DesktopError, match="visible Brave"):
+        await capture_brave_pages(
+            ["https://portal.example.com/page"],
+            data_dir=tmp_path,
+            headless=True,
+            manual_verification=True,
+        )

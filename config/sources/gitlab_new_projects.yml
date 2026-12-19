@@ -325,6 +325,76 @@ api:
       param: created_after
       template: '{since_iso}'
       overlap_seconds: 600
+  - name: kubernetes_topic_projects
+    method: GET
+    path: /projects
+    params:
+      order_by: created_at
+      per_page: 100
+      simple: true
+      sort: desc
+      topic: kubernetes
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        created_at: $.created_at
+        description: $.description
+        forks: $.forks_count
+        last_activity_at: $.last_activity_at
+        name: $.name_with_namespace
+        path_with_namespace: $.path_with_namespace
+        project_id: $.id
+        stars: $.star_count
+        topics: $.topics
+        web_url: $.web_url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: created_after
+      template: '{since_iso}'
+      overlap_seconds: 600
+  - name: llm_topic_projects
+    method: GET
+    path: /projects
+    params:
+      order_by: created_at
+      per_page: 100
+      simple: true
+      sort: desc
+      topic: llm
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        created_at: $.created_at
+        description: $.description
+        forks: $.forks_count
+        last_activity_at: $.last_activity_at
+        name: $.name_with_namespace
+        path_with_namespace: $.path_with_namespace
+        project_id: $.id
+        stars: $.star_count
+        topics: $.topics
+        web_url: $.web_url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+    incremental:
+      param: created_after
+      template: '{since_iso}'
+      overlap_seconds: 600
   timeout_seconds: 40.0
   max_retries: 3
   rate_limit_per_second: 0.25

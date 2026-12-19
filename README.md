@@ -370,6 +370,22 @@ Brave windows/profile are untouched) and runs an LLM tool loop confined to Brave
 - Each run logs steps and the final result under `data/desktop/runs/`; screenshots
   go to `data/desktop/screenshots/<run_id>/`.
 
+### Deterministic capture (no LLM loop)
+
+`jarvis desktop capture <urls...>` opens Brave through Playwright and directly
+captures final URL, title, visible text, links, forms, an optional screenshot, and
+a JSON log under `data/desktop/captures/<capture_id>/`. Use `--ingest` to store
+successful captures as `brave_public_capture` records.
+
+- CAPTCHA, verification and login walls are detected automatically and marked
+  `blocked_captcha` / `blocked_verification` / `blocked_login`; nothing is solved
+  automatically and blocked pages are not ingested.
+- `--manual-verification` (visible Brave only, not with `--headless`) pauses up to
+  `--manual-timeout` seconds so the owner can solve the challenge manually in the
+  Brave window, then re-checks and continues. The dedicated profile under
+  `data/desktop/brave-profile` persists the verified session.
+- `robots.txt` and `--allowed-domain` guardrails are enforced for every URL.
+
 ## Tests and quality checks
 
 ```bash

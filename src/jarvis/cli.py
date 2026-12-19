@@ -7,6 +7,7 @@ import asyncio
 import json
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 
 from jarvis.assistant.queries import (
     collect_status,
@@ -96,6 +97,51 @@ def build_parser() -> argparse.ArgumentParser:
     desktop_run.add_argument("--json", action="store_true")
     _add_dir_options(desktop_run)
     desktop_run.set_defaults(func=_cmd_desktop_run)
+
+    desktop_capture = desktop_sub.add_parser(
+        "capture",
+        help="open Brave and capture public page text/links/screenshots (no LLM agent)",
+    )
+    desktop_capture.add_argument("urls", nargs="+")
+    desktop_capture.add_argument(
+        "--wait", type=float, default=2.0, dest="wait_seconds",
+        help="Seconds to wait after page load (default 2)",
+    )
+    desktop_capture.add_argument(
+        "--headless", action="store_true", help="run Brave without a visible window"
+    )
+    desktop_capture.add_argument(
+        "--allowed-domain",
+        action="append",
+        default=[],
+        help="restrict capture to this domain (repeatable; default any http/https)",
+    )
+    desktop_capture.add_argument(
+        "--no-screenshot", action="store_false", dest="screenshot", default=True,
+        help="skip saving a page screenshot",
+    )
+    desktop_capture.add_argument("--max-chars", type=int, default=50000)
+    desktop_capture.add_argument(
+        "--manual-verification",
+        action="store_true",
+        help=(
+            "if a CAPTCHA/verification wall appears, wait for you to solve it "
+            "manually in visible Brave"
+        ),
+    )
+    desktop_capture.add_argument(
+        "--manual-timeout",
+        type=float,
+        default=180.0,
+        help="Seconds to wait for manual verification (default 180)",
+    )
+    desktop_capture.add_argument(
+        "--ingest", action="store_true",
+        help="store successful captures as JARVIS records (brave_public_capture)",
+    )
+    desktop_capture.add_argument("--json", action="store_true")
+    _add_dir_options(desktop_capture)
+    desktop_capture.set_defaults(func=_cmd_desktop_capture)
 
     data = subparsers.add_parser("data", help="query collected data")
     data_sub = data.add_subparsers(dest="data_command", required=True)
@@ -310,6 +356,56 @@ def _cmd_desktop_run(args: argparse.Namespace) -> int:
         f"log: {record.get('log_path')}",
         file=sys.stderr,
     )
+    return 0
+
+
+
+def _cmd_desktop_capture(args: argparse.Namespace) -> int:
+    from jarvis.desktop import DesktopError, capture_brave_pages, ingest_brave_capture
+
+    data_dir = resolve_data_dir(args.data_dir)
+    try:
+        capture = asyncio.run(
+            capture_brave_pages(
+                args.urls,
+                data_dir=data_dir,
+                headless=args.headless,
+                wait_seconds=args.wait_seconds,
+                screenshot=args.screenshot,
+                max_chars=args.max_chars,
+                allowed_domains=args.allowed_domain or None,
+                manual_verification=args.manual_verification,
+                manual_timeout=args.manual_timeout,
+                notify=lambda message: print(message, file=sys.stderr, flush=True),
+            )
+        )
+        ingested = (
+            ingest_brave_capture(data_dir, capture) if args.ingest else None
+        )
+    except DesktopError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    if ingested is not None:
+        capture["ingested"] = ingested
+        Path(capture["log_path"]).write_text(
+            json.dumps(capture, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+    if args.json:
+        print(json.dumps(capture, ensure_ascii=False, indent=2))
+        return 0
+    for page in capture["pages"]:
+        print(
+            f"[{page.get('status')}] {page.get('requested_url')} -> "
+            f"{page.get('final_url') or ''} | {str(page.get('title') or '')[:80]} | "
+            f"chars={page.get('char_count', 0)} links={len(page.get('links') or [])}"
+        )
+        if page.get("error"):
+            print(f"  error: {page['error']}")
+        if page.get("screenshot_path"):
+            print(f"  screenshot: {page['screenshot_path']}")
+    print(f"\ncapture_id: {capture['capture_id']} | log: {capture['log_path']}")
+    if ingested is not None:
+        print(f"ingested: {ingested}")
     return 0
 
 

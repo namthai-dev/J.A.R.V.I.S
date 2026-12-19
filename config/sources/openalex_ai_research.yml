@@ -18,10 +18,6 @@ api:
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: OPENALEX_API_KEY
-      header: Authorization
     extract:
       format: json
       records_path: $.results
@@ -54,10 +50,6 @@ api:
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: OPENALEX_API_KEY
-      header: Authorization
     extract:
       format: json
       records_path: $.results
@@ -90,10 +82,6 @@ api:
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: OPENALEX_API_KEY
-      header: Authorization
     extract:
       format: json
       records_path: $.results
@@ -126,10 +114,6 @@ api:
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: OPENALEX_API_KEY
-      header: Authorization
     extract:
       format: json
       records_path: $.results
@@ -162,10 +146,6 @@ api:
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: OPENALEX_API_KEY
-      header: Authorization
     extract:
       format: json
       records_path: $.results
@@ -198,10 +178,6 @@ api:
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: OPENALEX_API_KEY
-      header: Authorization
     extract:
       format: json
       records_path: $.results
@@ -234,10 +210,6 @@ api:
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: OPENALEX_API_KEY
-      header: Authorization
     extract:
       format: json
       records_path: $.results

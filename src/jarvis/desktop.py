@@ -12,6 +12,7 @@ import asyncio
 import json
 import os
 import secrets
+import time
 import uuid
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -395,6 +396,57 @@ class BraveSession:
             self._context = None
         self.page = None
         await self._stop_playwright()
+
+
+    async def capture_data(
+        self, *, max_chars: int = 50000, max_links: int = 200
+    ) -> dict[str, Any]:
+        url = self.page.url
+        try:
+            title = await self.page.title()
+        except Exception:
+            title = ""
+        try:
+            text = await self.page.evaluate(
+                "() => (document.body ? document.body.innerText : '')"
+            )
+        except Exception:
+            text = ""
+        try:
+            links = await self.page.evaluate(
+                """(maxLinks) => Array.from(document.querySelectorAll('a[href]'))
+                    .slice(0, maxLinks)
+                    .map(a => ({
+                        text: (a.innerText || '').trim().slice(0, 200),
+                        url: a.href
+                    }))""",
+                max_links,
+            )
+        except Exception:
+            links = []
+        try:
+            forms = await self.page.evaluate(
+                """() => Array.from(
+                    document.querySelectorAll('input,select,textarea,button')
+                ).slice(0, 100).map(el => ({
+                    tag: el.tagName.toLowerCase(),
+                    type: el.getAttribute('type') || '',
+                    name: el.getAttribute('name') || '',
+                    id: el.id || '',
+                    placeholder: el.getAttribute('placeholder') || '',
+                    text: (el.innerText || '').trim().slice(0, 100)
+                }))"""
+            )
+        except Exception:
+            forms = []
+        return {
+            "url": url,
+            "title": title,
+            "text": str(text or "")[:max_chars],
+            "char_count": len(str(text or "")),
+            "links": links,
+            "forms": forms,
+        }
 
 
 class DesktopAgent:
@@ -978,3 +1030,335 @@ def run_desktop_goal(
         data_dir=Path(data_dir), settings=settings, **kwargs
     )
     return asyncio.run(agent.run(goal))
+
+
+
+CHALLENGE_URL_MARKERS = (
+    "/verify/traffic",
+    "/captcha",
+    "/challenge",
+    "/cdn-cgi/challenge-platform",
+    "security-check",
+)
+CHALLENGE_TITLE_MARKERS = (
+    "just a moment",
+    "security verification",
+    "captcha",
+    "verify you are human",
+    "attention required",
+    "access denied",
+)
+CAPTCHA_TEXT_MARKERS = (
+    "captcha",
+    "verify you are human",
+    "slide to fit the puzzle",
+    "drag the slider",
+    "are you a robot",
+    "robot check",
+    "performing security verification",
+    "unusual traffic",
+)
+LOGIN_WALL_TEXT_MARKERS = (
+    "page unavailable",
+    "please log in",
+    "log in to continue",
+    "sign in to continue",
+    "join now to see",
+)
+
+
+def detect_browser_challenge(data: Mapping[str, Any]) -> dict[str, str] | None:
+    """Detect CAPTCHA / verification / login walls on a captured page."""
+    url = str(data.get("url") or data.get("final_url") or "").lower()
+    title = str(data.get("title") or "").lower()
+    text = str(data.get("text") or "")[:6000].lower()
+    forms = data.get("forms") or []
+    if any(marker in url for marker in CHALLENGE_URL_MARKERS):
+        return {
+            "type": "verification",
+            "reason": f"verification challenge URL detected: {url[:200]}",
+        }
+    if any(marker in title for marker in CHALLENGE_TITLE_MARKERS):
+        return {
+            "type": "captcha" if "captcha" in title or "moment" in title else "verification",
+            "reason": f"challenge page title detected: {title[:160]}",
+        }
+    for form in forms:
+        if not isinstance(form, Mapping):
+            continue
+        blob = " ".join(
+            str(form.get(key) or "")
+            for key in ("id", "name", "placeholder", "text")
+        ).lower()
+        if any(marker in blob for marker in ("captcha", "verify you are human", "slide")):
+            return {
+                "type": "captcha",
+                "reason": "CAPTCHA widget detected in page form",
+            }
+    if any(marker in text for marker in CAPTCHA_TEXT_MARKERS):
+        return {"type": "captcha", "reason": "CAPTCHA/anti-bot text detected on page"}
+    if any(marker in text for marker in LOGIN_WALL_TEXT_MARKERS):
+        return {
+            "type": "login_wall",
+            "reason": "login/verification wall detected on page",
+        }
+    return None
+
+def _capture_id() -> str:
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S")
+    return f"capture-{stamp}-{secrets.token_hex(3)}"
+
+
+def _domain_allowed(url: str, allowed_domains: Sequence[str]) -> bool:
+    parts = urlsplit(url)
+    if parts.scheme not in {"http", "https"} or not parts.hostname:
+        return False
+    if "*" in allowed_domains:
+        return True
+    host = parts.hostname.lower()
+    return any(
+        host == domain or host.endswith("." + domain) for domain in allowed_domains
+    )
+
+
+async def capture_brave_pages(
+    urls: Sequence[str],
+    *,
+    data_dir: Path,
+    headless: bool = False,
+    wait_seconds: float = 2.0,
+    screenshot: bool = True,
+    max_chars: int = 50000,
+    max_links: int = 200,
+    allowed_domains: Sequence[str] | None = None,
+    respect_robots_txt: bool = True,
+    manual_verification: bool = False,
+    manual_timeout: float = 180.0,
+    poll_interval: float = 2.0,
+    notify: Callable[[str], None] | None = None,
+    session_factory: Callable[[], Any] | None = None,
+    robots_transport: httpx.AsyncBaseTransport | None = None,
+    profile_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Open Brave and deterministically capture public pages (no LLM loop).
+
+    If a CAPTCHA/verification/login wall is detected, capture stops as blocked.
+    With `manual_verification=True` in visible Brave, the owner can solve the
+    challenge manually and capture waits up to `manual_timeout` seconds before
+    re-checking; the session cookies persist in the dedicated Brave profile.
+    """
+    cleaned_urls = [str(url).strip() for url in urls if str(url).strip()]
+    if not cleaned_urls:
+        raise DesktopError("at least one URL is required")
+    if manual_verification and headless:
+        raise DesktopError(
+            "manual_verification requires visible Brave (remove --headless)"
+        )
+    domains = [
+        d.lower().strip() for d in (allowed_domains or []) if d and d.strip()
+    ] or ["*"]
+    capture_id = _capture_id()
+    capture_dir = Path(data_dir) / "desktop" / "captures" / capture_id
+    capture_dir.mkdir(parents=True, exist_ok=True)
+    robots = RobotsChecker(transport=robots_transport)
+    session = (
+        session_factory()
+        if session_factory is not None
+        else BraveSession(
+            profile_dir=profile_dir
+            or (Path(data_dir) / "desktop" / "brave-profile"),
+            headless=headless,
+        )
+    )
+    pages: list[dict[str, Any]] = []
+    started_at = datetime.now(UTC).isoformat()
+    try:
+        try:
+            await session.start()
+        except DesktopError:
+            raise
+        except Exception as exc:
+            raise DesktopError(f"failed to start Brave Browser: {exc}") from exc
+        for index, url in enumerate(cleaned_urls):
+            captured_at = datetime.now(UTC).isoformat()
+            record: dict[str, Any] = {
+                "requested_url": url,
+                "captured_at": captured_at,
+            }
+            try:
+                if not _domain_allowed(url, domains):
+                    raise DesktopError(
+                        f"URL {url!r} is not an allowed http(s) URL in allowed_domains "
+                        f"({', '.join(domains)})"
+                    )
+                if respect_robots_txt and not await robots.allowed(url):
+                    raise DesktopError(f"robots.txt does not allow navigation to {url}")
+            except DesktopError as exc:
+                record.update(status="blocked", error=str(exc))
+                pages.append(record)
+                continue
+            try:
+                await session.goto(url)
+                if wait_seconds > 0:
+                    await session.wait(float(wait_seconds))
+                async def read_page() -> dict[str, Any]:
+                    capture_method = getattr(session, "capture_data", None)
+                    if callable(capture_method):
+                        return await capture_method(
+                            max_chars=max_chars, max_links=max_links
+                        )
+                    snapshot = await session.snapshot(max_chars=max_chars)
+                    return {
+                        "url": await session.current_url(),
+                        "title": "",
+                        "text": snapshot,
+                        "char_count": len(snapshot),
+                        "links": [],
+                        "forms": [],
+                    }
+
+                data = await read_page()
+                challenge = detect_browser_challenge(data)
+                manually_verified = False
+                if challenge and manual_verification:
+                    message = (
+                        f"Challenge detected on {data.get('url')} "
+                        f"({challenge.get('reason')}). Solve it manually in the "
+                        f"visible Brave window; waiting up to {manual_timeout:g}s."
+                    )
+                    if notify is not None:
+                        notify(message)
+                    deadline = time.monotonic() + max(0.0, manual_timeout)
+                    while time.monotonic() < deadline:
+                        await session.wait(min(max(0.05, poll_interval), 5.0))
+                        data = await read_page()
+                        challenge = detect_browser_challenge(data)
+                        if not challenge:
+                            manually_verified = True
+                            if notify is not None:
+                                notify(
+                                    "Challenge cleared manually; continuing capture."
+                                )
+                            break
+                if challenge:
+                    status = {
+                        "captcha": "blocked_captcha",
+                        "verification": "blocked_verification",
+                        "login_wall": "blocked_login",
+                    }.get(str(challenge.get("type")), "blocked_challenge")
+                    record.update(
+                        status=status,
+                        final_url=data.get("url"),
+                        title=data.get("title") or "",
+                        text=data.get("text") or "",
+                        char_count=data.get(
+                            "char_count", len(data.get("text") or "")
+                        ),
+                        links=data.get("links") or [],
+                        forms=data.get("forms") or [],
+                        challenge=challenge,
+                        error=str(challenge.get("reason")),
+                        manual_verification=manual_verification,
+                        manually_verified=False,
+                    )
+                    if screenshot:
+                        shot = capture_dir / f"page-{index + 1:02d}.png"
+                        try:
+                            saved = await session.screenshot(shot)
+                            record["screenshot_path"] = str(saved)
+                        except Exception:
+                            pass
+                    pages.append(record)
+                    continue
+                record.update(
+                    status="ok",
+                    final_url=data.get("url"),
+                    title=data.get("title") or "",
+                    text=data.get("text") or "",
+                    char_count=data.get("char_count", len(data.get("text") or "")),
+                    links=data.get("links") or [],
+                    forms=data.get("forms") or [],
+                    manually_verified=manually_verified,
+                )
+                if screenshot:
+                    shot = capture_dir / f"page-{index + 1:02d}.png"
+                    saved = await session.screenshot(shot)
+                    record["screenshot_path"] = str(saved)
+            except DesktopError as exc:
+                record.update(status="blocked", error=str(exc))
+            except Exception as exc:
+                record.update(
+                    status="error",
+                    error=f"{type(exc).__name__}: {exc}",
+                )
+            pages.append(record)
+    finally:
+        try:
+            await session.close()
+        except Exception:
+            pass
+        await robots.close()
+    capture = {
+        "capture_id": capture_id,
+        "captured_at": started_at,
+        "app": "Brave Browser",
+        "headless": bool(headless),
+        "allowed_domains": list(domains),
+        "pages": pages,
+        "log_path": str(capture_dir / "capture.json"),
+    }
+    log_path = capture_dir / "capture.json"
+    temp = capture_dir / "capture.json.tmp"
+    temp.write_text(
+        json.dumps(capture, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    temp.replace(log_path)
+    return capture
+
+
+def ingest_brave_capture(
+    data_dir: Path, capture: Mapping[str, Any]
+) -> dict[str, int]:
+    """Store successful captured pages as JARVIS records under brave_public_capture."""
+    from jarvis.pipeline.normalize import make_record
+    from jarvis.pipeline.store import FilesystemStore
+
+    capture_id = str(capture.get("capture_id") or _capture_id())
+    records = []
+    for page in capture.get("pages") or []:
+        if not isinstance(page, Mapping) or page.get("status") != "ok":
+            continue
+        url = str(page.get("final_url") or page.get("requested_url") or "")
+        if not url:
+            continue
+        text = str(page.get("text") or "")
+        collected_at = str(
+            page.get("captured_at") or datetime.now(UTC).isoformat()
+        )
+        records.append(
+            make_record(
+                source_id="brave_public_capture",
+                data={
+                    "url": url,
+                    "title": page.get("title") or url,
+                    "summary": text[:1200],
+                    "text": text,
+                    "captured_at": collected_at,
+                    "links": page.get("links") or [],
+                    "capture_id": capture_id,
+                    "dataset": "brave-public-capture",
+                },
+                run_id=capture_id,
+                collected_at=collected_at,
+                via="brave_capture",
+                dedupe_fields=["url"],
+            )
+        )
+    if not records:
+        return {"new": 0, "updated": 0, "duplicates": 0}
+    result = FilesystemStore(Path(data_dir)).store(records)
+    return {
+        "new": result.new,
+        "updated": result.updated,
+        "duplicates": result.duplicates,
+    }

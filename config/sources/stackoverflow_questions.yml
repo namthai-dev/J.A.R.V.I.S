@@ -41,7 +41,7 @@ api:
     incremental:
       param: fromdate
       template: '{since_unix}'
-      overlap_seconds: 3600
+      overlap_seconds: 43200
   - name: ml_questions
     method: GET
     path: /questions
@@ -76,7 +76,7 @@ api:
     incremental:
       param: fromdate
       template: '{since_unix}'
-      overlap_seconds: 3600
+      overlap_seconds: 43200
   - name: security_questions
     method: GET
     path: /questions
@@ -111,7 +111,7 @@ api:
     incremental:
       param: fromdate
       template: '{since_unix}'
-      overlap_seconds: 3600
+      overlap_seconds: 43200
   - name: rust_questions
     method: GET
     path: /questions
@@ -146,7 +146,7 @@ api:
     incremental:
       param: fromdate
       template: '{since_unix}'
-      overlap_seconds: 3600
+      overlap_seconds: 43200
   - name: llm_questions
     method: GET
     path: /questions
@@ -181,7 +181,7 @@ api:
     incremental:
       param: fromdate
       template: '{since_unix}'
-      overlap_seconds: 3600
+      overlap_seconds: 43200
   - name: semiconductor_questions
     method: GET
     path: /questions
@@ -216,7 +216,7 @@ api:
     incremental:
       param: fromdate
       template: '{since_unix}'
-      overlap_seconds: 3600
+      overlap_seconds: 43200
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.05
