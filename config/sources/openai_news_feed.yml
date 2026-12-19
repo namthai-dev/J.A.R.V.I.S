@@ -1,0 +1,30 @@
+id: openai_news_feed
+name: OpenAI News & Release Announcements
+enabled: true
+schedule: 12 1,13 * * *
+mode: api
+dedupe_fields:
+- url
+api:
+  base_url: https://openai.com
+  endpoints:
+  - name: openai_news
+    method: GET
+    path: /news/rss.xml
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,
+        */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+        category: category
+  timeout_seconds: 30.0
+  max_retries: 3
+  rate_limit_per_second: 0.5

@@ -219,4 +219,4 @@ api:
       overlap_seconds: 43200
   timeout_seconds: 30.0
   max_retries: 2
-  rate_limit_per_second: 0.05
+  rate_limit_per_second: 0.5

@@ -13,7 +13,7 @@ api:
     path: /api/posts/search
     params:
       limit: 100
-      sort: asc
+      sort: desc
       sort_type: created_utc
       subreddit: technology
     headers:
@@ -30,20 +30,15 @@ api:
         permalink: $.permalink
         published_at: $.created_utc
         score: $.score
-        selftext: $.selftext
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 900
   - name: gadgets
     method: GET
     path: /api/posts/search
     params:
       limit: 100
-      sort: asc
+      sort: desc
       sort_type: created_utc
       subreddit: gadgets
     headers:
@@ -60,20 +55,15 @@ api:
         permalink: $.permalink
         published_at: $.created_utc
         score: $.score
-        selftext: $.selftext
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 900
   - name: hardware
     method: GET
     path: /api/posts/search
     params:
       limit: 100
-      sort: asc
+      sort: desc
       sort_type: created_utc
       subreddit: hardware
     headers:
@@ -90,20 +80,15 @@ api:
         permalink: $.permalink
         published_at: $.created_utc
         score: $.score
-        selftext: $.selftext
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 900
   - name: buildapc
     method: GET
     path: /api/posts/search
     params:
       limit: 100
-      sort: asc
+      sort: desc
       sort_type: created_utc
       subreddit: buildapc
     headers:
@@ -120,20 +105,15 @@ api:
         permalink: $.permalink
         published_at: $.created_utc
         score: $.score
-        selftext: $.selftext
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 900
   - name: smartphones
     method: GET
     path: /api/posts/search
     params:
       limit: 100
-      sort: asc
+      sort: desc
       sort_type: created_utc
       subreddit: Smartphones
     headers:
@@ -150,20 +130,15 @@ api:
         permalink: $.permalink
         published_at: $.created_utc
         score: $.score
-        selftext: $.selftext
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 900
   - name: apple
     method: GET
     path: /api/posts/search
     params:
       limit: 100
-      sort: asc
+      sort: desc
       sort_type: created_utc
       subreddit: apple
     headers:
@@ -180,20 +155,15 @@ api:
         permalink: $.permalink
         published_at: $.created_utc
         score: $.score
-        selftext: $.selftext
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 900
   - name: laptops
     method: GET
     path: /api/posts/search
     params:
       limit: 100
-      sort: asc
+      sort: desc
       sort_type: created_utc
       subreddit: laptops
     headers:
@@ -210,20 +180,15 @@ api:
         permalink: $.permalink
         published_at: $.created_utc
         score: $.score
-        selftext: $.selftext
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 900
   - name: smartwatch
     method: GET
     path: /api/posts/search
     params:
       limit: 100
-      sort: asc
+      sort: desc
       sort_type: created_utc
       subreddit: smartwatch
     headers:
@@ -240,20 +205,15 @@ api:
         permalink: $.permalink
         published_at: $.created_utc
         score: $.score
-        selftext: $.selftext
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 900
   - name: tablets
     method: GET
     path: /api/posts/search
     params:
       limit: 100
-      sort: asc
+      sort: desc
       sort_type: created_utc
       subreddit: tablets
     headers:
@@ -270,20 +230,15 @@ api:
         permalink: $.permalink
         published_at: $.created_utc
         score: $.score
-        selftext: $.selftext
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 900
   - name: minipcs
     method: GET
     path: /api/posts/search
     params:
       limit: 100
-      sort: asc
+      sort: desc
       sort_type: created_utc
       subreddit: MiniPCs
     headers:
@@ -300,20 +255,15 @@ api:
         permalink: $.permalink
         published_at: $.created_utc
         score: $.score
-        selftext: $.selftext
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 900
   - name: homelab
     method: GET
     path: /api/posts/search
     params:
       limit: 100
-      sort: asc
+      sort: desc
       sort_type: created_utc
       subreddit: homelab
     headers:
@@ -330,20 +280,15 @@ api:
         permalink: $.permalink
         published_at: $.created_utc
         score: $.score
-        selftext: $.selftext
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 900
   - name: selfhosted
     method: GET
     path: /api/posts/search
     params:
       limit: 100
-      sort: asc
+      sort: desc
       sort_type: created_utc
       subreddit: selfhosted
     headers:
@@ -360,20 +305,15 @@ api:
         permalink: $.permalink
         published_at: $.created_utc
         score: $.score
-        selftext: $.selftext
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 900
   - name: chipdesign
     method: GET
     path: /api/posts/search
     params:
       limit: 100
-      sort: asc
+      sort: desc
       sort_type: created_utc
       subreddit: chipdesign
     headers:
@@ -390,20 +330,15 @@ api:
         permalink: $.permalink
         published_at: $.created_utc
         score: $.score
-        selftext: $.selftext
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 900
   - name: cscareerquestions
     method: GET
     path: /api/posts/search
     params:
       limit: 100
-      sort: asc
+      sort: desc
       sort_type: created_utc
       subreddit: cscareerquestions
     headers:
@@ -420,20 +355,15 @@ api:
         permalink: $.permalink
         published_at: $.created_utc
         score: $.score
-        selftext: $.selftext
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 900
   - name: local_llama
     method: GET
     path: /api/posts/search
     params:
       limit: 100
-      sort: asc
+      sort: desc
       sort_type: created_utc
       subreddit: LocalLLaMA
     headers:
@@ -450,22 +380,17 @@ api:
         permalink: $.permalink
         published_at: $.created_utc
         score: $.score
-        selftext: $.selftext
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 900
   - name: machinelearning
     method: GET
     path: /api/posts/search
     params:
       limit: 100
-      sort: asc
+      sort: desc
       sort_type: created_utc
-      subreddit: machinelearning
+      subreddit: MachineLearning
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -480,14 +405,9 @@ api:
         permalink: $.permalink
         published_at: $.created_utc
         score: $.score
-        selftext: $.selftext
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 900
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 1.0

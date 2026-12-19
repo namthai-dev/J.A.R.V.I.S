@@ -1,0 +1,29 @@
+id: huggingface_blog_feed
+name: Hugging Face Blog — Open ML Models, Datasets & Tutorials
+enabled: true
+schedule: 12 2,14 * * *
+mode: api
+dedupe_fields:
+- url
+api:
+  base_url: https://huggingface.co
+  endpoints:
+  - name: hf_blog
+    method: GET
+    path: /blog/feed.xml
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,
+        */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+  timeout_seconds: 30.0
+  max_retries: 2
+  rate_limit_per_second: 0.5
