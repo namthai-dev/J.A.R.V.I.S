@@ -14,20 +14,58 @@ api:
     params:
       limit: 100
     headers:
-      User-Agent: jarvis/0.1.0
       Accept: application/json
+      User-Agent: jarvis/0.1.0
     extract:
       format: json
       records_path: $
       fields:
-        paper_id: $.paper.id
-        title: $.title
-        published_at: $.paper.publishedAt
-        submitted_on_daily_at: $.paper.submittedOnDailyAt
-        upvotes: $.paper.upvotes
-        num_comments: $.numComments
-        submitted_by: $.submittedBy.name
         ai_summary: $.paper.ai_summary
+        num_comments: $.numComments
+        paper_id: $.paper.id
+        published_at: $.paper.publishedAt
+        submitted_by: $.submittedBy.name
+        submitted_on_daily_at: $.paper.submittedOnDailyAt
+        title: $.title
+        upvotes: $.paper.upvotes
+  - name: agent_llm_papers
+    method: GET
+    path: /papers/search
+    params:
+      limit: 50
+      q: agent
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        ai_summary: $.paper.ai_summary
+        num_comments: $.numComments
+        paper_id: $.paper.id
+        published_at: $.paper.publishedAt
+        title: $.title
+        upvotes: $.upvotes
+  - name: vietnam_research_papers
+    method: GET
+    path: /papers/search
+    params:
+      limit: 50
+      q: Vietnam
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        ai_summary: $.paper.ai_summary
+        num_comments: $.numComments
+        paper_id: $.paper.id
+        published_at: $.paper.publishedAt
+        title: $.title
+        upvotes: $.upvotes
   timeout_seconds: 20.0
   max_retries: 3
   rate_limit_per_second: 1.0

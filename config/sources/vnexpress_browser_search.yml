@@ -7,10 +7,11 @@ dedupe_fields:
 - url
 browser:
   start_url: https://timkiem.vnexpress.net/
-  goal: Find recent VnExpress articles about mini PCs, tablets, laptops and smartphones
-    by searching the site with browser_search for queries such as 'mini pc', 'iPad',
-    'laptop' and 'smartphone'. Extract up to 8 relevant article records from the search
-    results with query, title, url and a short summary when visible.
+  goal: Find recent VnExpress articles about mini PCs, tablets, laptops, smartphones
+    and wearables by searching the site with browser_search for queries 'mini pc',
+    'máy tính mini', 'iPad', 'máy tính bảng', 'laptop', 'smartphone', 'đồng hồ thông
+    minh' and 'giá iPhone'. Extract up to 10 relevant article records per query with
+    query, title, url and a short summary when visible.
   credentials_env: {}
   output_schema:
     type: array
@@ -34,5 +35,5 @@ browser:
     allowed_domains:
     - timkiem.vnexpress.net
     - vnexpress.net
-    max_steps: 10
+    max_steps: 40
     respect_robots_txt: true

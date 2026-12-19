@@ -16,6 +16,8 @@ api:
       filter: type:journal-article
       query.title: machine learning artificial intelligence large language model
       rows: 100
+      sort: created
+      order: desc
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0

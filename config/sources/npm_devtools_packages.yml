@@ -12,9 +12,9 @@ api:
     method: GET
     path: /-/v1/search
     params:
-      text: keywords:cli
       size: 250
       sort: updated
+      text: keywords:cli
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -22,24 +22,24 @@ api:
       format: json
       records_path: $.objects
       fields:
-        package_name: $.package.name
-        version: $.package.version
         description: $.package.description
-        published_date: $.package.date
         last_updated: $.updated
         monthly_downloads: $.downloads.monthly
-        weekly_downloads: $.downloads.weekly
-        score: $.score.final
         npm_url: $.package.links.npm
-        repository_url: $.package.links.repository
+        package_name: $.package.name
+        published_date: $.package.date
         publisher: $.package.publisher.username
+        repository_url: $.package.links.repository
+        score: $.score.final
+        version: $.package.version
+        weekly_downloads: $.downloads.weekly
   - name: webdev_packages
     method: GET
     path: /-/v1/search
     params:
-      text: keywords:web
       size: 250
       sort: updated
+      text: keywords:web
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -47,24 +47,24 @@ api:
       format: json
       records_path: $.objects
       fields:
-        package_name: $.package.name
-        version: $.package.version
         description: $.package.description
-        published_date: $.package.date
         last_updated: $.updated
         monthly_downloads: $.downloads.monthly
-        weekly_downloads: $.downloads.weekly
-        score: $.score.final
         npm_url: $.package.links.npm
-        repository_url: $.package.links.repository
+        package_name: $.package.name
+        published_date: $.package.date
         publisher: $.package.publisher.username
+        repository_url: $.package.links.repository
+        score: $.score.final
+        version: $.package.version
+        weekly_downloads: $.downloads.weekly
   - name: security_packages
     method: GET
     path: /-/v1/search
     params:
-      text: keywords:security
       size: 250
       sort: updated
+      text: keywords:security
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -72,24 +72,24 @@ api:
       format: json
       records_path: $.objects
       fields:
-        package_name: $.package.name
-        version: $.package.version
         description: $.package.description
-        published_date: $.package.date
         last_updated: $.updated
         monthly_downloads: $.downloads.monthly
-        weekly_downloads: $.downloads.weekly
-        score: $.score.final
         npm_url: $.package.links.npm
-        repository_url: $.package.links.repository
+        package_name: $.package.name
+        published_date: $.package.date
         publisher: $.package.publisher.username
+        repository_url: $.package.links.repository
+        score: $.score.final
+        version: $.package.version
+        weekly_downloads: $.downloads.weekly
   - name: ai_packages
     method: GET
     path: /-/v1/search
     params:
-      text: keywords:ai
       size: 250
       sort: updated
+      text: keywords:ai
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -97,24 +97,24 @@ api:
       format: json
       records_path: $.objects
       fields:
-        package_name: $.package.name
-        version: $.package.version
         description: $.package.description
-        published_date: $.package.date
         last_updated: $.updated
         monthly_downloads: $.downloads.monthly
-        weekly_downloads: $.downloads.weekly
-        score: $.score.final
         npm_url: $.package.links.npm
-        repository_url: $.package.links.repository
+        package_name: $.package.name
+        published_date: $.package.date
         publisher: $.package.publisher.username
+        repository_url: $.package.links.repository
+        score: $.score.final
+        version: $.package.version
+        weekly_downloads: $.downloads.weekly
   - name: llm_packages
     method: GET
     path: /-/v1/search
     params:
-      text: keywords:llm
       size: 250
       sort: updated
+      text: keywords:llm
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -122,24 +122,24 @@ api:
       format: json
       records_path: $.objects
       fields:
-        package_name: $.package.name
-        version: $.package.version
         description: $.package.description
-        published_date: $.package.date
         last_updated: $.updated
         monthly_downloads: $.downloads.monthly
-        weekly_downloads: $.downloads.weekly
-        score: $.score.final
         npm_url: $.package.links.npm
-        repository_url: $.package.links.repository
+        package_name: $.package.name
+        published_date: $.package.date
         publisher: $.package.publisher.username
+        repository_url: $.package.links.repository
+        score: $.score.final
+        version: $.package.version
+        weekly_downloads: $.downloads.weekly
   - name: testing_packages
     method: GET
     path: /-/v1/search
     params:
-      text: keywords:testing
       size: 250
       sort: updated
+      text: keywords:testing
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -147,24 +147,24 @@ api:
       format: json
       records_path: $.objects
       fields:
-        package_name: $.package.name
-        version: $.package.version
         description: $.package.description
-        published_date: $.package.date
         last_updated: $.updated
         monthly_downloads: $.downloads.monthly
-        weekly_downloads: $.downloads.weekly
-        score: $.score.final
         npm_url: $.package.links.npm
-        repository_url: $.package.links.repository
+        package_name: $.package.name
+        published_date: $.package.date
         publisher: $.package.publisher.username
+        repository_url: $.package.links.repository
+        score: $.score.final
+        version: $.package.version
+        weekly_downloads: $.downloads.weekly
   - name: typescript_packages
     method: GET
     path: /-/v1/search
     params:
-      text: keywords:typescript
       size: 250
       sort: updated
+      text: keywords:typescript
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -172,24 +172,24 @@ api:
       format: json
       records_path: $.objects
       fields:
-        package_name: $.package.name
-        version: $.package.version
         description: $.package.description
-        published_date: $.package.date
         last_updated: $.updated
         monthly_downloads: $.downloads.monthly
-        weekly_downloads: $.downloads.weekly
-        score: $.score.final
         npm_url: $.package.links.npm
-        repository_url: $.package.links.repository
+        package_name: $.package.name
+        published_date: $.package.date
         publisher: $.package.publisher.username
+        repository_url: $.package.links.repository
+        score: $.score.final
+        version: $.package.version
+        weekly_downloads: $.downloads.weekly
   - name: rust_packages
     method: GET
     path: /-/v1/search
     params:
-      text: keywords:rust
       size: 250
       sort: updated
+      text: keywords:rust
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -197,24 +197,24 @@ api:
       format: json
       records_path: $.objects
       fields:
-        package_name: $.package.name
-        version: $.package.version
         description: $.package.description
-        published_date: $.package.date
         last_updated: $.updated
         monthly_downloads: $.downloads.monthly
-        weekly_downloads: $.downloads.weekly
-        score: $.score.final
         npm_url: $.package.links.npm
-        repository_url: $.package.links.repository
+        package_name: $.package.name
+        published_date: $.package.date
         publisher: $.package.publisher.username
+        repository_url: $.package.links.repository
+        score: $.score.final
+        version: $.package.version
+        weekly_downloads: $.downloads.weekly
   - name: docker_packages
     method: GET
     path: /-/v1/search
     params:
-      text: keywords:docker
       size: 250
       sort: updated
+      text: keywords:docker
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -222,24 +222,24 @@ api:
       format: json
       records_path: $.objects
       fields:
-        package_name: $.package.name
-        version: $.package.version
         description: $.package.description
-        published_date: $.package.date
         last_updated: $.updated
         monthly_downloads: $.downloads.monthly
-        weekly_downloads: $.downloads.weekly
-        score: $.score.final
         npm_url: $.package.links.npm
-        repository_url: $.package.links.repository
+        package_name: $.package.name
+        published_date: $.package.date
         publisher: $.package.publisher.username
+        repository_url: $.package.links.repository
+        score: $.score.final
+        version: $.package.version
+        weekly_downloads: $.downloads.weekly
   - name: database_packages
     method: GET
     path: /-/v1/search
     params:
-      text: keywords:database
       size: 250
       sort: updated
+      text: keywords:database
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -247,24 +247,24 @@ api:
       format: json
       records_path: $.objects
       fields:
-        package_name: $.package.name
-        version: $.package.version
         description: $.package.description
-        published_date: $.package.date
         last_updated: $.updated
         monthly_downloads: $.downloads.monthly
-        weekly_downloads: $.downloads.weekly
-        score: $.score.final
         npm_url: $.package.links.npm
-        repository_url: $.package.links.repository
+        package_name: $.package.name
+        published_date: $.package.date
         publisher: $.package.publisher.username
+        repository_url: $.package.links.repository
+        score: $.score.final
+        version: $.package.version
+        weekly_downloads: $.downloads.weekly
   - name: cli_tools_sort_stars
     method: GET
     path: /-/v1/search
     params:
-      text: keywords:cli-tool
       size: 250
       sort: updated
+      text: keywords:cli-tool
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -272,24 +272,24 @@ api:
       format: json
       records_path: $.objects
       fields:
-        package_name: $.package.name
-        version: $.package.version
         description: $.package.description
-        published_date: $.package.date
         last_updated: $.updated
         monthly_downloads: $.downloads.monthly
-        weekly_downloads: $.downloads.weekly
-        score: $.score.final
         npm_url: $.package.links.npm
-        repository_url: $.package.links.repository
+        package_name: $.package.name
+        published_date: $.package.date
         publisher: $.package.publisher.username
+        repository_url: $.package.links.repository
+        score: $.score.final
+        version: $.package.version
+        weekly_downloads: $.downloads.weekly
   - name: mcp_packages
     method: GET
     path: /-/v1/search
     params:
-      text: keywords:mcp
       size: 250
       sort: updated
+      text: keywords:mcp
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -297,24 +297,24 @@ api:
       format: json
       records_path: $.objects
       fields:
-        package_name: $.package.name
-        version: $.package.version
         description: $.package.description
-        published_date: $.package.date
         last_updated: $.updated
         monthly_downloads: $.downloads.monthly
-        weekly_downloads: $.downloads.weekly
-        score: $.score.final
         npm_url: $.package.links.npm
-        repository_url: $.package.links.repository
+        package_name: $.package.name
+        published_date: $.package.date
         publisher: $.package.publisher.username
+        repository_url: $.package.links.repository
+        score: $.score.final
+        version: $.package.version
+        weekly_downloads: $.downloads.weekly
   - name: devops_packages
     method: GET
     path: /-/v1/search
     params:
-      text: keywords:devops
       size: 250
       sort: updated
+      text: keywords:devops
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -322,17 +322,92 @@ api:
       format: json
       records_path: $.objects
       fields:
-        package_name: $.package.name
-        version: $.package.version
         description: $.package.description
-        published_date: $.package.date
         last_updated: $.updated
         monthly_downloads: $.downloads.monthly
-        weekly_downloads: $.downloads.weekly
-        score: $.score.final
         npm_url: $.package.links.npm
-        repository_url: $.package.links.repository
+        package_name: $.package.name
+        published_date: $.package.date
         publisher: $.package.publisher.username
+        repository_url: $.package.links.repository
+        score: $.score.final
+        version: $.package.version
+        weekly_downloads: $.downloads.weekly
+  - name: agent_packages
+    method: GET
+    path: /-/v1/search
+    params:
+      size: 250
+      sort: updated
+      text: keywords:agent
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.objects
+      fields:
+        description: $.package.description
+        last_updated: $.updated
+        monthly_downloads: $.downloads.monthly
+        npm_url: $.package.links.npm
+        package_name: $.package.name
+        published_date: $.package.date
+        publisher: $.package.publisher.username
+        repository_url: $.package.links.repository
+        score: $.score.final
+        version: $.package.version
+        weekly_downloads: $.downloads.weekly
+  - name: mcp_tools_packages
+    method: GET
+    path: /-/v1/search
+    params:
+      size: 250
+      sort: updated
+      text: keywords:mcp-tools
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.objects
+      fields:
+        description: $.package.description
+        last_updated: $.updated
+        monthly_downloads: $.downloads.monthly
+        npm_url: $.package.links.npm
+        package_name: $.package.name
+        published_date: $.package.date
+        publisher: $.package.publisher.username
+        repository_url: $.package.links.repository
+        score: $.score.final
+        version: $.package.version
+        weekly_downloads: $.downloads.weekly
+  - name: llm_agent_packages
+    method: GET
+    path: /-/v1/search
+    params:
+      size: 250
+      sort: updated
+      text: keywords:llm-agent
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.objects
+      fields:
+        description: $.package.description
+        last_updated: $.updated
+        monthly_downloads: $.downloads.monthly
+        npm_url: $.package.links.npm
+        package_name: $.package.name
+        published_date: $.package.date
+        publisher: $.package.publisher.username
+        repository_url: $.package.links.repository
+        score: $.score.final
+        version: $.package.version
+        weekly_downloads: $.downloads.weekly
   timeout_seconds: 20.0
   max_retries: 3
   rate_limit_per_second: 1.0

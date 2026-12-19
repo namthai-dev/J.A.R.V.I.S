@@ -1,0 +1,44 @@
+id: topdev_browser_search
+name: TopDev Vietnam IT Jobs Browser Search (Software, AI, Data, Embedded)
+enabled: true
+schedule: 55 */12 * * *
+mode: browser
+dedupe_fields:
+- url
+browser:
+  start_url: https://topdev.vn/jobs/search?keyword=software
+  goal: Search TopDev Vietnam for IT job postings. Use browser_search for keywords
+    'software', 'AI', 'data', 'embedded', 'firmware', 'cloud', 'DevOps', 'security',
+    'Java', 'Python', 'QA' and 'semiconductor'. Extract up to 10 relevant job records
+    per keyword from the results with query, title, url, company, location, salary
+    when visible, and a short summary.
+  credentials_env: {}
+  output_schema:
+    type: array
+    items:
+      type: object
+      properties:
+        query:
+          type: string
+        title:
+          type: string
+        url:
+          type: string
+        summary:
+          type: string
+        company:
+          type: string
+        location:
+          type: string
+        salary:
+          type: string
+      required:
+      - query
+      - title
+      - url
+  search_url: https://topdev.vn/jobs/search?keyword={query}
+  guardrails:
+    allowed_domains:
+    - topdev.vn
+    max_steps: 48
+    respect_robots_txt: true

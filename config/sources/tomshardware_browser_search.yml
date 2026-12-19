@@ -1,0 +1,59 @@
+id: tomshardware_browser_search
+name: Tom's Hardware Browser Search (PC Hardware, Mini PC, Laptop & Server Reviews)
+enabled: true
+schedule: 35 */12 * * *
+mode: browser
+dedupe_fields:
+- url
+api:
+  base_url: https://www.tomshardware.com
+  endpoints:
+  - name: latest_feed
+    method: GET
+    path: /feeds.xml
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  timeout_seconds: 40.0
+  max_retries: 3
+  rate_limit_per_second: 0.25
+browser:
+  start_url: https://www.tomshardware.com/search?searchTerm=mini+pc
+  goal: Search Tom's Hardware for recent hardware news, reviews and prices. Use browser_search
+    for queries 'mini pc', 'mini pc review', 'laptop review', 'gpu price', 'server
+    hardware', 'NAS review', 'SSD review' and 'workstation'. Extract up to 10 relevant
+    article records per query with query, title, url and a short summary when visible;
+    prefer the most recent results.
+  credentials_env: {}
+  output_schema:
+    type: array
+    items:
+      type: object
+      properties:
+        query:
+          type: string
+        title:
+          type: string
+        url:
+          type: string
+        summary:
+          type: string
+      required:
+      - query
+      - title
+      - url
+  search_url: https://www.tomshardware.com/search?searchTerm={query}
+  guardrails:
+    allowed_domains:
+    - www.tomshardware.com
+    max_steps: 20
+    respect_robots_txt: true

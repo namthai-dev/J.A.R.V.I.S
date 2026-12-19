@@ -19,10 +19,6 @@ api:
     headers:
       Accept: application/vnd.github+json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: GITHUB_TOKEN
-      header: Authorization
     extract:
       format: json
       records_path: $.items
@@ -52,10 +48,6 @@ api:
     headers:
       Accept: application/vnd.github+json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: GITHUB_TOKEN
-      header: Authorization
     extract:
       format: json
       records_path: $.items
@@ -85,10 +77,6 @@ api:
     headers:
       Accept: application/vnd.github+json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: GITHUB_TOKEN
-      header: Authorization
     extract:
       format: json
       records_path: $.items
@@ -118,10 +106,6 @@ api:
     headers:
       Accept: application/vnd.github+json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: GITHUB_TOKEN
-      header: Authorization
     extract:
       format: json
       records_path: $.items
@@ -151,10 +135,6 @@ api:
     headers:
       Accept: application/vnd.github+json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: GITHUB_TOKEN
-      header: Authorization
     extract:
       format: json
       records_path: $.items
@@ -184,10 +164,6 @@ api:
     headers:
       Accept: application/vnd.github+json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: GITHUB_TOKEN
-      header: Authorization
     extract:
       format: json
       records_path: $.items
@@ -217,10 +193,6 @@ api:
     headers:
       Accept: application/vnd.github+json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: GITHUB_TOKEN
-      header: Authorization
     extract:
       format: json
       records_path: $.items
@@ -250,10 +222,6 @@ api:
     headers:
       Accept: application/vnd.github+json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: GITHUB_TOKEN
-      header: Authorization
     extract:
       format: json
       records_path: $.items
@@ -283,10 +251,6 @@ api:
     headers:
       Accept: application/vnd.github+json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: GITHUB_TOKEN
-      header: Authorization
     extract:
       format: json
       records_path: $.items
@@ -313,10 +277,6 @@ api:
     headers:
       Accept: application/vnd.github+json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: GITHUB_TOKEN
-      header: Authorization
     extract:
       format: json
       records_path: $
@@ -339,10 +299,6 @@ api:
     headers:
       Accept: application/vnd.github+json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: GITHUB_TOKEN
-      header: Authorization
     extract:
       format: json
       records_path: $
@@ -365,10 +321,6 @@ api:
     headers:
       Accept: application/vnd.github+json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: GITHUB_TOKEN
-      header: Authorization
     extract:
       format: json
       records_path: $

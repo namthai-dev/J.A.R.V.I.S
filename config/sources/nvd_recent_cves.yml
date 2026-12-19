@@ -12,9 +12,9 @@ api:
     method: GET
     path: /rest/json/cves/2.0
     params:
-      lastModStartDate: '2026-12-18T00:00:00.000+00:00'
-      lastModEndDate: '2027-04-16T00:00:00.000+00:00'
-      resultsPerPage: 200
+      lastModEndDate: '2027-02-15T00:00:00.000Z'
+      lastModStartDate: '2026-12-01T00:00:00.000Z'
+      resultsPerPage: 500
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -26,18 +26,205 @@ api:
         description: $.cve.descriptions[0].value
         last_modified: $.cve.lastModified
         published: $.cve.published
-        published_at: $.cve.lastModified
+        published_at: $.cve.published
         source: $.cve.sourceIdentifier
         status: $.cve.vulnStatus
     pagination:
       param: startIndex
       start_page: 0
-      max_pages: 4
+      max_pages: 1
       stop_on_empty: true
     incremental:
       param: lastModStartDate
       template: '{since_iso}'
       overlap_seconds: 900
-  timeout_seconds: 60.0
+  - name: semiconductor_cves
+    method: GET
+    path: /rest/json/cves/2.0
+    params:
+      keywordSearch: semiconductor,RISC-V,EDA,wafer fab,chip design
+      lastModEndDate: '2027-02-15T00:00:00.000Z'
+      lastModStartDate: '2026-12-01T00:00:00.000Z'
+      resultsPerPage: 500
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.vulnerabilities
+      fields:
+        cve_id: $.cve.id
+        description: $.cve.descriptions[0].value
+        last_modified: $.cve.lastModified
+        published: $.cve.published
+        published_at: $.cve.published
+        source: $.cve.sourceIdentifier
+        status: $.cve.vulnStatus
+    pagination:
+      param: startIndex
+      start_page: 0
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: lastModStartDate
+      template: '{since_iso}'
+      overlap_seconds: 900
+  - name: ai_llm_agent_cves
+    method: GET
+    path: /rest/json/cves/2.0
+    params:
+      keywordSearch: large language model,AI agent,inference server,vector database,model
+        weights
+      lastModEndDate: '2027-02-15T00:00:00.000Z'
+      lastModStartDate: '2026-12-01T00:00:00.000Z'
+      resultsPerPage: 500
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.vulnerabilities
+      fields:
+        cve_id: $.cve.id
+        description: $.cve.descriptions[0].value
+        last_modified: $.cve.lastModified
+        published: $.cve.published
+        published_at: $.cve.published
+        source: $.cve.sourceIdentifier
+        status: $.cve.vulnStatus
+    pagination:
+      param: startIndex
+      start_page: 0
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: lastModStartDate
+      template: '{since_iso}'
+      overlap_seconds: 900
+  - name: web_and_devtools_cves
+    method: GET
+    path: /rest/json/cves/2.0
+    params:
+      keywordSearch: wordpress,chrome,firefox,kubernetes,docker,nginx
+      lastModEndDate: '2027-02-15T00:00:00.000Z'
+      lastModStartDate: '2026-12-01T00:00:00.000Z'
+      resultsPerPage: 500
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.vulnerabilities
+      fields:
+        cve_id: $.cve.id
+        description: $.cve.descriptions[0].value
+        last_modified: $.cve.lastModified
+        published: $.cve.published
+        published_at: $.cve.published
+        source: $.cve.sourceIdentifier
+        status: $.cve.vulnStatus
+    pagination:
+      param: startIndex
+      start_page: 0
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: lastModStartDate
+      template: '{since_iso}'
+      overlap_seconds: 900
+  - name: consumer_device_cves
+    method: GET
+    path: /rest/json/cves/2.0
+    params:
+      keywordSearch: android,ios,iphone,samsung,pixel,oneplus,xiaomi
+      lastModEndDate: '2027-02-15T00:00:00.000Z'
+      lastModStartDate: '2026-12-01T00:00:00.000Z'
+      resultsPerPage: 500
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.vulnerabilities
+      fields:
+        cve_id: $.cve.id
+        description: $.cve.descriptions[0].value
+        last_modified: $.cve.lastModified
+        published: $.cve.published
+        published_at: $.cve.published
+        source: $.cve.sourceIdentifier
+        status: $.cve.vulnStatus
+    pagination:
+      param: startIndex
+      start_page: 0
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: lastModStartDate
+      template: '{since_iso}'
+      overlap_seconds: 900
+  - name: cloud_infra_cves
+    method: GET
+    path: /rest/json/cves/2.0
+    params:
+      keywordSearch: aws,azure,vsphere,terraform,postgresql,redis,elasticsearch
+      lastModEndDate: '2027-02-15T00:00:00.000Z'
+      lastModStartDate: '2026-12-01T00:00:00.000Z'
+      resultsPerPage: 500
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.vulnerabilities
+      fields:
+        cve_id: $.cve.id
+        description: $.cve.descriptions[0].value
+        last_modified: $.cve.lastModified
+        published: $.cve.published
+        published_at: $.cve.published
+        source: $.cve.sourceIdentifier
+        status: $.cve.vulnStatus
+    pagination:
+      param: startIndex
+      start_page: 0
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: lastModStartDate
+      template: '{since_iso}'
+      overlap_seconds: 900
+  - name: os_and_runtime_cves
+    method: GET
+    path: /rest/json/cves/2.0
+    params:
+      keywordSearch: linux kernel,openssl,glibc,systemd,openssh,sqlite
+      lastModEndDate: '2027-02-15T00:00:00.000Z'
+      lastModStartDate: '2026-12-01T00:00:00.000Z'
+      resultsPerPage: 500
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.vulnerabilities
+      fields:
+        cve_id: $.cve.id
+        description: $.cve.descriptions[0].value
+        last_modified: $.cve.lastModified
+        published: $.cve.published
+        published_at: $.cve.published
+        source: $.cve.sourceIdentifier
+        status: $.cve.vulnStatus
+    pagination:
+      param: startIndex
+      start_page: 0
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: lastModStartDate
+      template: '{since_iso}'
+      overlap_seconds: 900
+  timeout_seconds: 120.0
   max_retries: 5
   rate_limit_per_second: 0.1

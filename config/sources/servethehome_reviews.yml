@@ -373,7 +373,7 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 1
       stop_on_empty: true
     incremental:
       param: after
@@ -404,7 +404,7 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 1
       stop_on_empty: true
     incremental:
       param: after
@@ -435,7 +435,7 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 1
       stop_on_empty: true
     incremental:
       param: after
@@ -479,37 +479,6 @@ api:
       per_page: 25
       _fields: id,date,link,title,slug
       search: TrueNAS
-      orderby: date
-      order: desc
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/json
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.link
-        title: $.title.rendered
-        url: $.link
-        published_at: $.date
-        slug: $.slug
-        id: $.id
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: intel_xeon_6_search
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      per_page: 25
-      _fields: id,date,link,title,slug
-      search: Intel Xeon 6
       orderby: date
       order: desc
     headers:
