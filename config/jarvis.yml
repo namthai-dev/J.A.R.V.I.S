@@ -7,7 +7,7 @@ brain:
   on_worker_complete: false
   max_chain_depth: 1
   cooldown_seconds: 1800.0
-  max_sources: 57
+  max_sources: 68
   max_discovery_calls_per_cycle: 8
   discovery_topics:
   - ai
@@ -48,6 +48,23 @@ brain:
   - data centers
   - cloud infrastructure
   - vietnam startups
+  - embedded systems
+  - microcontroller firmware
+  - STM32
+  - Cortex-M
+  - RTL verification
+  - SystemVerilog
+  - UVM
+  - FPGA
+  - chip verification
+  - robotics
+  - embodied AI
+  - vision-language-action
+  - VLA
+  - JEPA
+  - Real2Sim2Real
+  - local LLM inference
+  - LLM quantization
 workers:
   default_instances: 1
   max_instances_per_source: 4

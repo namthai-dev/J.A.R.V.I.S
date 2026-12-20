@@ -1,0 +1,29 @@
+id: changelog_news
+name: Changelog News — Developer News, Tools & Releases
+enabled: true
+schedule: 30 3 * * 2
+mode: api
+dedupe_fields:
+- id
+api:
+  base_url: https://changelog.com
+  endpoints:
+  - name: changelog_news_feed
+    method: GET
+    path: /news/feed
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,
+        */*
+    extract:
+      format: rss
+      fields:
+        id: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  timeout_seconds: 30.0
+  max_retries: 2
+  rate_limit_per_second: 0.2

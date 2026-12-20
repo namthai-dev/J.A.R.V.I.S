@@ -1,0 +1,59 @@
+id: arxiv_robotics_vla
+name: arXiv Robotics VLA, JEPA & Real2Sim2Real Papers
+enabled: true
+schedule: 30 6,18 * * *
+mode: api
+dedupe_fields:
+- paper_id
+api:
+  base_url: https://export.arxiv.org
+  endpoints:
+  - name: vla_jepa_world_models
+    method: GET
+    path: /api/query
+    params:
+      max_results: 100
+      search_query: (cat:cs.RO OR cat:cs.LG OR cat:cs.CV) AND (abs:"vision-language-action"
+        OR abs:"vision language action" OR abs:"joint embedding predictive architecture"
+        OR ti:JEPA OR abs:"world model" OR abs:"robot foundation model")
+      sortBy: submittedDate
+      sortOrder: descending
+      start: 0
+    headers:
+      Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
+    extract:
+      format: atom
+      fields:
+        paper_id: id
+        published_at: published
+        summary: summary
+        title: title
+        updated_at: updated
+        url: id
+  - name: real2sim_robot_learning
+    method: GET
+    path: /api/query
+    params:
+      max_results: 100
+      search_query: (cat:cs.RO OR cat:cs.SY OR cat:cs.AI) AND (abs:"Real2Sim2Real"
+        OR abs:"real-to-sim" OR abs:"sim-to-real" OR abs:"robot learning" OR abs:"system
+        identification" OR abs:embodied)
+      sortBy: submittedDate
+      sortOrder: descending
+      start: 0
+    headers:
+      Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
+    extract:
+      format: atom
+      fields:
+        paper_id: id
+        published_at: published
+        summary: summary
+        title: title
+        updated_at: updated
+        url: id
+  timeout_seconds: 120.0
+  max_retries: 3
+  rate_limit_per_second: 0.1

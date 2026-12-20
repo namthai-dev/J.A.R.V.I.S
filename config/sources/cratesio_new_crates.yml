@@ -12,73 +12,101 @@ api:
     method: GET
     path: /crates
     params:
-      sort: new
       per_page: 50
+      sort: new
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
+      format: json
       records_path: $.crates
       fields:
         crate_id: $.id
-        name: $.name
-        description: $.description
-        max_version: $.max_version
-        downloads: $.downloads
-        recent_downloads: $.recent_downloads
         created_at: $.created_at
-        updated_at: $.updated_at
-        repository: $.repository
-        homepage: $.homepage
+        description: $.description
         documentation: $.documentation
+        downloads: $.downloads
+        homepage: $.homepage
+        max_version: $.max_version
+        name: $.name
+        recent_downloads: $.recent_downloads
+        repository: $.repository
+        updated_at: $.updated_at
   - name: new_cli_tools
     method: GET
     path: /crates
     params:
       category: command-line-utilities
-      sort: new
       per_page: 30
+      sort: new
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
+      format: json
       records_path: $.crates
       fields:
         crate_id: $.id
-        name: $.name
-        description: $.description
-        max_version: $.max_version
-        downloads: $.downloads
-        recent_downloads: $.recent_downloads
         created_at: $.created_at
-        updated_at: $.updated_at
-        repository: $.repository
-        homepage: $.homepage
+        description: $.description
         documentation: $.documentation
+        downloads: $.downloads
+        homepage: $.homepage
+        max_version: $.max_version
+        name: $.name
+        recent_downloads: $.recent_downloads
+        repository: $.repository
+        updated_at: $.updated_at
   - name: new_embedded_crates
     method: GET
     path: /crates
     params:
       category: embedded
-      sort: new
       per_page: 30
+      sort: new
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
+      format: json
       records_path: $.crates
       fields:
         crate_id: $.id
-        name: $.name
-        description: $.description
-        max_version: $.max_version
-        downloads: $.downloads
-        recent_downloads: $.recent_downloads
         created_at: $.created_at
-        updated_at: $.updated_at
-        repository: $.repository
-        homepage: $.homepage
+        description: $.description
         documentation: $.documentation
+        downloads: $.downloads
+        homepage: $.homepage
+        max_version: $.max_version
+        name: $.name
+        recent_downloads: $.recent_downloads
+        repository: $.repository
+        updated_at: $.updated_at
+  - name: new_ml_crates
+    method: GET
+    path: /crates
+    params:
+      per_page: 30
+      q: machine learning
+      sort: new
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $.crates
+      fields:
+        crate_id: $.id
+        created_at: $.created_at
+        description: $.description
+        documentation: $.documentation
+        downloads: $.downloads
+        homepage: $.homepage
+        max_version: $.max_version
+        name: $.name
+        recent_downloads: $.recent_downloads
+        repository: $.repository
+        updated_at: $.updated_at
   timeout_seconds: 20.0
   max_retries: 3
   rate_limit_per_second: 1.0

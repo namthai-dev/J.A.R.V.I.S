@@ -1,0 +1,223 @@
+id: reddit_embedded_chip_robotics
+name: Reddit Embedded, Chip Design/Verification & Robotics Discussions
+enabled: true
+schedule: 45 */12 * * *
+mode: api
+dedupe_fields:
+- id
+api:
+  base_url: https://arctic-shift.photon-reddit.com
+  endpoints:
+  - name: embedded
+    method: GET
+    path: /api/posts/search
+    params:
+      limit: 100
+      sort: desc
+      sort_type: created_utc
+      subreddit: embedded
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        author: $.author
+        comments: $.num_comments
+        flair: $.link_flair_text
+        id: $.id
+        permalink: $.permalink
+        published_at: $.created_utc
+        score: $.score
+        selftext: $.selftext
+        subreddit: $.subreddit
+        title: $.title
+        url: $.url
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 7200
+  - name: stm32
+    method: GET
+    path: /api/posts/search
+    params:
+      limit: 100
+      sort: desc
+      sort_type: created_utc
+      subreddit: stm32
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        author: $.author
+        comments: $.num_comments
+        flair: $.link_flair_text
+        id: $.id
+        permalink: $.permalink
+        published_at: $.created_utc
+        score: $.score
+        selftext: $.selftext
+        subreddit: $.subreddit
+        title: $.title
+        url: $.url
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 7200
+  - name: FPGA
+    method: GET
+    path: /api/posts/search
+    params:
+      limit: 100
+      sort: desc
+      sort_type: created_utc
+      subreddit: FPGA
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        author: $.author
+        comments: $.num_comments
+        flair: $.link_flair_text
+        id: $.id
+        permalink: $.permalink
+        published_at: $.created_utc
+        score: $.score
+        selftext: $.selftext
+        subreddit: $.subreddit
+        title: $.title
+        url: $.url
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 7200
+  - name: Verilog
+    method: GET
+    path: /api/posts/search
+    params:
+      limit: 100
+      sort: desc
+      sort_type: created_utc
+      subreddit: Verilog
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        author: $.author
+        comments: $.num_comments
+        flair: $.link_flair_text
+        id: $.id
+        permalink: $.permalink
+        published_at: $.created_utc
+        score: $.score
+        selftext: $.selftext
+        subreddit: $.subreddit
+        title: $.title
+        url: $.url
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 7200
+  - name: robotics
+    method: GET
+    path: /api/posts/search
+    params:
+      limit: 100
+      sort: desc
+      sort_type: created_utc
+      subreddit: robotics
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        author: $.author
+        comments: $.num_comments
+        flair: $.link_flair_text
+        id: $.id
+        permalink: $.permalink
+        published_at: $.created_utc
+        score: $.score
+        selftext: $.selftext
+        subreddit: $.subreddit
+        title: $.title
+        url: $.url
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 7200
+  - name: reinforcementlearning
+    method: GET
+    path: /api/posts/search
+    params:
+      limit: 100
+      sort: desc
+      sort_type: created_utc
+      subreddit: reinforcementlearning
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        author: $.author
+        comments: $.num_comments
+        flair: $.link_flair_text
+        id: $.id
+        permalink: $.permalink
+        published_at: $.created_utc
+        score: $.score
+        selftext: $.selftext
+        subreddit: $.subreddit
+        title: $.title
+        url: $.url
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 7200
+  - name: learnmachinelearning
+    method: GET
+    path: /api/posts/search
+    params:
+      limit: 100
+      sort: desc
+      sort_type: created_utc
+      subreddit: learnmachinelearning
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        author: $.author
+        comments: $.num_comments
+        flair: $.link_flair_text
+        id: $.id
+        permalink: $.permalink
+        published_at: $.created_utc
+        score: $.score
+        selftext: $.selftext
+        subreddit: $.subreddit
+        title: $.title
+        url: $.url
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 7200
+  timeout_seconds: 30.0
+  max_retries: 3
+  rate_limit_per_second: 0.5

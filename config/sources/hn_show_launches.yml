@@ -1,0 +1,38 @@
+id: hn_show_launches
+name: Hacker News "Show HN" Launches (New Tools, Projects & Startups, incremental)
+enabled: true
+schedule: 20 */6 * * *
+mode: api
+dedupe_fields:
+- objectID
+api:
+  base_url: https://hn.algolia.com
+  endpoints:
+  - name: show_hn_launches
+    method: GET
+    path: /api/v1/search_by_date
+    params:
+      tags: show_hn
+      hitsPerPage: 100
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $.hits
+      fields:
+        objectID: $.objectID
+        title: $.title
+        url: $.url
+        author: $.author
+        points: $.points
+        comments: $.num_comments
+        published_at: $.created_at_i
+        story_id: $.story_id
+    incremental:
+      param: numericFilters
+      template: created_at_i>{since_unix}
+      overlap_seconds: 3600
+  timeout_seconds: 30.0
+  max_retries: 2
+  rate_limit_per_second: 0.5

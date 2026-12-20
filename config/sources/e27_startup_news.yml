@@ -13,19 +13,45 @@ api:
     path: /feed/
     params: {}
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,
         */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        author: creator
+        category: category
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
-        category: category
-        author: creator
+        title: title
+        url: link
+  - name: e27_wp_posts
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      order: desc
+      orderby: date
+      per_page: 100
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $
+      fields:
+        author: $.author_username
+        category: $.class_list
+        guid: $.guid.rendered
+        id: $.id
+        published_at: $.date
+        summary: $.excerpt.rendered
+        title: $.title.rendered
+        url: $.link
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 43200
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.5
