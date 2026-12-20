@@ -1,0 +1,30 @@
+id: riscv_international_news
+name: RISC-V International — Open ISA, Chip Design & Standards News
+enabled: true
+schedule: 20 4,16 * * *
+mode: api
+dedupe_fields:
+- url
+api:
+  base_url: https://riscv.org
+  endpoints:
+  - name: riscv_blog_feed
+    method: GET
+    path: /feed/
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,
+        */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+        category: category
+  timeout_seconds: 30.0
+  max_retries: 2
+  rate_limit_per_second: 0.5

@@ -218,6 +218,276 @@ api:
       param: after
       template: '{since_unix}'
       overlap_seconds: 604800
+  - name: ECE
+    method: GET
+    path: /api/posts/search
+    params:
+      limit: 100
+      sort: desc
+      sort_type: created_utc
+      subreddit: ECE
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        author: $.author
+        comments: $.num_comments
+        flair: $.link_flair_text
+        id: $.id
+        permalink: $.permalink
+        published_at: $.created_utc
+        score: $.score
+        selftext: $.selftext
+        subreddit: $.subreddit
+        title: $.title
+        url: $.url
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 7200
+  - name: vlsi
+    method: GET
+    path: /api/posts/search
+    params:
+      limit: 100
+      sort: desc
+      sort_type: created_utc
+      subreddit: vlsi
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        author: $.author
+        comments: $.num_comments
+        flair: $.link_flair_text
+        id: $.id
+        permalink: $.permalink
+        published_at: $.created_utc
+        score: $.score
+        selftext: $.selftext
+        subreddit: $.subreddit
+        title: $.title
+        url: $.url
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 7200
+  - name: semiconductors
+    method: GET
+    path: /api/posts/search
+    params:
+      limit: 100
+      sort: desc
+      sort_type: created_utc
+      subreddit: semiconductors
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        author: $.author
+        comments: $.num_comments
+        flair: $.link_flair_text
+        id: $.id
+        permalink: $.permalink
+        published_at: $.created_utc
+        score: $.score
+        selftext: $.selftext
+        subreddit: $.subreddit
+        title: $.title
+        url: $.url
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 7200
+  - name: AskElectronics
+    method: GET
+    path: /api/posts/search
+    params:
+      limit: 100
+      sort: desc
+      sort_type: created_utc
+      subreddit: AskElectronics
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        author: $.author
+        comments: $.num_comments
+        flair: $.link_flair_text
+        id: $.id
+        permalink: $.permalink
+        published_at: $.created_utc
+        score: $.score
+        selftext: $.selftext
+        subreddit: $.subreddit
+        title: $.title
+        url: $.url
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 7200
+  - name: PrintedCircuitBoard
+    method: GET
+    path: /api/posts/search
+    params:
+      limit: 100
+      sort: desc
+      sort_type: created_utc
+      subreddit: PrintedCircuitBoard
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        author: $.author
+        comments: $.num_comments
+        flair: $.link_flair_text
+        id: $.id
+        permalink: $.permalink
+        published_at: $.created_utc
+        score: $.score
+        selftext: $.selftext
+        subreddit: $.subreddit
+        title: $.title
+        url: $.url
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 7200
+  - name: ControlTheory
+    method: GET
+    path: /api/posts/search
+    params:
+      limit: 100
+      sort: desc
+      sort_type: created_utc
+      subreddit: ControlTheory
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        author: $.author
+        comments: $.num_comments
+        flair: $.link_flair_text
+        id: $.id
+        permalink: $.permalink
+        published_at: $.created_utc
+        score: $.score
+        selftext: $.selftext
+        subreddit: $.subreddit
+        title: $.title
+        url: $.url
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 7200
+  - name: PLC
+    method: GET
+    path: /api/posts/search
+    params:
+      limit: 100
+      sort: desc
+      sort_type: created_utc
+      subreddit: PLC
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        author: $.author
+        comments: $.num_comments
+        flair: $.link_flair_text
+        id: $.id
+        permalink: $.permalink
+        published_at: $.created_utc
+        score: $.score
+        selftext: $.selftext
+        subreddit: $.subreddit
+        title: $.title
+        url: $.url
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 7200
+  - name: ComputerVision
+    method: GET
+    path: /api/posts/search
+    params:
+      limit: 100
+      sort: desc
+      sort_type: created_utc
+      subreddit: ComputerVision
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        author: $.author
+        comments: $.num_comments
+        flair: $.link_flair_text
+        id: $.id
+        permalink: $.permalink
+        published_at: $.created_utc
+        score: $.score
+        selftext: $.selftext
+        subreddit: $.subreddit
+        title: $.title
+        url: $.url
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 7200
+  - name: deeplearning
+    method: GET
+    path: /api/posts/search
+    params:
+      limit: 100
+      sort: desc
+      sort_type: created_utc
+      subreddit: deeplearning
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $.data
+      fields:
+        author: $.author
+        comments: $.num_comments
+        flair: $.link_flair_text
+        id: $.id
+        permalink: $.permalink
+        published_at: $.created_utc
+        score: $.score
+        selftext: $.selftext
+        subreddit: $.subreddit
+        title: $.title
+        url: $.url
+    incremental:
+      param: after
+      template: '{since_unix}'
+      overlap_seconds: 7200
   timeout_seconds: 30.0
   max_retries: 3
   rate_limit_per_second: 0.5
