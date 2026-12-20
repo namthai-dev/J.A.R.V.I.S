@@ -1,0 +1,430 @@
+id: github_oss_eda_releases
+name: Open-Source EDA & Silicon Releases (OpenROAD, OpenLane, Yosys, OSS CAD Suite,
+  PDKs)
+enabled: true
+schedule: 50 5,17 * * *
+mode: api
+dedupe_fields:
+- id
+api:
+  base_url: https://github.com
+  endpoints:
+  - name: the-openroad-project_openroad
+    method: GET
+    path: /The-OpenROAD-Project/OpenROAD/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: the-openroad-project_openroad-flow-scripts
+    method: GET
+    path: /The-OpenROAD-Project/OpenROAD-flow-scripts/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: the-openroad-project_opensta
+    method: GET
+    path: /The-OpenROAD-Project/OpenSTA/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: yosyshq_yosys
+    method: GET
+    path: /YosysHQ/yosys/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: yosyshq_oss-cad-suite-build
+    method: GET
+    path: /YosysHQ/oss-cad-suite-build/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: yosyshq_nextpnr
+    method: GET
+    path: /YosysHQ/nextpnr/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: yosyshq_sby
+    method: GET
+    path: /YosysHQ/sby/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: yosyshq_eqy
+    method: GET
+    path: /YosysHQ/eqy/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: yosyshq_mcy
+    method: GET
+    path: /YosysHQ/mcy/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: efabless_openlane2
+    method: GET
+    path: /efabless/openlane2/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: efabless_openlane
+    method: GET
+    path: /efabless/openlane/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: google_skywater-pdk
+    method: GET
+    path: /google/skywater-pdk/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: google_gf180mcu-pdk
+    method: GET
+    path: /google/gf180mcu-pdk/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: ihp-gmbh_ihp-open-pdk
+    method: GET
+    path: /IHP-GmbH/IHP-Open-PDK/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: rtimothyedwards_open_pdks
+    method: GET
+    path: /RTimothyEdwards/open_pdks/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: rtimothyedwards_magic
+    method: GET
+    path: /RTimothyEdwards/magic/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: verilator_verilator
+    method: GET
+    path: /verilator/verilator/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: steveicarus_iverilog
+    method: GET
+    path: /steveicarus/iverilog/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: cocotb_cocotb
+    method: GET
+    path: /cocotb/cocotb/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: klayout_klayout
+    method: GET
+    path: /KLayout/klayout/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: lowrisc_opentitan
+    method: GET
+    path: /lowRISC/opentitan/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: chipsalliance_verible
+    method: GET
+    path: /chipsalliance/verible/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: chipsalliance_rocket-chip
+    method: GET
+    path: /chipsalliance/rocket-chip/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: chipsalliance_chisel
+    method: GET
+    path: /chipsalliance/chisel/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: efabless_caravel
+    method: GET
+    path: /efabless/caravel/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: efabless_caravel_user_project
+    method: GET
+    path: /efabless/caravel_user_project/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  timeout_seconds: 30.0
+  max_retries: 2
+  rate_limit_per_second: 0.5

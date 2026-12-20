@@ -1,0 +1,28 @@
+id: antmicro_blog_news
+name: Antmicro Blog — Open Hardware, EDA, FPGAs & RISC-V
+enabled: true
+schedule: 40 5,17 * * *
+mode: api
+dedupe_fields:
+- id
+api:
+  base_url: https://antmicro.com
+  endpoints:
+  - name: antmicro_blog
+    method: GET
+    path: /blog/feed.xml
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: summary
+  timeout_seconds: 30.0
+  max_retries: 2
+  rate_limit_per_second: 0.3

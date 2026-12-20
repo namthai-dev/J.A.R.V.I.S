@@ -7,7 +7,7 @@ brain:
   on_worker_complete: false
   max_chain_depth: 1
   cooldown_seconds: 1800.0
-  max_sources: 92
+  max_sources: 96
   max_discovery_calls_per_cycle: 8
   discovery_topics:
   - ai
@@ -91,6 +91,20 @@ brain:
   - PCB design
   - ESP32
   - STM32 firmware
+  - open-source EDA
+  - OpenROAD
+  - OpenLane
+  - Yosys
+  - OSS CAD Suite
+  - open PDK
+  - SkyWater PDK
+  - open hardware
+  - open-source silicon
+  - FOSSi Foundation
+  - Antmicro
+  - Verible
+  - OpenTitan
+  - Caravel
 workers:
   default_instances: 1
   max_instances_per_source: 4

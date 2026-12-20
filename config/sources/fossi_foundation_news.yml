@@ -1,0 +1,28 @@
+id: fossi_foundation_news
+name: FOSSi Foundation — El Correo Libre, Open-Source Silicon & EDA
+enabled: true
+schedule: 30 6,18 * * *
+mode: api
+dedupe_fields:
+- guid
+api:
+  base_url: https://fossi-foundation.org
+  endpoints:
+  - name: el_correo_libre
+    method: GET
+    path: /feed.xml
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  timeout_seconds: 30.0
+  max_retries: 2
+  rate_limit_per_second: 0.4
