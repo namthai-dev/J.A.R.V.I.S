@@ -1,0 +1,38 @@
+id: hf_gguf_models
+name: Hugging Face GGUF & Quantized Models (Local LLM Releases)
+enabled: true
+schedule: 0 */4 * * *
+mode: api
+dedupe_fields:
+- model_id
+api:
+  base_url: https://huggingface.co
+  endpoints:
+  - name: gguf_models
+    method: GET
+    path: /api/models
+    params:
+      search: gguf
+      sort: lastModified
+      direction: '-1'
+      limit: 100
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $
+      fields:
+        model_id: $.id
+        created_at: $.createdAt
+        last_modified: $.lastModified
+        downloads: $.downloads
+        likes: $.likes
+        pipeline_tag: $.pipeline_tag
+        library_name: $.library_name
+        tags: $.tags
+        private: $.private
+        gated: $.gated
+  timeout_seconds: 30.0
+  max_retries: 2
+  rate_limit_per_second: 0.4
