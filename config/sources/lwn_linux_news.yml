@@ -1,0 +1,29 @@
+id: lwn_linux_news
+name: LWN.net Linux & Systems Programming News
+enabled: true
+schedule: 40 5,17 * * *
+mode: api
+dedupe_fields:
+- id
+api:
+  base_url: https://lwn.net
+  endpoints:
+  - name: front_page
+    method: GET
+    path: /headlines/rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        id: guid
+        title: title
+        author: creator
+        url: link
+        published_at: pubDate
+        summary: description
+  timeout_seconds: 30.0
+  max_retries: 2
+  rate_limit_per_second: 0.5

@@ -37,7 +37,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 7200
+      overlap_seconds: 604800
   - name: stm32
     method: GET
     path: /api/posts/search
@@ -67,7 +67,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 7200
+      overlap_seconds: 604800
   - name: FPGA
     method: GET
     path: /api/posts/search
@@ -97,7 +97,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 7200
+      overlap_seconds: 604800
   - name: Verilog
     method: GET
     path: /api/posts/search
@@ -127,7 +127,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 7200
+      overlap_seconds: 604800
   - name: robotics
     method: GET
     path: /api/posts/search
@@ -157,7 +157,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 7200
+      overlap_seconds: 604800
   - name: reinforcementlearning
     method: GET
     path: /api/posts/search
@@ -187,7 +187,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 7200
+      overlap_seconds: 604800
   - name: learnmachinelearning
     method: GET
     path: /api/posts/search
@@ -217,7 +217,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 7200
+      overlap_seconds: 604800
   timeout_seconds: 30.0
   max_retries: 3
   rate_limit_per_second: 0.5

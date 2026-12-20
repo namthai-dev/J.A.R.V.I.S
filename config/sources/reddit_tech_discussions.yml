@@ -36,7 +36,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 7200
+      overlap_seconds: 604800
   - name: gadgets
     method: GET
     path: /api/posts/search
@@ -65,7 +65,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 7200
+      overlap_seconds: 604800
   - name: hardware
     method: GET
     path: /api/posts/search
@@ -94,7 +94,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 7200
+      overlap_seconds: 604800
   - name: buildapc
     method: GET
     path: /api/posts/search
@@ -123,7 +123,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 7200
+      overlap_seconds: 604800
   - name: smartphones
     method: GET
     path: /api/posts/search
@@ -152,7 +152,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 7200
+      overlap_seconds: 604800
   - name: apple
     method: GET
     path: /api/posts/search
@@ -181,7 +181,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 7200
+      overlap_seconds: 604800
   - name: laptops
     method: GET
     path: /api/posts/search
@@ -210,7 +210,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 7200
+      overlap_seconds: 604800
   - name: smartwatch
     method: GET
     path: /api/posts/search
@@ -239,7 +239,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 7200
+      overlap_seconds: 604800
   - name: tablets
     method: GET
     path: /api/posts/search
@@ -268,7 +268,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 7200
+      overlap_seconds: 604800
   - name: minipcs
     method: GET
     path: /api/posts/search
@@ -297,7 +297,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 7200
+      overlap_seconds: 604800
   - name: homelab
     method: GET
     path: /api/posts/search
@@ -326,7 +326,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 7200
+      overlap_seconds: 604800
   - name: selfhosted
     method: GET
     path: /api/posts/search
@@ -355,7 +355,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 7200
+      overlap_seconds: 604800
   - name: chipdesign
     method: GET
     path: /api/posts/search
@@ -384,7 +384,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 7200
+      overlap_seconds: 604800
   - name: cscareerquestions
     method: GET
     path: /api/posts/search
@@ -413,7 +413,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 7200
+      overlap_seconds: 604800
   - name: local_llama
     method: GET
     path: /api/posts/search
@@ -442,7 +442,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 7200
+      overlap_seconds: 604800
   - name: machinelearning
     method: GET
     path: /api/posts/search
@@ -465,14 +465,13 @@ api:
         permalink: $.permalink
         published_at: $.created_utc
         score: $.score
-        selftext: $.selftext
         subreddit: $.subreddit
         title: $.title
         url: $.url
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 7200
+      overlap_seconds: 604800
   timeout_seconds: 30.0
   max_retries: 3
   rate_limit_per_second: 0.5

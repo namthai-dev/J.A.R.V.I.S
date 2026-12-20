@@ -527,6 +527,6 @@ api:
       param: after
       template: '{since_iso}'
       overlap_seconds: 3600
-  timeout_seconds: 40.0
-  max_retries: 3
-  rate_limit_per_second: 1.0
+  timeout_seconds: 60.0
+  max_retries: 5
+  rate_limit_per_second: 0.1

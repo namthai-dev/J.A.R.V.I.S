@@ -23,23 +23,7 @@ api:
         title: title
         url: link
         published_at: published
-        summary: content
-  - name: producthunt_developer_tools
-    method: GET
-    path: /feed
-    params:
-      category: developer-tools
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,
-        */*
-    extract:
-      format: rss
-      fields:
-        id: id
-        title: title
-        url: link
-        published_at: published
+        updated_at: updated
         summary: content
   timeout_seconds: 30.0
   max_retries: 2
