@@ -1,5 +1,5 @@
 id: local_llm_inference_releases
-name: Local LLM Inference Stack Releases (llama.cpp, vLLM, Ollama)
+name: Local LLM Inference Stack Releases (llama.cpp, vLLM, Ollama, SGLang, MLX, ExLlamaV3)
 enabled: true
 schedule: 50 */8 * * *
 mode: api
@@ -8,9 +8,9 @@ dedupe_fields:
 api:
   base_url: https://github.com
   endpoints:
-  - name: llama_cpp_releases
+  - name: koboldcpp_releases
     method: GET
-    path: /ggml-org/llama.cpp/releases.atom
+    path: /lostruins/koboldcpp/releases.atom
     params: {}
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -23,24 +23,9 @@ api:
         url: link
         published_at: updated
         summary: content
-  - name: vllm_releases
+  - name: mlc_llm_releases
     method: GET
-    path: /vllm-project/vllm/releases.atom
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/atom+xml, application/xml, text/xml, */*
-    extract:
-      format: atom
-      fields:
-        id: id
-        title: title
-        url: link
-        published_at: updated
-        summary: content
-  - name: ollama_releases
-    method: GET
-    path: /ollama/ollama/releases.atom
+    path: /mlc-ai/mlc-llm/releases.atom
     params: {}
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)

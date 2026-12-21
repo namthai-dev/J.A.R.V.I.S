@@ -10,9 +10,10 @@ browser:
   goal: Find recent VnExpress articles about mini PCs, tablets, laptops, smartphones
     and wearables by searching the site with browser_search for queries 'mini pc',
     'máy tính mini', 'iPad', 'máy tính bảng', 'laptop', 'smartphone', 'đồng hồ thông
-    minh', 'giá iPhone', 'Samsung Galaxy', 'Xiaomi', 'điện thoại giá rẻ' and 'iPad
-    giá'. Extract up to 10 relevant article records per query with query, title, url
-    and a short summary when visible.
+    minh', 'giá iPhone', 'Samsung Galaxy', 'Xiaomi', 'điện thoại giá rẻ', 'iPad giá',
+    'máy tính mini giá', 'đánh giá laptop', 'tablet giá rẻ', 'smartwatch giá', 'cấu
+    hình điện thoại' and 'laptop gaming'. Extract up to 10 relevant article records
+    per query with query, title, url and a short summary when visible.
   credentials_env: {}
   output_schema:
     type: array

@@ -66,6 +66,63 @@ api:
         published_at: $.paper.publishedAt
         title: $.title
         upvotes: $.upvotes
+  - name: semiconductor_papers
+    method: GET
+    path: /papers/search
+    params:
+      limit: 50
+      q: semiconductor
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        ai_summary: $.paper.ai_summary
+        num_comments: $.numComments
+        paper_id: $.paper.id
+        published_at: $.paper.publishedAt
+        title: $.title
+        upvotes: $.upvotes
+  - name: robotics_papers
+    method: GET
+    path: /papers/search
+    params:
+      limit: 50
+      q: robotics
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        ai_summary: $.paper.ai_summary
+        num_comments: $.numComments
+        paper_id: $.paper.id
+        published_at: $.paper.publishedAt
+        title: $.title
+        upvotes: $.upvotes
+  - name: quantization_papers
+    method: GET
+    path: /papers/search
+    params:
+      limit: 50
+      q: quantization
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        ai_summary: $.paper.ai_summary
+        num_comments: $.numComments
+        paper_id: $.paper.id
+        published_at: $.paper.publishedAt
+        title: $.title
+        upvotes: $.upvotes
   timeout_seconds: 20.0
   max_retries: 3
   rate_limit_per_second: 1.0

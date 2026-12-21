@@ -1,0 +1,29 @@
+id: go_blog_atom
+name: The Go Blog — Language, Tooling & Systems Programming Releases
+enabled: true
+schedule: 20 5 * * *
+mode: api
+dedupe_fields:
+- guid
+api:
+  base_url: https://go.dev
+  endpoints:
+  - name: go_blog
+    method: GET
+    path: /blog/feed.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        author: author
+        guid: id
+        published_at: published
+        summary: summary
+        title: title
+        url: link
+  timeout_seconds: 30.0
+  max_retries: 2
+  rate_limit_per_second: 0.5
