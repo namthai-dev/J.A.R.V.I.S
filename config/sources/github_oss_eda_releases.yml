@@ -425,6 +425,38 @@ api:
         published_at: updated
         summary: content
         repo: id
+  - name: openhwfoundation_cva6
+    method: GET
+    path: /openhwfoundation/cva6/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: chipsalliance_caliptra-rtl
+    method: GET
+    path: /chipsalliance/caliptra-rtl/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.5

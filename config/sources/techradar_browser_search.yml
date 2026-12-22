@@ -5,14 +5,36 @@ schedule: 45 */12 * * *
 mode: browser
 dedupe_fields:
 - url
+api:
+  base_url: https://www.techradar.com
+  endpoints:
+  - name: latest_feed
+    method: GET
+    path: /feeds.xml
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  timeout_seconds: 40.0
+  max_retries: 3
+  rate_limit_per_second: 0.25
 browser:
   start_url: https://www.techradar.com/search?searchTerm=mini+pc
   goal: Search TechRadar for recent technology device reviews, launch news and deals.
-    Use browser_search for queries 'mini pc', 'mini pc review', 'laptop review', 'laptop
-    deal', 'iPad', 'tablet review', 'smartphone review', 'smartwatch review', 'NAS
-    review' and 'SSD deal'. Extract up to 10 relevant article records per query with
-    query, title, url and a short summary when visible; prefer the most recent results
-    and skip items already seen.
+    Use browser_search for queries 'mini pc', 'mini pc review', 'laptop review', 'iPad',
+    'tablet review', 'smartphone review', 'smartwatch review', 'NAS review', 'SSD
+    deal', 'gaming handheld', 'e-ink tablet', 'Wi-Fi 7 router', 'USB-C dock', 'power
+    bank', 'monitor review', 'smart ring' and 'home server'. Extract up to 10 relevant
+    article records per query with query, title, url and a short summary when visible;
+    prefer the most recent results and skip items already seen.
   credentials_env: {}
   output_schema:
     type: array

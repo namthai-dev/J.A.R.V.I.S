@@ -30,9 +30,11 @@ browser:
   start_url: https://www.tomshardware.com/search?searchTerm=mini+pc
   goal: Search Tom's Hardware for recent hardware news, reviews and prices. Use browser_search
     for queries 'mini pc', 'mini pc review', 'laptop review', 'gpu price', 'server
-    hardware', 'NAS review', 'SSD review' and 'workstation'. Extract up to 10 relevant
-    article records per query with query, title, url and a short summary when visible;
-    prefer the most recent results.
+    hardware', 'NAS review', 'SSD review', 'workstation', 'Raspberry Pi 5', 'motherboard
+    review', 'PSU review', 'CPU cooler review', 'Wi-Fi router', 'homelab server',
+    'GPU benchmark' and 'DDR5 price'. Extract up to 10 relevant article records per
+    query with query, title, url and a short summary when visible; prefer the most
+    recent results.
   credentials_env: {}
   output_schema:
     type: array

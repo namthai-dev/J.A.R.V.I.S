@@ -8,79 +8,213 @@ dedupe_fields:
 api:
   base_url: https://blog.arduino.cc
   endpoints:
-  - name: arduino_blog_news
+  - name: arduino_wp_api_recent
     method: GET
-    path: /feed/
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        author: creator
-        category: category
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-  - name: arduino_stm32_search
-    method: GET
-    path: /
+    path: /wp-json/wp/v2/posts
     params:
-      s: STM32
-      feed: rss2
+      _fields: id,date,link,title,excerpt,guid
+      order: desc
+      orderby: date
+      per_page: 100
     headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
+      Accept: application/json
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
-      format: rss
+      format: json
+      records_path: $
       fields:
-        author: creator
-        category: category
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-  - name: arduino_esp32_search
+        guid: $.guid.rendered
+        id: $.id
+        published_at: $.date
+        summary: $.excerpt.rendered
+        title: $.title.rendered
+        url: $.link
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: arduino_wp_search_esp32
     method: GET
-    path: /
+    path: /wp-json/wp/v2/posts
     params:
-      s: ESP32
-      feed: rss2
+      _fields: id,date,link,title,excerpt,guid
+      order: desc
+      orderby: date
+      per_page: 20
+      search: ESP32
     headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
+      Accept: application/json
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
-      format: rss
+      format: json
+      records_path: $
       fields:
-        author: creator
-        category: category
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-  - name: arduino_blog_archive_p2
+        guid: $.guid.rendered
+        id: $.id
+        published_at: $.date
+        summary: $.excerpt.rendered
+        title: $.title.rendered
+        url: $.link
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: arduino_wp_search_robotics
     method: GET
-    path: /feed/
+    path: /wp-json/wp/v2/posts
     params:
-      paged: 2
+      _fields: id,date,link,title,excerpt,guid
+      order: desc
+      orderby: date
+      per_page: 20
+      search: robotics
     headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
+      Accept: application/json
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
-      format: rss
+      format: json
+      records_path: $
       fields:
-        author: creator
-        category: category
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
+        guid: $.guid.rendered
+        id: $.id
+        published_at: $.date
+        summary: $.excerpt.rendered
+        title: $.title.rendered
+        url: $.link
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: arduino_wp_search_nicla
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      _fields: id,date,link,title,excerpt,guid
+      order: desc
+      orderby: date
+      per_page: 20
+      search: Nicla
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.guid.rendered
+        id: $.id
+        published_at: $.date
+        summary: $.excerpt.rendered
+        title: $.title.rendered
+        url: $.link
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: arduino_wp_search_portenta
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      _fields: id,date,link,title,excerpt,guid
+      order: desc
+      orderby: date
+      per_page: 20
+      search: Portenta
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.guid.rendered
+        id: $.id
+        published_at: $.date
+        summary: $.excerpt.rendered
+        title: $.title.rendered
+        url: $.link
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: arduino_wp_search_giga
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      _fields: id,date,link,title,excerpt,guid
+      order: desc
+      orderby: date
+      per_page: 20
+      search: GIGA
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.guid.rendered
+        id: $.id
+        published_at: $.date
+        summary: $.excerpt.rendered
+        title: $.title.rendered
+        url: $.link
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: arduino_wp_search_uno_q
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      _fields: id,date,link,title,excerpt,guid
+      order: desc
+      orderby: date
+      per_page: 20
+      search: UNO Q
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.guid.rendered
+        id: $.id
+        published_at: $.date
+        summary: $.excerpt.rendered
+        title: $.title.rendered
+        url: $.link
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: arduino_wp_search_edge_ai
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      _fields: id,date,link,title,excerpt,guid
+      order: desc
+      orderby: date
+      per_page: 20
+      search: edge AI
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.guid.rendered
+        id: $.id
+        published_at: $.date
+        summary: $.excerpt.rendered
+        title: $.title.rendered
+        url: $.link
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.4

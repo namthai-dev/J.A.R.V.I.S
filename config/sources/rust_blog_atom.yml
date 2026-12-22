@@ -1,7 +1,7 @@
 id: rust_blog_atom
 name: Rust Blog — Language, crates.io & Tooling Announcements
 enabled: true
-schedule: 40 5 * * *
+schedule: 40 5 * * 1
 mode: api
 dedupe_fields:
 - guid

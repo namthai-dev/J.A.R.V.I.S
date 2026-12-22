@@ -27,6 +27,61 @@ api:
         summary: description
         title: title
         url: link
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 3
+      stop_on_empty: true
+  - name: security_section
+    method: GET
+    path: /api/v1/article
+    params:
+      orderBy: published
+      site_id: '2'
+      remapper: rss
+      query: tag:security
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+  - name: ai_section
+    method: GET
+    path: /api/v1/article
+    params:
+      orderBy: published
+      site_id: '2'
+      remapper: rss
+      query: tag:ai
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.5

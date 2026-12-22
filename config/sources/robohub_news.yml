@@ -28,7 +28,7 @@ api:
     pagination:
       param: paged
       start_page: 1
-      max_pages: 3
+      max_pages: 2
       stop_on_empty: true
   timeout_seconds: 30.0
   max_retries: 2

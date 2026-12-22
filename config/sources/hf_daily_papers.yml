@@ -123,6 +123,139 @@ api:
         published_at: $.paper.publishedAt
         title: $.title
         upvotes: $.upvotes
+  - name: reasoning_papers
+    method: GET
+    path: /papers/search
+    params:
+      limit: 50
+      q: reasoning
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        ai_summary: $.paper.ai_summary
+        num_comments: $.numComments
+        paper_id: $.paper.id
+        published_at: $.paper.publishedAt
+        title: $.title
+        upvotes: $.upvotes
+  - name: world_model_papers
+    method: GET
+    path: /papers/search
+    params:
+      limit: 50
+      q: world model
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        ai_summary: $.paper.ai_summary
+        num_comments: $.numComments
+        paper_id: $.paper.id
+        published_at: $.paper.publishedAt
+        title: $.title
+        upvotes: $.upvotes
+  - name: vla_papers
+    method: GET
+    path: /papers/search
+    params:
+      limit: 50
+      q: vision language action
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        ai_summary: $.paper.ai_summary
+        num_comments: $.numComments
+        paper_id: $.paper.id
+        published_at: $.paper.publishedAt
+        title: $.title
+        upvotes: $.upvotes
+  - name: jepa_papers
+    method: GET
+    path: /papers/search
+    params:
+      limit: 50
+      q: JEPA
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        ai_summary: $.paper.ai_summary
+        num_comments: $.numComments
+        paper_id: $.paper.id
+        published_at: $.paper.publishedAt
+        title: $.title
+        upvotes: $.upvotes
+  - name: riscv_papers
+    method: GET
+    path: /papers/search
+    params:
+      limit: 50
+      q: RISC-V
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        ai_summary: $.paper.ai_summary
+        num_comments: $.numComments
+        paper_id: $.paper.id
+        published_at: $.paper.publishedAt
+        title: $.title
+        upvotes: $.upvotes
+  - name: stm32_papers
+    method: GET
+    path: /papers/search
+    params:
+      limit: 50
+      q: STM32
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        ai_summary: $.paper.ai_summary
+        num_comments: $.numComments
+        paper_id: $.paper.id
+        published_at: $.paper.publishedAt
+        title: $.title
+        upvotes: $.upvotes
+  - name: eda_papers
+    method: GET
+    path: /papers/search
+    params:
+      limit: 50
+      q: EDA
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        ai_summary: $.paper.ai_summary
+        num_comments: $.numComments
+        paper_id: $.paper.id
+        published_at: $.paper.publishedAt
+        title: $.title
+        upvotes: $.upvotes
   timeout_seconds: 20.0
   max_retries: 3
   rate_limit_per_second: 1.0

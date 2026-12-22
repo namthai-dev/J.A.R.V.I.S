@@ -24,6 +24,21 @@ api:
         summary: summary
         title: title
         url: link
+  - name: go_releases
+    method: GET
+    path: /dl/
+    params:
+      mode: json
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: version
+        version: version
+        stable: stable
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.5

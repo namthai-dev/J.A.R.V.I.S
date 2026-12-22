@@ -1,28 +1,36 @@
 id: unsloth_releases
-name: Unsloth GitHub Releases — Fine-Tuning & Quantized Model Updates
+name: Unsloth HF Model Releases — Fine-Tuning & Quantized Model Updates
 enabled: true
 schedule: 10 4,16 * * *
 mode: api
 dedupe_fields:
 - id
 api:
-  base_url: https://github.com
+  base_url: https://huggingface.co
   endpoints:
-  - name: unsloth_releases
+  - name: unsloth_hf_models
     method: GET
-    path: /unslothai/unsloth/releases.atom
-    params: {}
+    path: /api/models
+    params:
+      author: unsloth
+      sort: lastModified
+      direction: -1
+      limit: 100
     headers:
-      Accept: application/atom+xml, application/xml, text/xml, */*
+      Accept: application/json
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
-      format: atom
+      format: json
+      records_path: $
       fields:
-        id: id
-        title: title
-        url: link
-        published_at: updated
-        summary: content
+        id: $.id
+        model_id: $.modelId
+        pipeline_tag: $.pipeline_tag
+        downloads: $.downloads
+        likes: $.likes
+        last_modified: $.lastModified
+        created_at: $.createdAt
+        tags: $.tags
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.4

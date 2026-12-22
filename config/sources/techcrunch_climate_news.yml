@@ -349,6 +349,6 @@ api:
       param: after
       template: '{since_date}T00:00:00Z'
       overlap_seconds: 3600
-  timeout_seconds: 20.0
-  max_retries: 3
-  rate_limit_per_second: 1.0
+  timeout_seconds: 30.0
+  max_retries: 4
+  rate_limit_per_second: 0.2

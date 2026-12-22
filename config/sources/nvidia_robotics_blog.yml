@@ -27,6 +27,27 @@ api:
     pagination:
       param: paged
       start_page: 1
+      max_pages: 6
+      stop_on_empty: true
+  - name: nvidia_generative_ai_feed
+    method: GET
+    path: /blog/category/generative-ai/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        author: creator
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
       max_pages: 3
       stop_on_empty: true
   timeout_seconds: 20.0

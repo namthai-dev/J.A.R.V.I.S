@@ -1,7 +1,7 @@
 id: electronics_lab_news
 name: Electronics-Lab — Embedded, Edge AI, SBC & Electronics Projects
 enabled: true
-schedule: 40 3,15 * * *
+schedule: 40 3 * * *
 mode: api
 dedupe_fields:
 - url
@@ -13,18 +13,21 @@ api:
     path: /feed/
     params: {}
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,
         */*
+      Accept-Language: en-US,en;q=0.9
+      Referer: https://www.electronics-lab.com/
+      User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36
+        (KHTML, like Gecko) Chrome/126.0 Safari/537.36
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        category: category
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
-        category: category
-  timeout_seconds: 30.0
-  max_retries: 2
-  rate_limit_per_second: 0.5
+        title: title
+        url: link
+  timeout_seconds: 45.0
+  max_retries: 4
+  rate_limit_per_second: 0.2

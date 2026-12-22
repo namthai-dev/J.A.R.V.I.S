@@ -1,7 +1,7 @@
 id: fossi_foundation_news
 name: FOSSi Foundation — El Correo Libre, Open-Source Silicon & EDA
 enabled: true
-schedule: 30 6,18 * * *
+schedule: 30 6 * * 1
 mode: api
 dedupe_fields:
 - guid

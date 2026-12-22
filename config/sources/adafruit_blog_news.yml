@@ -8,7 +8,7 @@ dedupe_fields:
 api:
   base_url: https://blog.adafruit.com
   endpoints:
-  - name: adafruit_blog_news
+  - name: adafruit_main_feed
     method: GET
     path: /feed/
     params: {}
@@ -25,7 +25,12 @@ api:
         summary: description
         title: title
         url: link
-  - name: adafruit_circuitpython
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 8
+      stop_on_empty: true
+  - name: adafruit_circuitpython_feed
     method: GET
     path: /category/circuitpython/feed/
     params: {}
@@ -42,7 +47,41 @@ api:
         summary: description
         title: title
         url: link
-  - name: adafruit_arduino
+  - name: adafruit_raspberry_pi_feed
+    method: GET
+    path: /category/raspberry-pi/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        author: creator
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: adafruit_esp32_feed
+    method: GET
+    path: /category/esp32/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        author: creator
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: adafruit_arduino_feed
     method: GET
     path: /category/arduino/feed/
     params: {}
@@ -59,9 +98,9 @@ api:
         summary: description
         title: title
         url: link
-  - name: adafruit_raspberry_pi
+  - name: adafruit_feather_feed
     method: GET
-    path: /category/raspberry-pi/feed/
+    path: /category/feather/feed/
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*

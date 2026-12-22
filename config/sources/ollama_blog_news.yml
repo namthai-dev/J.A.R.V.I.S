@@ -1,7 +1,7 @@
 id: ollama_blog_news
 name: Ollama Blog — Local LLM Runtime & Model Releases
 enabled: true
-schedule: 0 4,16 * * *
+schedule: 0 4 * * *
 mode: api
 dedupe_fields:
 - guid

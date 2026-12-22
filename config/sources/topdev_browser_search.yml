@@ -1,12 +1,13 @@
 id: topdev_browser_search
-name: TopDev Vietnam IT Jobs Browser Search (Software, AI, Data, Embedded)
+name: Saramin Vietnam IT Jobs Browser Search (formerly TopDev; Software, AI, Data,
+  Embedded)
 enabled: true
 schedule: 55 */12 * * *
 mode: browser
 dedupe_fields:
 - url
 browser:
-  start_url: https://topdev.vn/jobs/search?keyword=software
+  start_url: https://saramin.vn/search?keyword=software
   goal: Search TopDev Vietnam for IT job postings. Use browser_search for keywords
     'software', 'AI', 'data', 'embedded', 'firmware', 'cloud', 'DevOps', 'security',
     'Java', 'Python', 'QA' and 'semiconductor'. Extract up to 10 relevant job records
@@ -36,9 +37,9 @@ browser:
       - query
       - title
       - url
-  search_url: https://topdev.vn/jobs/search?keyword={query}
+  search_url: https://saramin.vn/search?keyword={query}
   guardrails:
     allowed_domains:
-    - topdev.vn
+    - saramin.vn
     max_steps: 48
     respect_robots_txt: true

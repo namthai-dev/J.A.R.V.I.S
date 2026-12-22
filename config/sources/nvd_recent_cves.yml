@@ -32,7 +32,7 @@ api:
     pagination:
       param: startIndex
       start_page: 0
-      max_pages: 1
+      max_pages: 4
       stop_on_empty: true
     incremental:
       param: lastModStartDate
@@ -68,7 +68,7 @@ api:
     incremental:
       param: lastModStartDate
       template: '{since_date}T00:00:00.000Z'
-      overlap_seconds: 259200
+      overlap_seconds: 21600
   - name: ai_llm_cves
     method: GET
     path: /rest/json/cves/2.0
@@ -99,7 +99,7 @@ api:
     incremental:
       param: lastModStartDate
       template: '{since_date}T00:00:00.000Z'
-      overlap_seconds: 259200
+      overlap_seconds: 21600
   - name: os_runtime_cves
     method: GET
     path: /rest/json/cves/2.0
@@ -130,7 +130,7 @@ api:
     incremental:
       param: lastModStartDate
       template: '{since_date}T00:00:00.000Z'
-      overlap_seconds: 259200
+      overlap_seconds: 21600
   - name: consumer_device_cves
     method: GET
     path: /rest/json/cves/2.0
@@ -161,7 +161,7 @@ api:
     incremental:
       param: lastModStartDate
       template: '{since_date}T00:00:00.000Z'
-      overlap_seconds: 259200
+      overlap_seconds: 21600
   timeout_seconds: 120.0
   max_retries: 5
   rate_limit_per_second: 0.1

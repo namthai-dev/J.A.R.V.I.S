@@ -8,9 +8,99 @@ dedupe_fields:
 api:
   base_url: https://github.com
   endpoints:
-  - name: koboldcpp_releases
+  - name: tgi_releases
     method: GET
-    path: /lostruins/koboldcpp/releases.atom
+    path: /huggingface/text-generation-inference/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: llamafile_releases
+    method: GET
+    path: /mozilla-ai/llamafile/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: llamacpp_releases
+    method: GET
+    path: /ggml-org/llama.cpp/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: vllm_releases
+    method: GET
+    path: /vllm-project/vllm/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: ollama_releases
+    method: GET
+    path: /ollama/ollama/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: sglang_releases
+    method: GET
+    path: /sgl-project/sglang/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: mlx_releases
+    method: GET
+    path: /ml-explore/mlx/releases.atom
     params: {}
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -26,6 +116,51 @@ api:
   - name: mlc_llm_releases
     method: GET
     path: /mlc-ai/mlc-llm/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: exllamav2_releases
+    method: GET
+    path: /turboderp-org/exllamav2/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: textgen_releases
+    method: GET
+    path: /oobabooga/textgen/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: llamacpp_python_releases
+    method: GET
+    path: /abetlen/llama-cpp-python/releases.atom
     params: {}
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)

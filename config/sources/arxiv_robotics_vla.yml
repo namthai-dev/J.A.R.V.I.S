@@ -12,36 +12,13 @@ api:
     method: GET
     path: /api/query
     params:
-      max_results: 100
       search_query: (cat:cs.RO OR cat:cs.LG OR cat:cs.CV) AND (abs:"vision-language-action"
         OR abs:"vision language action" OR abs:"joint embedding predictive architecture"
         OR ti:JEPA OR abs:"world model" OR abs:"robot foundation model")
-      sortBy: submittedDate
-      sortOrder: descending
       start: 0
-    headers:
-      Accept: application/atom+xml
-      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
-    extract:
-      format: atom
-      fields:
-        paper_id: id
-        published_at: published
-        summary: summary
-        title: title
-        updated_at: updated
-        url: id
-  - name: vla_jepa_world_models_deep
-    method: GET
-    path: /api/query
-    params:
       max_results: 100
-      search_query: (cat:cs.RO OR cat:cs.LG OR cat:cs.CV) AND (abs:"vision-language-action"
-        OR abs:"vision language action" OR abs:"joint embedding predictive architecture"
-        OR ti:JEPA OR abs:"world model" OR abs:"robot foundation model")
       sortBy: submittedDate
       sortOrder: descending
-      start: 100
     headers:
       Accept: application/atom+xml
       User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
@@ -58,13 +35,13 @@ api:
     method: GET
     path: /api/query
     params:
-      max_results: 100
       search_query: (cat:cs.RO OR cat:cs.SY OR cat:cs.AI) AND (abs:"Real2Sim2Real"
         OR abs:"real-to-sim" OR abs:"sim-to-real" OR abs:"robot learning" OR abs:"system
         identification" OR abs:embodied)
+      start: 0
+      max_results: 100
       sortBy: submittedDate
       sortOrder: descending
-      start: 0
     headers:
       Accept: application/atom+xml
       User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
@@ -81,12 +58,12 @@ api:
     method: GET
     path: /api/query
     params:
-      max_results: 100
       search_query: cat:cs.RO AND (abs:humanoid OR abs:dexterous OR abs:"whole-body"
         OR abs:"manipulation policy" OR abs:teleoperation)
+      start: 0
+      max_results: 100
       sortBy: submittedDate
       sortOrder: descending
-      start: 0
     headers:
       Accept: application/atom+xml
       User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
@@ -103,12 +80,78 @@ api:
     method: GET
     path: /api/query
     params:
-      max_results: 100
       search_query: (cat:cs.RO OR cat:cs.AI) AND (abs:"imitation learning" OR abs:"robot
         demonstration" OR abs:"vision-language-action" OR abs:"diffusion policy")
+      start: 0
+      max_results: 100
       sortBy: submittedDate
       sortOrder: descending
+    headers:
+      Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
+    extract:
+      format: atom
+      fields:
+        paper_id: id
+        published_at: published
+        summary: summary
+        title: title
+        updated_at: updated
+        url: id
+  - name: legged_locomotion_navigation
+    method: GET
+    path: /api/query
+    params:
+      search_query: cat:cs.RO AND (abs:locomotion OR abs:"legged robot" OR abs:quadruped
+        OR abs:bipedal OR abs:"humanoid locomotion")
       start: 0
+      max_results: 100
+      sortBy: submittedDate
+      sortOrder: descending
+    headers:
+      Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
+    extract:
+      format: atom
+      fields:
+        paper_id: id
+        published_at: published
+        summary: summary
+        title: title
+        updated_at: updated
+        url: id
+  - name: tactile_manipulation_sensing
+    method: GET
+    path: /api/query
+    params:
+      search_query: (cat:cs.RO OR cat:cs.LG) AND (abs:tactile OR abs:"force sensing"
+        OR abs:"grasp synthesis" OR abs:"contact-rich")
+      start: 0
+      max_results: 100
+      sortBy: submittedDate
+      sortOrder: descending
+    headers:
+      Accept: application/atom+xml
+      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
+    extract:
+      format: atom
+      fields:
+        paper_id: id
+        published_at: published
+        summary: summary
+        title: title
+        updated_at: updated
+        url: id
+  - name: embodied_navigation_slam
+    method: GET
+    path: /api/query
+    params:
+      search_query: cat:cs.RO AND (abs:SLAM OR abs:"visual navigation" OR abs:"embodied
+        navigation" OR abs:"active perception")
+      start: 0
+      max_results: 100
+      sortBy: submittedDate
+      sortOrder: descending
     headers:
       Accept: application/atom+xml
       User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)

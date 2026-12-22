@@ -388,6 +388,26 @@ api:
       start_page: 1
       max_pages: 1
       stop_on_empty: true
+  - name: oppo_tag_feed
+    method: GET
+    path: /tag/oppo/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
   timeout_seconds: 60.0
   max_retries: 3
   rate_limit_per_second: 0.25

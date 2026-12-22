@@ -36,7 +36,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 604800
+      overlap_seconds: 3600
   - name: gadgets
     method: GET
     path: /api/posts/search
@@ -65,7 +65,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 604800
+      overlap_seconds: 3600
   - name: hardware
     method: GET
     path: /api/posts/search
@@ -94,7 +94,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 604800
+      overlap_seconds: 3600
   - name: buildapc
     method: GET
     path: /api/posts/search
@@ -123,7 +123,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 604800
+      overlap_seconds: 3600
   - name: smartphones
     method: GET
     path: /api/posts/search
@@ -152,36 +152,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 604800
-  - name: apple
-    method: GET
-    path: /api/posts/search
-    params:
-      limit: 100
-      sort: desc
-      sort_type: created_utc
-      subreddit: apple
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $.data
-      fields:
-        author: $.author
-        comments: $.num_comments
-        flair: $.link_flair_text
-        id: $.id
-        permalink: $.permalink
-        published_at: $.created_utc
-        score: $.score
-        subreddit: $.subreddit
-        title: $.title
-        url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 604800
+      overlap_seconds: 3600
   - name: laptops
     method: GET
     path: /api/posts/search
@@ -210,65 +181,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 604800
-  - name: smartwatch
-    method: GET
-    path: /api/posts/search
-    params:
-      limit: 100
-      sort: desc
-      sort_type: created_utc
-      subreddit: smartwatch
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $.data
-      fields:
-        author: $.author
-        comments: $.num_comments
-        flair: $.link_flair_text
-        id: $.id
-        permalink: $.permalink
-        published_at: $.created_utc
-        score: $.score
-        subreddit: $.subreddit
-        title: $.title
-        url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 604800
-  - name: tablets
-    method: GET
-    path: /api/posts/search
-    params:
-      limit: 100
-      sort: desc
-      sort_type: created_utc
-      subreddit: tablets
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $.data
-      fields:
-        author: $.author
-        comments: $.num_comments
-        flair: $.link_flair_text
-        id: $.id
-        permalink: $.permalink
-        published_at: $.created_utc
-        score: $.score
-        subreddit: $.subreddit
-        title: $.title
-        url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 604800
+      overlap_seconds: 3600
   - name: minipcs
     method: GET
     path: /api/posts/search
@@ -297,7 +210,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 604800
+      overlap_seconds: 3600
   - name: homelab
     method: GET
     path: /api/posts/search
@@ -326,36 +239,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 604800
-  - name: selfhosted
-    method: GET
-    path: /api/posts/search
-    params:
-      limit: 100
-      sort: desc
-      sort_type: created_utc
-      subreddit: selfhosted
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $.data
-      fields:
-        author: $.author
-        comments: $.num_comments
-        flair: $.link_flair_text
-        id: $.id
-        permalink: $.permalink
-        published_at: $.created_utc
-        score: $.score
-        subreddit: $.subreddit
-        title: $.title
-        url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 604800
+      overlap_seconds: 3600
   - name: chipdesign
     method: GET
     path: /api/posts/search
@@ -384,36 +268,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 604800
-  - name: cscareerquestions
-    method: GET
-    path: /api/posts/search
-    params:
-      limit: 100
-      sort: desc
-      sort_type: created_utc
-      subreddit: cscareerquestions
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $.data
-      fields:
-        author: $.author
-        comments: $.num_comments
-        flair: $.link_flair_text
-        id: $.id
-        permalink: $.permalink
-        published_at: $.created_utc
-        score: $.score
-        subreddit: $.subreddit
-        title: $.title
-        url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 604800
+      overlap_seconds: 3600
   - name: local_llama
     method: GET
     path: /api/posts/search
@@ -442,36 +297,7 @@ api:
     incremental:
       param: after
       template: '{since_unix}'
-      overlap_seconds: 604800
-  - name: machinelearning
-    method: GET
-    path: /api/posts/search
-    params:
-      limit: 100
-      sort: desc
-      sort_type: created_utc
-      subreddit: MachineLearning
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $.data
-      fields:
-        author: $.author
-        comments: $.num_comments
-        flair: $.link_flair_text
-        id: $.id
-        permalink: $.permalink
-        published_at: $.created_utc
-        score: $.score
-        subreddit: $.subreddit
-        title: $.title
-        url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 604800
-  timeout_seconds: 30.0
-  max_retries: 3
-  rate_limit_per_second: 0.5
+      overlap_seconds: 3600
+  timeout_seconds: 90.0
+  max_retries: 5
+  rate_limit_per_second: 0.25
