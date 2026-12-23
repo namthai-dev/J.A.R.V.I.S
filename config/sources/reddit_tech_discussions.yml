@@ -12,7 +12,7 @@ api:
     method: GET
     path: /api/posts/search
     params:
-      limit: 100
+      limit: 5
       sort: desc
       sort_type: created_utc
       subreddit: technology
@@ -33,15 +33,11 @@ api:
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 3600
   - name: gadgets
     method: GET
     path: /api/posts/search
     params:
-      limit: 100
+      limit: 5
       sort: desc
       sort_type: created_utc
       subreddit: gadgets
@@ -62,15 +58,11 @@ api:
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 3600
   - name: hardware
     method: GET
     path: /api/posts/search
     params:
-      limit: 100
+      limit: 5
       sort: desc
       sort_type: created_utc
       subreddit: hardware
@@ -91,15 +83,11 @@ api:
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 3600
   - name: buildapc
     method: GET
     path: /api/posts/search
     params:
-      limit: 100
+      limit: 5
       sort: desc
       sort_type: created_utc
       subreddit: buildapc
@@ -120,15 +108,11 @@ api:
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 3600
   - name: smartphones
     method: GET
     path: /api/posts/search
     params:
-      limit: 100
+      limit: 5
       sort: desc
       sort_type: created_utc
       subreddit: Smartphones
@@ -149,15 +133,11 @@ api:
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 3600
   - name: laptops
     method: GET
     path: /api/posts/search
     params:
-      limit: 100
+      limit: 5
       sort: desc
       sort_type: created_utc
       subreddit: laptops
@@ -178,15 +158,11 @@ api:
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 3600
   - name: minipcs
     method: GET
     path: /api/posts/search
     params:
-      limit: 100
+      limit: 5
       sort: desc
       sort_type: created_utc
       subreddit: MiniPCs
@@ -207,15 +183,11 @@ api:
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 3600
   - name: homelab
     method: GET
     path: /api/posts/search
     params:
-      limit: 100
+      limit: 5
       sort: desc
       sort_type: created_utc
       subreddit: homelab
@@ -236,15 +208,11 @@ api:
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 3600
   - name: chipdesign
     method: GET
     path: /api/posts/search
     params:
-      limit: 100
+      limit: 5
       sort: desc
       sort_type: created_utc
       subreddit: chipdesign
@@ -265,15 +233,11 @@ api:
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 3600
   - name: local_llama
     method: GET
     path: /api/posts/search
     params:
-      limit: 100
+      limit: 5
       sort: desc
       sort_type: created_utc
       subreddit: LocalLLaMA
@@ -294,10 +258,6 @@ api:
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 3600
   timeout_seconds: 60.0
-  max_retries: 5
-  rate_limit_per_second: 0.15
+  max_retries: 2
+  rate_limit_per_second: 0.05

@@ -4,7 +4,7 @@ enabled: true
 schedule: 35 1,13 * * *
 mode: api
 dedupe_fields:
-- guid
+- url
 api:
   base_url: https://www.cnx-software.com
   endpoints:
@@ -194,6 +194,32 @@ api:
       orderby: date
       per_page: 20
       search: LoRa
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.guid.rendered
+        id: $.id
+        published_at: $.date
+        summary: $.excerpt.rendered
+        title: $.title.rendered
+        url: $.link
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: cnx_wp_search_jetson
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      _fields: id,date,link,title,excerpt,guid
+      order: desc
+      orderby: date
+      per_page: 20
+      search: Jetson
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0 (personal data collector)

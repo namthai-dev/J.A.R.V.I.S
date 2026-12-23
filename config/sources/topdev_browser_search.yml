@@ -8,11 +8,13 @@ dedupe_fields:
 - url
 browser:
   start_url: https://saramin.vn/search?keyword=software
-  goal: Search TopDev Vietnam for IT job postings. Use browser_search for keywords
+  goal: Search Saramin Vietnam for IT job postings, preferring the newest listings
+    (sort results by newest first where the site allows). Use browser_search for keywords
     'software', 'AI', 'data', 'embedded', 'firmware', 'cloud', 'DevOps', 'security',
-    'Java', 'Python', 'QA' and 'semiconductor'. Extract up to 10 relevant job records
-    per keyword from the results with query, title, url, company, location, salary
-    when visible, and a short summary.
+    'Java', 'Python', 'QA', 'semiconductor', 'hardware' and 'RTL'. Extract up to 10
+    relevant job records per keyword from the results, skipping postings already seen
+    in earlier runs, with query, title, url, company, location, salary when visible,
+    and a short summary.
   credentials_env: {}
   output_schema:
     type: array

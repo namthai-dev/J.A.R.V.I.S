@@ -25,11 +25,6 @@ api:
         summary: description
         title: title
         url: link
-    pagination:
-      param: paged
-      start_page: 1
-      max_pages: 2
-      stop_on_empty: true
   - name: adafruit_circuitpython_feed
     method: GET
     path: /category/circuitpython/feed/
@@ -118,6 +113,74 @@ api:
   - name: adafruit_micropython_feed
     method: GET
     path: /category/micropython/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        author: creator
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: adafruit_3d_printing_feed
+    method: GET
+    path: /category/3d-printing/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        author: creator
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: adafruit_iot_feed
+    method: GET
+    path: /category/iot/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        author: creator
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: adafruit_linux_feed
+    method: GET
+    path: /category/linux/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        author: creator
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: adafruit_python_feed
+    method: GET
+    path: /category/python/feed/
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*

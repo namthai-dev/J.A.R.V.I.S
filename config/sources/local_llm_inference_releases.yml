@@ -188,6 +188,66 @@ api:
         url: link
         published_at: updated
         summary: content
+  - name: exllamav3_releases
+    method: GET
+    path: /turboderp-org/exllamav3/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: tensorrt_llm_releases
+    method: GET
+    path: /NVIDIA/TensorRT-LLM/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: mistralrs_releases
+    method: GET
+    path: /EricLBuehler/mistral.rs/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: lmdeploy_releases
+    method: GET
+    path: /InternLM/lmdeploy/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.3

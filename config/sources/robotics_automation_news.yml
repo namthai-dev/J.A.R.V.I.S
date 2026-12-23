@@ -4,7 +4,7 @@ enabled: true
 schedule: 5 2,8,14,20 * * *
 mode: api
 dedupe_fields:
-- guid
+- url
 api:
   base_url: https://www.roboticsandautomationnews.com
   endpoints:
