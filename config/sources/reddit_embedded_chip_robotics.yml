@@ -1,7 +1,7 @@
 id: reddit_embedded_chip_robotics
 name: Reddit Embedded, Chip Design/Verification & Robotics Discussions
 enabled: true
-schedule: 45 */12 * * *
+schedule: 45 2 * * *
 mode: api
 dedupe_fields:
 - id
@@ -368,6 +368,6 @@ api:
       param: after
       template: '{since_unix}'
       overlap_seconds: 3600
-  timeout_seconds: 60.0
-  max_retries: 3
+  timeout_seconds: 45.0
+  max_retries: 1
   rate_limit_per_second: 0.25

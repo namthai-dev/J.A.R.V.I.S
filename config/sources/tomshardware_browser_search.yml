@@ -2,7 +2,7 @@ id: tomshardware_browser_search
 name: Tom's Hardware Browser Search (PC Hardware, Mini PC, Laptop & Server Reviews)
 enabled: true
 schedule: 35 */12 * * *
-mode: browser
+mode: api
 dedupe_fields:
 - url
 api:
@@ -57,5 +57,5 @@ browser:
   guardrails:
     allowed_domains:
     - www.tomshardware.com
-    max_steps: 20
+    max_steps: 40
     respect_robots_txt: true

@@ -1,7 +1,7 @@
 id: reddit_tech_discussions
 name: Reddit Tech Discussions (Devices, Reviews, Releases & Prices)
 enabled: true
-schedule: 35 */12 * * *
+schedule: 35 2 * * *
 mode: api
 dedupe_fields:
 - id
@@ -298,6 +298,6 @@ api:
       param: after
       template: '{since_unix}'
       overlap_seconds: 3600
-  timeout_seconds: 90.0
-  max_retries: 5
-  rate_limit_per_second: 0.25
+  timeout_seconds: 45.0
+  max_retries: 3
+  rate_limit_per_second: 0.15

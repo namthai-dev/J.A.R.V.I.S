@@ -30,6 +30,31 @@ api:
       start_page: 1
       max_pages: 6
       stop_on_empty: true
+  - name: eejournal_wp_recent
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      _fields: id,date,link,title,excerpt,guid
+      order: desc
+      orderby: date
+      per_page: 100
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.guid.rendered
+        id: $.id
+        published_at: $.date
+        summary: $.excerpt.rendered
+        title: $.title.rendered
+        url: $.link
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.4

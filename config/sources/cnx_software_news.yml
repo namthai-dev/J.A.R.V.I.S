@@ -77,11 +77,6 @@ api:
         summary: $.excerpt.rendered
         title: $.title.rendered
         url: $.link
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 3
-      stop_on_empty: true
     incremental:
       param: after
       template: '{since_iso}'
@@ -108,11 +103,6 @@ api:
         summary: $.excerpt.rendered
         title: $.title.rendered
         url: $.link
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 3
-      stop_on_empty: true
     incremental:
       param: after
       template: '{since_iso}'
@@ -217,11 +207,6 @@ api:
         summary: $.excerpt.rendered
         title: $.title.rendered
         url: $.link
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 3
-      stop_on_empty: true
     incremental:
       param: after
       template: '{since_iso}'

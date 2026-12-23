@@ -8,13 +8,14 @@ dedupe_fields:
 api:
   base_url: https://api.theregister.com
   endpoints:
-  - name: theregister_articles
+  - name: software_section
     method: GET
     path: /api/v1/article
     params:
       orderBy: published
       site_id: '2'
       remapper: rss
+      query: tag:software
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -30,7 +31,7 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 3
+      max_pages: 2
       stop_on_empty: true
   - name: security_section
     method: GET
@@ -40,6 +41,31 @@ api:
       site_id: '2'
       remapper: rss
       query: tag:security
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+  - name: hardware_section
+    method: GET
+    path: /api/v1/article
+    params:
+      orderBy: published
+      site_id: '2'
+      remapper: rss
+      query: tag:hardware
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -81,6 +107,31 @@ api:
       param: page
       start_page: 1
       max_pages: 2
+      stop_on_empty: true
+  - name: networks_section
+    method: GET
+    path: /api/v1/article
+    params:
+      orderBy: published
+      site_id: '2'
+      remapper: rss
+      query: tag:networks
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
       stop_on_empty: true
   timeout_seconds: 30.0
   max_retries: 2

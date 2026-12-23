@@ -2,7 +2,7 @@ id: techradar_browser_search
 name: TechRadar Browser Search (Device Reviews, Launches & Deals)
 enabled: true
 schedule: 45 */12 * * *
-mode: browser
+mode: auto
 dedupe_fields:
 - url
 api:
@@ -30,11 +30,10 @@ browser:
   start_url: https://www.techradar.com/search?searchTerm=mini+pc
   goal: Search TechRadar for recent technology device reviews, launch news and deals.
     Use browser_search for queries 'mini pc', 'mini pc review', 'laptop review', 'iPad',
-    'tablet review', 'smartphone review', 'smartwatch review', 'NAS review', 'SSD
-    deal', 'gaming handheld', 'e-ink tablet', 'Wi-Fi 7 router', 'USB-C dock', 'power
-    bank', 'monitor review', 'smart ring' and 'home server'. Extract up to 10 relevant
-    article records per query with query, title, url and a short summary when visible;
-    prefer the most recent results and skip items already seen.
+    'tablet review', 'smartwatch review', 'NAS review', 'e-ink tablet', 'Wi-Fi 7 router',
+    'smart ring', 'home server' and 'monitor review'. Extract up to 10 relevant article
+    records per query with query, title, url and a short summary when visible; prefer
+    the most recent results and skip items already seen.
   credentials_env: {}
   output_schema:
     type: array
@@ -57,5 +56,5 @@ browser:
   guardrails:
     allowed_domains:
     - www.techradar.com
-    max_steps: 20
+    max_steps: 40
     respect_robots_txt: true

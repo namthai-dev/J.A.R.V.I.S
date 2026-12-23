@@ -55,10 +55,6 @@ api:
         summary: $.excerpt.rendered
         title: $.title.rendered
         url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
   - name: arduino_wp_search_robotics
     method: GET
     path: /wp-json/wp/v2/posts
@@ -81,10 +77,6 @@ api:
         summary: $.excerpt.rendered
         title: $.title.rendered
         url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
   - name: arduino_wp_search_nicla
     method: GET
     path: /wp-json/wp/v2/posts
@@ -107,10 +99,6 @@ api:
         summary: $.excerpt.rendered
         title: $.title.rendered
         url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
   - name: arduino_wp_search_portenta
     method: GET
     path: /wp-json/wp/v2/posts
@@ -133,10 +121,6 @@ api:
         summary: $.excerpt.rendered
         title: $.title.rendered
         url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
   - name: arduino_wp_search_giga
     method: GET
     path: /wp-json/wp/v2/posts
@@ -159,10 +143,6 @@ api:
         summary: $.excerpt.rendered
         title: $.title.rendered
         url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
   - name: arduino_wp_search_uno_q
     method: GET
     path: /wp-json/wp/v2/posts
@@ -185,10 +165,6 @@ api:
         summary: $.excerpt.rendered
         title: $.title.rendered
         url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
   - name: arduino_wp_search_edge_ai
     method: GET
     path: /wp-json/wp/v2/posts
@@ -211,10 +187,6 @@ api:
         summary: $.excerpt.rendered
         title: $.title.rendered
         url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.4
