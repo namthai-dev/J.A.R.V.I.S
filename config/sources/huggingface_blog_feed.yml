@@ -1,7 +1,7 @@
 id: huggingface_blog_feed
 name: Hugging Face Blog — Open ML Models, Datasets & Tutorials
 enabled: true
-schedule: 12 2,14 * * *
+schedule: 12 2 * * *
 mode: api
 dedupe_fields:
 - url
@@ -24,6 +24,11 @@ api:
         published_at: pubDate
         summary: description
         guid: guid
+    pagination:
+      param: p
+      start_page: 2
+      max_pages: 4
+      stop_on_empty: true
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.5

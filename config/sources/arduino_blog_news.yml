@@ -1,7 +1,7 @@
 id: arduino_blog_news
 name: Arduino Blog — Embedded Projects, Robotics & Edge AI
 enabled: true
-schedule: 45 2,8,14,20 * * *
+schedule: 45 2 * * *
 mode: api
 dedupe_fields:
 - guid

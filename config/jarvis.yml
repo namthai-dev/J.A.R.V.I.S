@@ -7,7 +7,7 @@ brain:
   on_worker_complete: false
   max_chain_depth: 1
   cooldown_seconds: 1800.0
-  max_sources: 96
+  max_sources: 100
   max_discovery_calls_per_cycle: 8
   discovery_topics:
   - ai
@@ -105,6 +105,24 @@ brain:
   - Verible
   - OpenTitan
   - Caravel
+  - Vietnam shopping
+  - voucher Việt Nam
+  - mã giảm giá
+  - khuyến mãi
+  - flash sale
+  - thương mại điện tử Việt Nam
+  - TikTok Shop
+  - Shopee
+  - Lazada
+  - mạng xã hội Việt Nam
+  - livestream bán hàng
+  - Dân trí
+  - VietnamNet
+  - CafeF
+  - social commerce Vietnam
+  - Vietnamese consumer trends
+  - KOL
+  - KOC
 workers:
   default_instances: 1
   max_instances_per_source: 4

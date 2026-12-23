@@ -1,0 +1,181 @@
+id: vietnam_shopping_social
+name: Vietnam Shopping, Vouchers, Sales, E-commerce & Social Media Trends
+enabled: true
+schedule: 5 */6 * * *
+mode: api
+dedupe_fields:
+- guid
+api:
+  base_url: https://news.google.com
+  endpoints:
+  - name: shopping_sale
+    method: GET
+    path: /rss/search
+    params:
+      q: ("săn sale" OR "mua sắm" OR "giảm giá" OR "ưu đãi") ("thương mại điện tử"
+        OR "cuối năm" OR "Tết" OR "siêu thị") when:3d
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 43200
+  - name: shopping_festival
+    method: GET
+    path: /rss/search
+    params:
+      q: ("ngày hội mua sắm" OR "11.11" OR "12.12" OR "Black Friday" OR "Cyber Monday")
+        (Việt Nam OR Shopee OR Lazada OR TikTok) when:7d
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 43200
+  - name: shopping_voucher
+    method: GET
+    path: /rss/search
+    params:
+      q: ("mã giảm giá" OR "voucher mua sắm" OR "flash sale") (Shopee OR Lazada OR
+        Tiki OR "TikTok Shop" OR Grab) when:3d
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 43200
+  - name: shopping_retail
+    method: GET
+    path: /rss/search
+    params:
+      q: ("voucher" OR "mã giảm giá" OR "khuyến mãi") ("mua sắm" OR "tiêu dùng" OR
+        "bán lẻ") when:3d
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 43200
+  - name: social_trends
+    method: GET
+    path: /rss/search
+    params:
+      q: ("mạng xã hội" OR TikTok OR Facebook OR YouTube OR Threads) (Việt Nam) (xu
+        hướng OR viral OR "bán hàng" OR livestream OR quảng cáo) when:3d
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 43200
+  - name: social_commerce
+    method: GET
+    path: /rss/search
+    params:
+      q: (Shopee OR Lazada OR "TikTok Shop" OR "bán hàng online" OR livestream) Việt
+        Nam when:3d
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 43200
+  - name: social_policy
+    method: GET
+    path: /rss/search
+    params:
+      q: ("mạng xã hội" OR KOL OR KOC) (Việt Nam) (quảng cáo OR "xử phạt" OR thuế
+        OR "lừa đảo") when:3d
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 43200
+  timeout_seconds: 20.0
+  max_retries: 2
+  rate_limit_per_second: 0.5

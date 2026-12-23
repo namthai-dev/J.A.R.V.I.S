@@ -1,7 +1,7 @@
 id: deepmind_blog_feed
 name: Google DeepMind Blog — Research & Model Announcements
 enabled: true
-schedule: 52 1,13 * * *
+schedule: 52 1 * * *
 mode: api
 dedupe_fields:
 - url

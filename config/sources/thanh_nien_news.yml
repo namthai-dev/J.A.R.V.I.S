@@ -190,6 +190,20 @@ api:
         summary: description
         title: title
         url: link
+  - name: giai_tri
+    method: GET
+    path: /rss/giai-tri.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
   timeout_seconds: 20.0
   max_retries: 3
   rate_limit_per_second: 1.0

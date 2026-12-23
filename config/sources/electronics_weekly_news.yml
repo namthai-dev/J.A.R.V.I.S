@@ -25,13 +25,14 @@ api:
         summary: description
         title: title
         url: link
-  - name: electronics_weekly_wp_recent
+  - name: ew_wp_api_recent
     method: GET
     path: /wp-json/wp/v2/posts
     params:
+      _fields: id,date,link,title,excerpt,guid
       order: desc
       orderby: date
-      per_page: 20
+      per_page: 100
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -40,7 +41,7 @@ api:
       records_path: $
       fields:
         guid: $.guid.rendered
-        modified: $.modified
+        id: $.id
         published_at: $.date
         summary: $.excerpt.rendered
         title: $.title.rendered

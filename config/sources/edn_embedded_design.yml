@@ -1,7 +1,7 @@
 id: edn_embedded_design
 name: EDN — Embedded Design, Analog, MCU & Power Electronics
 enabled: true
-schedule: 25 1,7,13,19 * * *
+schedule: 25 1 * * *
 mode: api
 dedupe_fields:
 - guid

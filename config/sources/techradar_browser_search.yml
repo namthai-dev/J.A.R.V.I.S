@@ -29,11 +29,10 @@ api:
 browser:
   start_url: https://www.techradar.com/search?searchTerm=mini+pc
   goal: Search TechRadar for recent technology device reviews, launch news and deals.
-    Use browser_search for queries 'mini pc', 'mini pc review', 'laptop review', 'iPad',
-    'tablet review', 'smartwatch review', 'NAS review', 'e-ink tablet', 'Wi-Fi 7 router',
-    'smart ring', 'home server' and 'monitor review'. Extract up to 10 relevant article
-    records per query with query, title, url and a short summary when visible; prefer
-    the most recent results and skip items already seen.
+    Use browser_search for queries 'mini pc review', 'laptop review', 'tablet review',
+    'smartwatch review', 'NAS review' and 'e-ink tablet'. Extract up to 10 relevant
+    article records per query with query, title, url and a short summary when visible;
+    prefer the most recent results and skip items already seen.
   credentials_env: {}
   output_schema:
     type: array

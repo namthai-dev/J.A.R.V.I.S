@@ -1,7 +1,7 @@
 id: cnx_software_news
 name: CNX Software — Embedded Linux, SBC, Mini PC & Hardware News
 enabled: true
-schedule: 35 1,7,13,19 * * *
+schedule: 35 1,13 * * *
 mode: api
 dedupe_fields:
 - guid
