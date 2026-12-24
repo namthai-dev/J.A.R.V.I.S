@@ -28,7 +28,7 @@ api:
     pagination:
       param: paged
       start_page: 1
-      max_pages: 6
+      max_pages: 12
       stop_on_empty: true
   - name: eejournal_wp_recent
     method: GET

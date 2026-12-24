@@ -25,6 +25,31 @@ api:
         updated_at: updated
         summary: summary
         category: category
+  - name: nvidia_dev_wp_recent
+    method: GET
+    path: /blog/wp-json/wp/v2/posts
+    params:
+      _fields: id,date,modified,link,title,excerpt,guid
+      order: desc
+      orderby: date
+      per_page: 100
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $
+      fields:
+        id: $.guid.rendered
+        title: $.title.rendered
+        url: $.link
+        published_at: $.date
+        updated_at: $.modified
+        summary: $.excerpt.rendered
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 600
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.4

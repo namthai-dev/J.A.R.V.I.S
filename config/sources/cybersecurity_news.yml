@@ -31,7 +31,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
+      overlap_seconds: 7200
   - name: vulnerabilities_and_exploits
     method: GET
     path: /rss/search
@@ -56,7 +56,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
+      overlap_seconds: 7200
   - name: security_industry_and_policy
     method: GET
     path: /rss/search
@@ -80,7 +80,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
+      overlap_seconds: 7200
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.5

@@ -16,7 +16,7 @@ api:
         OR abs:"vision language action" OR abs:"joint embedding predictive architecture"
         OR ti:JEPA OR abs:"world model" OR abs:"robot foundation model")
       start: 0
-      max_results: 100
+      max_results: 200
       sortBy: submittedDate
       sortOrder: descending
     headers:
@@ -39,7 +39,7 @@ api:
         OR abs:"real-to-sim" OR abs:"sim-to-real" OR abs:"robot learning" OR abs:"system
         identification" OR abs:embodied)
       start: 0
-      max_results: 100
+      max_results: 200
       sortBy: submittedDate
       sortOrder: descending
     headers:
@@ -61,7 +61,7 @@ api:
       search_query: cat:cs.RO AND (abs:humanoid OR abs:dexterous OR abs:"whole-body"
         OR abs:"manipulation policy" OR abs:teleoperation)
       start: 0
-      max_results: 100
+      max_results: 200
       sortBy: submittedDate
       sortOrder: descending
     headers:
@@ -83,7 +83,7 @@ api:
       search_query: (cat:cs.RO OR cat:cs.AI) AND (abs:"imitation learning" OR abs:"robot
         demonstration" OR abs:"vision-language-action" OR abs:"diffusion policy")
       start: 0
-      max_results: 100
+      max_results: 200
       sortBy: submittedDate
       sortOrder: descending
     headers:
@@ -105,7 +105,7 @@ api:
       search_query: cat:cs.RO AND (abs:locomotion OR abs:"legged robot" OR abs:quadruped
         OR abs:bipedal OR abs:"humanoid locomotion")
       start: 0
-      max_results: 100
+      max_results: 200
       sortBy: submittedDate
       sortOrder: descending
     headers:
@@ -127,7 +127,7 @@ api:
       search_query: (cat:cs.RO OR cat:cs.LG) AND (abs:tactile OR abs:"force sensing"
         OR abs:"grasp synthesis" OR abs:"contact-rich")
       start: 0
-      max_results: 100
+      max_results: 200
       sortBy: submittedDate
       sortOrder: descending
     headers:
@@ -149,7 +149,7 @@ api:
       search_query: cat:cs.RO AND (abs:SLAM OR abs:"visual navigation" OR abs:"embodied
         navigation" OR abs:"active perception")
       start: 0
-      max_results: 100
+      max_results: 200
       sortBy: submittedDate
       sortOrder: descending
     headers:
@@ -164,6 +164,6 @@ api:
         title: title
         updated_at: updated
         url: id
-  timeout_seconds: 300.0
+  timeout_seconds: 600.0
   max_retries: 5
-  rate_limit_per_second: 0.02
+  rate_limit_per_second: 0.33

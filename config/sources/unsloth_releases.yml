@@ -31,6 +31,29 @@ api:
         last_modified: $.lastModified
         created_at: $.createdAt
         tags: $.tags
+  - name: unsloth_hf_newest
+    method: GET
+    path: /api/models
+    params:
+      author: unsloth
+      sort: createdAt
+      direction: -1
+      limit: 100
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $
+      fields:
+        id: $.id
+        model_id: $.modelId
+        pipeline_tag: $.pipeline_tag
+        downloads: $.downloads
+        likes: $.likes
+        last_modified: $.lastModified
+        created_at: $.createdAt
+        tags: $.tags
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.4

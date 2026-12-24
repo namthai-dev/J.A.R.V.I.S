@@ -493,4 +493,4 @@ api:
         url: id
   timeout_seconds: 120.0
   max_retries: 3
-  rate_limit_per_second: 0.1
+  rate_limit_per_second: 0.33

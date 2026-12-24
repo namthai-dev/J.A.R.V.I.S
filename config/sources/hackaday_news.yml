@@ -27,7 +27,7 @@ api:
     pagination:
       param: paged
       start_page: 1
-      max_pages: 3
+      max_pages: 10
       stop_on_empty: true
   - name: fpga_tag_feed
     method: GET
@@ -48,7 +48,7 @@ api:
     pagination:
       param: paged
       start_page: 1
-      max_pages: 3
+      max_pages: 4
       stop_on_empty: true
   - name: riscv_tag_feed
     method: GET
@@ -69,7 +69,7 @@ api:
     pagination:
       param: paged
       start_page: 1
-      max_pages: 3
+      max_pages: 4
       stop_on_empty: true
   - name: open_source_hardware_tag_feed
     method: GET
@@ -90,7 +90,7 @@ api:
     pagination:
       param: paged
       start_page: 1
-      max_pages: 3
+      max_pages: 4
       stop_on_empty: true
   - name: hackaday_wp_api_recent
     method: GET

@@ -31,7 +31,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 7200
   - name: jepa_robotics
     method: GET
     path: /rss/search
@@ -55,7 +55,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 7200
   - name: real2sim2real
     method: GET
     path: /rss/search
@@ -78,7 +78,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 7200
   - name: embodied_robot_foundation
     method: GET
     path: /rss/search
@@ -102,7 +102,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 7200
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5

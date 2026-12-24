@@ -223,6 +223,30 @@ api:
       param: q
       template: '{base} after:{since_date}'
       overlap_seconds: 43200
+  - name: formal_verification_tools
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("formal verification" OR "equivalence checking" OR "formal property checking"
+        OR "model checking") ("ASIC" OR "SoC" OR "RTL" OR "chip") when:7d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 43200
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5
