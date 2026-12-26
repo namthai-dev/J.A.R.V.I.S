@@ -6,13 +6,13 @@ mode: api
 dedupe_fields:
 - id
 api:
-  base_url: https://arctic-shift.photon-reddit.com
+  base_url: https://api.pullpush.io
   endpoints:
   - name: embedded
     method: GET
-    path: /api/posts/search
+    path: /reddit/search/submission
     params:
-      limit: 100
+      size: 100
       sort: desc
       sort_type: created_utc
       subreddit: embedded
@@ -40,9 +40,9 @@ api:
       overlap_seconds: 3600
   - name: stm32
     method: GET
-    path: /api/posts/search
+    path: /reddit/search/submission
     params:
-      limit: 100
+      size: 100
       sort: desc
       sort_type: created_utc
       subreddit: stm32
@@ -70,9 +70,9 @@ api:
       overlap_seconds: 3600
   - name: FPGA
     method: GET
-    path: /api/posts/search
+    path: /reddit/search/submission
     params:
-      limit: 100
+      size: 100
       sort: desc
       sort_type: created_utc
       subreddit: FPGA
@@ -100,9 +100,9 @@ api:
       overlap_seconds: 3600
   - name: Verilog
     method: GET
-    path: /api/posts/search
+    path: /reddit/search/submission
     params:
-      limit: 100
+      size: 100
       sort: desc
       sort_type: created_utc
       subreddit: Verilog
@@ -130,9 +130,9 @@ api:
       overlap_seconds: 3600
   - name: vlsi
     method: GET
-    path: /api/posts/search
+    path: /reddit/search/submission
     params:
-      limit: 100
+      size: 100
       sort: desc
       sort_type: created_utc
       subreddit: vlsi
@@ -160,9 +160,9 @@ api:
       overlap_seconds: 3600
   - name: semiconductors
     method: GET
-    path: /api/posts/search
+    path: /reddit/search/submission
     params:
-      limit: 100
+      size: 100
       sort: desc
       sort_type: created_utc
       subreddit: semiconductors
@@ -190,9 +190,9 @@ api:
       overlap_seconds: 3600
   - name: AskElectronics
     method: GET
-    path: /api/posts/search
+    path: /reddit/search/submission
     params:
-      limit: 100
+      size: 100
       sort: desc
       sort_type: created_utc
       subreddit: AskElectronics
@@ -220,9 +220,9 @@ api:
       overlap_seconds: 3600
   - name: PrintedCircuitBoard
     method: GET
-    path: /api/posts/search
+    path: /reddit/search/submission
     params:
-      limit: 100
+      size: 100
       sort: desc
       sort_type: created_utc
       subreddit: PrintedCircuitBoard
@@ -250,9 +250,9 @@ api:
       overlap_seconds: 3600
   - name: robotics
     method: GET
-    path: /api/posts/search
+    path: /reddit/search/submission
     params:
-      limit: 100
+      size: 100
       sort: desc
       sort_type: created_utc
       subreddit: robotics
@@ -280,9 +280,9 @@ api:
       overlap_seconds: 3600
   - name: ControlTheory
     method: GET
-    path: /api/posts/search
+    path: /reddit/search/submission
     params:
-      limit: 100
+      size: 100
       sort: desc
       sort_type: created_utc
       subreddit: ControlTheory
@@ -310,9 +310,9 @@ api:
       overlap_seconds: 3600
   - name: PLC
     method: GET
-    path: /api/posts/search
+    path: /reddit/search/submission
     params:
-      limit: 100
+      size: 100
       sort: desc
       sort_type: created_utc
       subreddit: PLC
@@ -340,9 +340,9 @@ api:
       overlap_seconds: 3600
   - name: ComputerVision
     method: GET
-    path: /api/posts/search
+    path: /reddit/search/submission
     params:
-      limit: 100
+      size: 100
       sort: desc
       sort_type: created_utc
       subreddit: ComputerVision
@@ -370,4 +370,4 @@ api:
       overlap_seconds: 3600
   timeout_seconds: 60.0
   max_retries: 5
-  rate_limit_per_second: 0.25
+  rate_limit_per_second: 0.5

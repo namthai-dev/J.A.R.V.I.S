@@ -2,7 +2,7 @@ id: gitlab_new_projects
 name: GitLab New Projects (ML, Security, Systems, Web, Go, Rust, Python, DevOps, AI
   - newest first within incremental window)
 enabled: true
-schedule: 20 */6 * * *
+schedule: 20 */12 * * *
 mode: api
 dedupe_fields:
 - project_id

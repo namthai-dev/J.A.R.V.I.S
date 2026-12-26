@@ -1,7 +1,7 @@
 id: vietnam_shopping_social
 name: Vietnam Shopping, Vouchers, Sales, E-commerce & Social Media Trends
 enabled: true
-schedule: 5 */6 * * *
+schedule: 5 */12 * * *
 mode: api
 dedupe_fields:
 - guid
@@ -31,7 +31,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 3600
   - name: shopping_festival
     method: GET
     path: /rss/search
@@ -55,7 +55,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 3600
   - name: shopping_voucher
     method: GET
     path: /rss/search
@@ -79,7 +79,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 3600
   - name: shopping_retail
     method: GET
     path: /rss/search
@@ -103,7 +103,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 3600
   - name: social_trends
     method: GET
     path: /rss/search
@@ -127,7 +127,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 3600
   - name: social_commerce
     method: GET
     path: /rss/search
@@ -151,7 +151,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 3600
   - name: social_policy
     method: GET
     path: /rss/search
@@ -175,7 +175,31 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 3600
+  - name: shopping_electronics_deals
+    method: GET
+    path: /rss/search
+    params:
+      q: ("điện thoại" OR laptop OR tablet OR "đồng hồ thông minh") (giảm giá OR voucher
+        OR khuyến mãi) Việt Nam when:3d
+      hl: vi
+      gl: VN
+      ceid: VN:vi
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5

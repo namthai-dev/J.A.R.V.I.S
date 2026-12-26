@@ -1,7 +1,7 @@
 id: nvd_recent_cves
 name: NVD Recent CVEs
 enabled: true
-schedule: 55 */6 * * *
+schedule: 55 */12 * * *
 mode: api
 dedupe_fields:
 - cve_id
@@ -32,12 +32,12 @@ api:
     pagination:
       param: startIndex
       start_page: 0
-      max_pages: 4
+      max_pages: 1
       stop_on_empty: true
     incremental:
       param: lastModStartDate
       template: '{since_date}T00:00:00.000Z'
-      overlap_seconds: 3600
+      overlap_seconds: 900
   - name: semiconductor_cves
     method: GET
     path: /rest/json/cves/2.0

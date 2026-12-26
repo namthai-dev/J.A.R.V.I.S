@@ -1,7 +1,7 @@
 id: robotics_vla_news
 name: Robotics VLA, JEPA & Real2Sim2Real News
 enabled: true
-schedule: 20 6,18 * * *
+schedule: 20 6 * * 1,4
 mode: api
 dedupe_fields:
 - guid
@@ -12,11 +12,11 @@ api:
     method: GET
     path: /rss/search
     params:
-      ceid: US:en
-      gl: US
-      hl: en-US
       q: ("vision-language-action" OR "vision language action" OR "VLA model") robotics
         when:7d
+      hl: en-US
+      gl: US
+      ceid: US:en
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -36,11 +36,11 @@ api:
     method: GET
     path: /rss/search
     params:
-      ceid: US:en
-      gl: US
-      hl: en-US
       q: ("JEPA" OR "joint embedding predictive architecture" OR "world model") robotics
         when:7d
+      hl: en-US
+      gl: US
+      ceid: US:en
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -60,10 +60,10 @@ api:
     method: GET
     path: /rss/search
     params:
-      ceid: US:en
-      gl: US
-      hl: en-US
       q: ("Real2Sim2Real" OR "real-to-sim" OR "real2sim" OR "sim-to-real") robot when:7d
+      hl: en-US
+      gl: US
+      ceid: US:en
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -83,11 +83,83 @@ api:
     method: GET
     path: /rss/search
     params:
-      ceid: US:en
-      gl: US
-      hl: en-US
       q: ("embodied AI" OR "humanoid robot" OR "robot learning" OR "robot foundation
         model") when:7d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 7200
+  - name: diffusion_policy_manipulation
+    method: GET
+    path: /rss/search
+    params:
+      q: ("diffusion policy" OR "robot manipulation" OR "grasping foundation model"
+        OR "generalist robot policy") when:7d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 7200
+  - name: physical_ai_robot_action_model
+    method: GET
+    path: /rss/search
+    params:
+      q: ("physical AI" OR "robot action model" OR "generalist robot" OR "humanoid
+        foundation model") when:7d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 7200
+  - name: mobile_manipulation_news
+    method: GET
+    path: /rss/search
+    params:
+      q: ("mobile manipulation" OR "open-vocabulary robot" OR "warehouse robot" OR
+        "home robot") when:7d
+      hl: en-US
+      gl: US
+      ceid: US:en
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)

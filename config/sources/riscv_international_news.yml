@@ -1,14 +1,14 @@
 id: riscv_international_news
-name: RISC-V International — Open ISA, Chip Design & Standards News
+name: RISC-V International — Open ISA, Chip Design & Standards News (All Posts Feed)
 enabled: true
 schedule: 20 4,16 * * *
 mode: api
 dedupe_fields:
-- url
+- guid
 api:
   base_url: https://riscv.org
   endpoints:
-  - name: riscv_blog_feed
+  - name: riscv_all_posts_feed
     method: GET
     path: /feed/
     params: {}
@@ -25,11 +25,6 @@ api:
         summary: description
         title: title
         url: link
-    pagination:
-      param: paged
-      start_page: 1
-      max_pages: 15
-      stop_on_empty: true
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.5

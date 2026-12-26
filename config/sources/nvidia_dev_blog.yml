@@ -6,50 +6,24 @@ mode: api
 dedupe_fields:
 - id
 api:
-  base_url: https://developer.nvidia.com
+  base_url: https://blogs.nvidia.com
   endpoints:
-  - name: nvidia_dev_blog
+  - name: nvidia_deep_learning_rss
     method: GET
-    path: /blog/feed/
+    path: /blog/category/deep-learning/feed/
     params: {}
     headers:
-      Accept: application/atom+xml, application/xml, text/xml, */*
+      Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
-      format: atom
+      format: rss
       fields:
-        id: id
+        guid: guid
         title: title
         url: link
-        published_at: published
-        updated_at: updated
-        summary: summary
+        published_at: pubDate
+        summary: description
         category: category
-  - name: nvidia_dev_wp_recent
-    method: GET
-    path: /blog/wp-json/wp/v2/posts
-    params:
-      _fields: id,date,modified,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 100
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        id: $.guid.rendered
-        title: $.title.rendered
-        url: $.link
-        published_at: $.date
-        updated_at: $.modified
-        summary: $.excerpt.rendered
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 600
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.4

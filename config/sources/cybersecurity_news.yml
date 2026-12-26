@@ -1,67 +1,18 @@
 id: cybersecurity_news
 name: Cybersecurity News — Breaches, Exploits & Policy
 enabled: true
-schedule: 22 */6 * * *
+schedule: 22 */12 * * *
 mode: api
 dedupe_fields:
 - url
 api:
   base_url: https://news.google.com
   endpoints:
-  - name: breaches_and_ransomware
+  - name: cloud_and_identity_attacks
     method: GET
     path: /rss/search
     params:
-      q: (data breach OR ransomware OR cyberattack OR hacked) when:7d
-      hl: en-US
-      gl: US
-      ceid: US:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,
-        */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 7200
-  - name: vulnerabilities_and_exploits
-    method: GET
-    path: /rss/search
-    params:
-      q: (vulnerability OR exploit OR "zero-day" OR CVE) (patch OR advisory OR exploited)
-        when:7d
-      hl: en-US
-      gl: US
-      ceid: US:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,
-        */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 7200
-  - name: security_industry_and_policy
-    method: GET
-    path: /rss/search
-    params:
-      q: (cybersecurity OR infosec) (AI OR regulation OR research OR industry) when:14d
+      q: (cloud breach OR identity attack OR supply chain attack OR infostealer) when:7d
       hl: en-US
       gl: US
       ceid: US:en

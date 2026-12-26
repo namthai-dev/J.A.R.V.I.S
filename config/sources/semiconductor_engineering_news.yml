@@ -1,7 +1,7 @@
 id: semiconductor_engineering_news
 name: Semiconductor Engineering — Chip Design, EDA, Verification & AI Hardware
 enabled: true
-schedule: 5 1,7,13,19 * * *
+schedule: 5 7 * * 1,4
 mode: api
 dedupe_fields:
 - guid
@@ -25,11 +25,6 @@ api:
         summary: description
         title: title
         url: link
-    pagination:
-      param: paged
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
   - name: semi_wp_api_recent
     method: GET
     path: /wp-json/wp/v2/posts
@@ -37,7 +32,7 @@ api:
       _fields: id,date,link,title,guid
       order: desc
       orderby: date
-      per_page: 20
+      per_page: 30
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -53,16 +48,16 @@ api:
     incremental:
       param: after
       template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: semi_wp_search_chiplet
+      overlap_seconds: 1800
+  - name: semi_wp_search_ai_hardware
     method: GET
     path: /wp-json/wp/v2/posts
     params:
       _fields: id,date,link,title,guid
       order: desc
       orderby: date
-      per_page: 20
-      search: chiplet
+      per_page: 15
+      search: AI hardware
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -78,16 +73,16 @@ api:
     incremental:
       param: after
       template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: semi_wp_search_verification
+      overlap_seconds: 1800
+  - name: semi_wp_search_chiplet_packaging
     method: GET
     path: /wp-json/wp/v2/posts
     params:
       _fields: id,date,link,title,guid
       order: desc
       orderby: date
-      per_page: 20
-      search: verification
+      per_page: 15
+      search: chiplet packaging
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -103,16 +98,16 @@ api:
     incremental:
       param: after
       template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: semi_wp_search_hbm
+      overlap_seconds: 1800
+  - name: semi_wp_search_riscv_open_silicon
     method: GET
     path: /wp-json/wp/v2/posts
     params:
       _fields: id,date,link,title,guid
       order: desc
       orderby: date
-      per_page: 20
-      search: HBM
+      per_page: 15
+      search: RISC-V open silicon
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -128,82 +123,7 @@ api:
     incremental:
       param: after
       template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: semi_wp_search_riscv
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,guid
-      order: desc
-      orderby: date
-      per_page: 20
-      search: RISC-V
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: semi_wp_search_timing
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,guid
-      order: desc
-      orderby: date
-      per_page: 20
-      search: timing signoff
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: semi_wp_search_pdk
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,guid
-      order: desc
-      orderby: date
-      per_page: 20
-      search: PDK
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
+      overlap_seconds: 1800
   timeout_seconds: 60.0
   max_retries: 2
   rate_limit_per_second: 0.4

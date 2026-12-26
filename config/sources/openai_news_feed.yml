@@ -1,7 +1,7 @@
 id: openai_news_feed
 name: OpenAI News & Release Announcements
 enabled: true
-schedule: 12 1,13 * * *
+schedule: 12 1 * * 1,4
 mode: api
 dedupe_fields:
 - url

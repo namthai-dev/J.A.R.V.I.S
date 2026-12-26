@@ -1,7 +1,7 @@
 id: adafruit_blog_news
 name: Adafruit Blog — Microcontrollers, CircuitPython & Hardware Projects
 enabled: true
-schedule: 55 2,8,14,20 * * *
+schedule: 55 8 * * 1
 mode: api
 dedupe_fields:
 - guid
@@ -42,6 +42,23 @@ api:
         summary: description
         title: title
         url: link
+  - name: adafruit_microcontrollers_feed
+    method: GET
+    path: /category/microcontrollers/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        author: creator
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
   - name: adafruit_raspberry_pi_feed
     method: GET
     path: /category/raspberry-pi/feed/
@@ -59,9 +76,9 @@ api:
         summary: description
         title: title
         url: link
-  - name: adafruit_esp32_feed
+  - name: adafruit_robotics_feed
     method: GET
-    path: /category/esp32/feed/
+    path: /category/robotics/feed/
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
@@ -93,94 +110,9 @@ api:
         summary: description
         title: title
         url: link
-  - name: adafruit_feather_feed
-    method: GET
-    path: /category/feather/feed/
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        author: creator
-        category: category
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-  - name: adafruit_micropython_feed
-    method: GET
-    path: /category/micropython/feed/
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        author: creator
-        category: category
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
   - name: adafruit_3d_printing_feed
     method: GET
     path: /category/3d-printing/feed/
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        author: creator
-        category: category
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-  - name: adafruit_iot_feed
-    method: GET
-    path: /category/iot/feed/
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        author: creator
-        category: category
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-  - name: adafruit_linux_feed
-    method: GET
-    path: /category/linux/feed/
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        author: creator
-        category: category
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-  - name: adafruit_python_feed
-    method: GET
-    path: /category/python/feed/
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*

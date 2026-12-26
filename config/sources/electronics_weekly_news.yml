@@ -1,38 +1,22 @@
 id: electronics_weekly_news
 name: Electronics Weekly — Semiconductors, Embedded & Electronics Industry
 enabled: true
-schedule: 15 1,7,13,19 * * *
+schedule: 15 7 * * 1
 mode: api
 dedupe_fields:
 - url
 api:
   base_url: https://www.electronicsweekly.com
   endpoints:
-  - name: electronics_weekly_news
-    method: GET
-    path: /feed/
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        author: creator
-        category: category
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-  - name: ew_wp_api_recent
+  - name: ew_wp_search_ai_chip
     method: GET
     path: /wp-json/wp/v2/posts
     params:
       _fields: id,date,link,title,excerpt,guid
       order: desc
       orderby: date
-      per_page: 100
+      per_page: 20
+      search: AI chip
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -50,15 +34,119 @@ api:
       param: after
       template: '{since_iso}'
       overlap_seconds: 3600
-  - name: ew_wp_ai_category
+  - name: ew_wp_search_semiconductor
     method: GET
     path: /wp-json/wp/v2/posts
     params:
       _fields: id,date,link,title,excerpt,guid
-      categories: 17258
       order: desc
       orderby: date
-      per_page: 50
+      per_page: 20
+      search: semiconductor
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.guid.rendered
+        id: $.id
+        published_at: $.date
+        summary: $.excerpt.rendered
+        title: $.title.rendered
+        url: $.link
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: ew_wp_search_embedded
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      _fields: id,date,link,title,excerpt,guid
+      order: desc
+      orderby: date
+      per_page: 20
+      search: embedded systems
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.guid.rendered
+        id: $.id
+        published_at: $.date
+        summary: $.excerpt.rendered
+        title: $.title.rendered
+        url: $.link
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: ew_wp_search_power_electronics
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      _fields: id,date,link,title,excerpt,guid
+      order: desc
+      orderby: date
+      per_page: 20
+      search: power electronics
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.guid.rendered
+        id: $.id
+        published_at: $.date
+        summary: $.excerpt.rendered
+        title: $.title.rendered
+        url: $.link
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: ew_wp_search_riscv_fpga
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      _fields: id,date,link,title,excerpt,guid
+      order: desc
+      orderby: date
+      per_page: 20
+      search: RISC-V FPGA
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.guid.rendered
+        id: $.id
+        published_at: $.date
+        summary: $.excerpt.rendered
+        title: $.title.rendered
+        url: $.link
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: ew_wp_search_automotive_iot
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      _fields: id,date,link,title,excerpt,guid
+      order: desc
+      orderby: date
+      per_page: 20
+      search: automotive IoT
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0 (personal data collector)

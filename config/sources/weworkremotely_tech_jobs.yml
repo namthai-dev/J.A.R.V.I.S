@@ -2,7 +2,7 @@ id: weworkremotely_tech_jobs
 name: We Work Remotely Remote Jobs (Programming, DevOps, Product, Design, Sales/Marketing
   & Support)
 enabled: true
-schedule: 18 */12 * * *
+schedule: 18 2 * * *
 mode: api
 dedupe_fields:
 - guid

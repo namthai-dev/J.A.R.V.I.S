@@ -1,7 +1,7 @@
 id: google_research_blog
 name: Google Research Blog — AI, ML & Systems Research
 enabled: true
-schedule: 10 3,15 * * *
+schedule: 10 3 * * 1,4
 mode: api
 dedupe_fields:
 - guid

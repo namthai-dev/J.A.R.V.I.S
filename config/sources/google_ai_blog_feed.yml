@@ -1,7 +1,7 @@
 id: google_ai_blog_feed
 name: Google AI Blog — Research, Models & Releases
 enabled: true
-schedule: 32 1,13 * * *
+schedule: 32 1 * * 2,5
 mode: api
 dedupe_fields:
 - url
@@ -25,9 +25,43 @@ api:
         summary: description
         guid: guid
         category: category
-  - name: google_blog_all
+  - name: google_developers_tools_blog
     method: GET
-    path: /rss/
+    path: /innovation-and-ai/technology/developers-tools/rss/
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,
+        */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+        category: category
+  - name: google_gemini_products_blog
+    method: GET
+    path: /products-and-platforms/products/gemini/rss/
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,
+        */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+        category: category
+  - name: google_innovation_products_blog
+    method: GET
+    path: /innovation-and-ai/products/rss/
     params: {}
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)

@@ -1,7 +1,7 @@
 id: tomshardware_browser_search
 name: Tom's Hardware Browser Search (PC Hardware, Mini PC, Laptop & Server Reviews)
 enabled: true
-schedule: 35 */12 * * *
+schedule: 35 1 * * *
 mode: api
 dedupe_fields:
 - url
@@ -11,6 +11,81 @@ api:
   - name: latest_feed
     method: GET
     path: /feeds.xml
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: mini_pc_tag_feed
+    method: GET
+    path: /feeds/tag/mini-pc
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: raspberry_pi_tag_feed
+    method: GET
+    path: /feeds/tag/raspberry-pi
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: gpu_tag_feed
+    method: GET
+    path: /feeds/tag/gpu
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: cpu_tag_feed
+    method: GET
+    path: /feeds/tag/cpu
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: ssd_tag_feed
+    method: GET
+    path: /feeds/tag/ssd
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*

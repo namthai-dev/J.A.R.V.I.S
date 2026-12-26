@@ -1,7 +1,7 @@
 id: vnexpress_browser_search
 name: VnExpress Browser Tech Search (Mini PC, Tablet, Laptop, Smartphone)
 enabled: true
-schedule: 25 */12 * * *
+schedule: 25 1 * * *
 mode: browser
 dedupe_fields:
 - url

@@ -1,22 +1,22 @@
 id: arxiv_robotics_vla
 name: arXiv Robotics VLA, JEPA & Real2Sim2Real Papers
 enabled: true
-schedule: 30 6,18 * * *
+schedule: 30 6 * * 1,4
 mode: api
 dedupe_fields:
 - paper_id
 api:
   base_url: https://export.arxiv.org
   endpoints:
-  - name: vla_jepa_world_models
+  - name: mobile_manipulation_open_vocab
     method: GET
     path: /api/query
     params:
-      search_query: (cat:cs.RO OR cat:cs.LG OR cat:cs.CV) AND (abs:"vision-language-action"
-        OR abs:"vision language action" OR abs:"joint embedding predictive architecture"
-        OR ti:JEPA OR abs:"world model" OR abs:"robot foundation model")
+      search_query: (cat:cs.RO OR cat:cs.CV OR cat:cs.AI) AND (abs:"mobile manipulation"
+        OR abs:"open-vocabulary manipulation" OR abs:"manipulation foundation model"
+        OR abs:"generalist robot")
       start: 0
-      max_results: 200
+      max_results: 25
       sortBy: submittedDate
       sortOrder: descending
     headers:
@@ -31,15 +31,15 @@ api:
         title: title
         updated_at: updated
         url: id
-  - name: real2sim_robot_learning
+  - name: vla_robot_foundation_models
     method: GET
     path: /api/query
     params:
-      search_query: (cat:cs.RO OR cat:cs.SY OR cat:cs.AI) AND (abs:"Real2Sim2Real"
-        OR abs:"real-to-sim" OR abs:"sim-to-real" OR abs:"robot learning" OR abs:"system
-        identification" OR abs:embodied)
+      search_query: (cat:cs.RO OR cat:cs.CV OR cat:cs.AI) AND (abs:"vision-language-action"
+        OR abs:"vision language action model" OR abs:"VLA robot" OR abs:"robot foundation
+        model")
       start: 0
-      max_results: 200
+      max_results: 25
       sortBy: submittedDate
       sortOrder: descending
     headers:
@@ -54,14 +54,15 @@ api:
         title: title
         updated_at: updated
         url: id
-  - name: humanoid_dexterous_manipulation
+  - name: jepa_world_model_robotics
     method: GET
     path: /api/query
     params:
-      search_query: cat:cs.RO AND (abs:humanoid OR abs:dexterous OR abs:"whole-body"
-        OR abs:"manipulation policy" OR abs:teleoperation)
+      search_query: (cat:cs.RO OR cat:cs.CV OR cat:cs.AI OR cat:cs.LG) AND (abs:"JEPA"
+        OR abs:"joint-embedding predictive architecture" OR abs:"world model for robotics"
+        OR abs:"video world model robot")
       start: 0
-      max_results: 200
+      max_results: 25
       sortBy: submittedDate
       sortOrder: descending
     headers:
@@ -76,14 +77,15 @@ api:
         title: title
         updated_at: updated
         url: id
-  - name: vla_data_imitation_learning
+  - name: real2sim2real_diffusion_policy
     method: GET
     path: /api/query
     params:
-      search_query: (cat:cs.RO OR cat:cs.AI) AND (abs:"imitation learning" OR abs:"robot
-        demonstration" OR abs:"vision-language-action" OR abs:"diffusion policy")
+      search_query: (cat:cs.RO OR cat:cs.CV OR cat:cs.AI) AND (abs:"real2sim2real"
+        OR abs:"real-to-sim-to-real" OR abs:"diffusion policy robot" OR abs:"sim-to-real
+        manipulation")
       start: 0
-      max_results: 200
+      max_results: 25
       sortBy: submittedDate
       sortOrder: descending
     headers:
@@ -98,14 +100,14 @@ api:
         title: title
         updated_at: updated
         url: id
-  - name: legged_locomotion_navigation
+  - name: humanoid_locomotion_policy
     method: GET
     path: /api/query
     params:
-      search_query: cat:cs.RO AND (abs:locomotion OR abs:"legged robot" OR abs:quadruped
-        OR abs:bipedal OR abs:"humanoid locomotion")
+      search_query: (cat:cs.RO OR cat:cs.AI) AND (abs:"humanoid locomotion" OR abs:"bipedal
+        robot" OR abs:"whole-body control robot" OR abs:"humanoid manipulation")
       start: 0
-      max_results: 200
+      max_results: 25
       sortBy: submittedDate
       sortOrder: descending
     headers:
@@ -120,36 +122,15 @@ api:
         title: title
         updated_at: updated
         url: id
-  - name: tactile_manipulation_sensing
+  - name: dexterous_grasping_video_learning
     method: GET
     path: /api/query
     params:
-      search_query: (cat:cs.RO OR cat:cs.LG) AND (abs:tactile OR abs:"force sensing"
-        OR abs:"grasp synthesis" OR abs:"contact-rich")
+      search_query: (cat:cs.RO OR cat:cs.CV OR cat:cs.LG) AND (abs:"dexterous manipulation"
+        OR abs:"robot grasping" OR abs:"learning from video robot" OR abs:"visuomotor
+        policy")
       start: 0
-      max_results: 200
-      sortBy: submittedDate
-      sortOrder: descending
-    headers:
-      Accept: application/atom+xml
-      User-Agent: J.A.R.V.I.S/0.1.0 (personal research crawler)
-    extract:
-      format: atom
-      fields:
-        paper_id: id
-        published_at: published
-        summary: summary
-        title: title
-        updated_at: updated
-        url: id
-  - name: embodied_navigation_slam
-    method: GET
-    path: /api/query
-    params:
-      search_query: cat:cs.RO AND (abs:SLAM OR abs:"visual navigation" OR abs:"embodied
-        navigation" OR abs:"active perception")
-      start: 0
-      max_results: 200
+      max_results: 25
       sortBy: submittedDate
       sortOrder: descending
     headers:

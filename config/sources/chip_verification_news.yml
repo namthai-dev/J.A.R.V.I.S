@@ -1,7 +1,7 @@
 id: chip_verification_news
 name: Chip Verification News — SystemVerilog, UVM, RTL & FPGA Verification
 enabled: true
-schedule: 10 6,18 * * *
+schedule: 10 6 * * 1,4
 mode: api
 dedupe_fields:
 - guid
@@ -31,7 +31,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 21600
   - name: uvm_verification
     method: GET
     path: /rss/search
@@ -55,7 +55,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 21600
   - name: rtl_design_verification
     method: GET
     path: /rss/search
@@ -79,150 +79,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
-  - name: fpga_asic_formal
-    method: GET
-    path: /rss/search
-    params:
-      ceid: US:en
-      gl: US
-      hl: en-US
-      q: ("FPGA" OR "ASIC") ("formal verification" OR "emulation" OR "verification
-        engineer") when:7d
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 43200
-  - name: verilator_cocotb
-    method: GET
-    path: /rss/search
-    params:
-      ceid: US:en
-      gl: US
-      hl: en-US
-      q: ("Verilator" OR "cocotb" OR "Icarus Verilog" OR "Yosys") when:7d
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 43200
-  - name: dft_scan_test
-    method: GET
-    path: /rss/search
-    params:
-      ceid: US:en
-      gl: US
-      hl: en-US
-      q: ("design for test" OR "DFT" OR "scan chain" OR "ATPG") ("chip" OR "ASIC"
-        OR "SoC") when:7d
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 43200
-  - name: sv_assertions_coverage
-    method: GET
-    path: /rss/search
-    params:
-      ceid: US:en
-      gl: US
-      hl: en-US
-      q: ("SystemVerilog assertions" OR "SVA" OR "functional coverage" OR "coverage
-        closure") when:7d
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 43200
-  - name: chiplet_riscv_verification
-    method: GET
-    path: /rss/search
-    params:
-      ceid: US:en
-      gl: US
-      hl: en-US
-      q: ("RISC-V" OR "chiplet" OR "open silicon") ("verification" OR "tapeout" OR
-        "OpenTitan") when:7d
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 43200
-  - name: verification_site_scoped
-    method: GET
-    path: /rss/search
-    params:
-      ceid: US:en
-      gl: US
-      hl: en-US
-      q: (site:semiengineering.com OR site:eetimes.com OR site:eejournal.com OR site:chipdesignmag.com)
-        ("verification" OR "UVM" OR "SystemVerilog") when:7d
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 21600
   - name: formal_verification_tools
     method: GET
     path: /rss/search
@@ -246,7 +103,30 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 21600
+  - name: cocotb_python_verification
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: ("cocotb" OR "pyuvm" OR "python verification") (ASIC OR FPGA OR RTL) when:30d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 86400
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5

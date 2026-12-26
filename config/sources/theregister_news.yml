@@ -1,7 +1,7 @@
 id: theregister_news
 name: The Register — AI, Security, Systems, Hardware & Software News
 enabled: true
-schedule: 25 */6 * * *
+schedule: 25 */12 * * *
 mode: api
 dedupe_fields:
 - guid
@@ -30,7 +30,157 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 4
+      max_pages: 2
+      stop_on_empty: true
+  - name: security_articles
+    method: GET
+    path: /api/v1/article
+    params:
+      orderBy: published
+      site_id: '2'
+      remapper: rss
+      query: tag:security
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: software_articles
+    method: GET
+    path: /api/v1/article
+    params:
+      orderBy: published
+      site_id: '2'
+      remapper: rss
+      query: tag:software
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: ai_ml_articles
+    method: GET
+    path: /api/v1/article
+    params:
+      orderBy: published
+      site_id: '2'
+      remapper: rss
+      query: (tag:software AND tag:"ai and ml")
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: hardware_articles
+    method: GET
+    path: /api/v1/article
+    params:
+      orderBy: published
+      site_id: '2'
+      remapper: rss
+      query: tag:hardware
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: cloud_articles
+    method: GET
+    path: /api/v1/article
+    params:
+      orderBy: published
+      site_id: '2'
+      remapper: rss
+      query: tag:cloud
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: networks_articles
+    method: GET
+    path: /api/v1/article
+    params:
+      orderBy: published
+      site_id: '2'
+      remapper: rss
+      query: tag:networks
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
       stop_on_empty: true
   timeout_seconds: 30.0
   max_retries: 2

@@ -1,7 +1,7 @@
 id: ieee_spectrum_news
 name: IEEE Spectrum — Engineering, Robotics, AI & Semiconductors
 enabled: true
-schedule: 15 2,14 * * *
+schedule: 15 2 * * 1,4
 mode: api
 dedupe_fields:
 - guid

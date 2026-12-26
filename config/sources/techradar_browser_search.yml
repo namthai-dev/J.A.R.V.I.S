@@ -1,7 +1,7 @@
 id: techradar_browser_search
 name: TechRadar Browser Search (Device Reviews, Launches & Deals)
 enabled: true
-schedule: 45 */12 * * *
+schedule: 45 1 * * *
 mode: auto
 dedupe_fields:
 - url
@@ -11,6 +11,96 @@ api:
   - name: latest_feed
     method: GET
     path: /feeds.xml
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: mini_pc_tag_feed
+    method: GET
+    path: /feeds/tag/mini-pc
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: laptops_tag_feed
+    method: GET
+    path: /feeds/tag/laptops
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: smartphones_tag_feed
+    method: GET
+    path: /feeds/tag/smartphones
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: computing_tag_feed
+    method: GET
+    path: /feeds/tag/computing
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: wearables_tag_feed
+    method: GET
+    path: /feeds/tag/wearables
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: tablets_tag_feed
+    method: GET
+    path: /feeds/tag/tablets
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*

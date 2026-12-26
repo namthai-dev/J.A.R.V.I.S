@@ -1,5 +1,5 @@
 id: embedded_com_news
-name: Embedded.com — Embedded Systems, Firmware & MCU News
+name: Embedded.com — Embedded Systems, Firmware & MCU News (Paginated)
 enabled: true
 schedule: 10 4,16 * * *
 mode: api
@@ -27,8 +27,40 @@ api:
     pagination:
       param: paged
       start_page: 1
-      max_pages: 15
+      max_pages: 2
       stop_on_empty: true
+  - name: embedded_com_iot
+    method: GET
+    path: category/iot/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        author: creator
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: embedded_com_hardware_design
+    method: GET
+    path: category/hardware-design/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        author: creator
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5
