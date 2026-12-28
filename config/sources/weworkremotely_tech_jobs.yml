@@ -2,7 +2,7 @@ id: weworkremotely_tech_jobs
 name: We Work Remotely Remote Jobs (Programming, DevOps, Product, Design, Sales/Marketing
   & Support)
 enabled: true
-schedule: 18 2 * * *
+schedule: 18 2 * * 1,4
 mode: api
 dedupe_fields:
 - guid
@@ -182,6 +182,23 @@ api:
   - name: category_full_stack_programming
     method: GET
     path: /categories/remote-full-stack-programming-jobs.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        category: category
+        guid: guid
+        published_at: pubDate
+        region: region
+        summary: description
+        title: title
+        url: link
+  - name: category_management_finance
+    method: GET
+    path: /categories/remote-management-and-finance-jobs.rss
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*

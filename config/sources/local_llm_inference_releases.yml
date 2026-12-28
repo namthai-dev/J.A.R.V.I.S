@@ -1,7 +1,8 @@
 id: local_llm_inference_releases
-name: Local LLM Inference Stack Releases (llama.cpp, vLLM, Ollama, SGLang, MLX, ExLlamaV3)
+name: Local LLM Inference Stack Releases (llama.cpp, vLLM, Ollama, SGLang, MLX, ExLlamaV3,
+  LocalAI, Open WebUI)
 enabled: true
-schedule: 50 */8 * * *
+schedule: 50 8 * * 1,4
 mode: api
 dedupe_fields:
 - id
@@ -145,7 +146,7 @@ api:
         summary: content
   - name: textgen_releases
     method: GET
-    path: /oobabooga/textgen/releases.atom
+    path: /oobabooga/text-generation-webui/releases.atom
     params: {}
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -236,6 +237,36 @@ api:
   - name: lmdeploy_releases
     method: GET
     path: /InternLM/lmdeploy/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: localai_releases
+    method: GET
+    path: /mudler/LocalAI/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: openwebui_releases
+    method: GET
+    path: /open-webui/open-webui/releases.atom
     params: {}
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)

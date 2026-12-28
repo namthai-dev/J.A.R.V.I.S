@@ -1,7 +1,7 @@
 id: facebook_tech_posts
 name: Facebook Tech Posts (Reviews, Releases & Prices)
 enabled: true
-schedule: 15 */12 * * *
+schedule: 15 6 * * *
 mode: api
 dedupe_fields:
 - guid
@@ -17,7 +17,7 @@ api:
       hl: en-US
       q: site:facebook.com ("review" OR "hands-on" OR "unboxing" OR "specs") ("smartphone"
         OR "tablet" OR "laptop" OR "smartwatch" OR "mini pc" OR "server") (price OR
-        launch) when:10d
+        launch)
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -32,7 +32,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 0
   - name: facebook_gadget_reviews
     method: GET
     path: /rss/search
@@ -42,7 +42,7 @@ api:
       hl: en-US
       q: site:facebook.com ("hands-on" OR "first look" OR "specs" OR "price") (smartphone
         OR laptop OR tablet OR smartwatch OR "mini pc" OR NAS) (review OR launch OR
-        sale OR deal) when:10d
+        sale OR deal)
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -57,7 +57,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 0
   - name: facebook_ai_hardware_posts
     method: GET
     path: /rss/search
@@ -66,7 +66,7 @@ api:
       gl: US
       hl: en-US
       q: site:facebook.com ("AI" OR GPU OR chip OR "data center" OR "mini pc" OR laptop)
-        (launch OR announce OR review OR benchmark) (price OR specs) when:10d
+        (launch OR announce OR review OR benchmark) (price OR specs)
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -81,7 +81,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 0
   - name: facebook_device_deals
     method: GET
     path: /rss/search
@@ -90,7 +90,7 @@ api:
       gl: US
       hl: en-US
       q: site:facebook.com ("price drop" OR discount OR deal OR "giá giảm") (iPhone
-        OR Samsung OR iPad OR laptop OR smartwatch OR "Galaxy Tab") when:10d
+        OR Samsung OR iPad OR laptop OR smartwatch OR "Galaxy Tab")
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -105,7 +105,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 0
   - name: facebook_wearables_tablets_posts
     method: GET
     path: /rss/search
@@ -114,7 +114,7 @@ api:
       gl: US
       hl: en-US
       q: site:facebook.com ("Galaxy Watch" OR "Apple Watch" OR "Galaxy Tab" OR "iPad"
-        OR "Xiaomi Pad") (review OR price OR launch OR comparison) when:10d
+        OR "Xiaomi Pad") (review OR price OR launch OR comparison)
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -129,7 +129,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 43200
+      overlap_seconds: 0
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5

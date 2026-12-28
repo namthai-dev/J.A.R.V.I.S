@@ -1,7 +1,7 @@
 id: arxiv_ai_ml_papers
 name: arXiv Recent AI & ML Papers
 enabled: true
-schedule: 10 */12 * * *
+schedule: 10 6 * * 1,4
 mode: api
 dedupe_fields:
 - paper_id

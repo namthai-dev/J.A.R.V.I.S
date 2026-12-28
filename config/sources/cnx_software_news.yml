@@ -1,7 +1,7 @@
 id: cnx_software_news
 name: CNX Software — Embedded Linux, SBC, Mini PC & Hardware News
 enabled: true
-schedule: 35 1,13 * * *
+schedule: 35 1 * * 1,4
 mode: api
 dedupe_fields:
 - url
@@ -28,7 +28,7 @@ api:
     pagination:
       param: paged
       start_page: 1
-      max_pages: 1
+      max_pages: 2
       stop_on_empty: true
   - name: cnx_wp_recent
     method: GET

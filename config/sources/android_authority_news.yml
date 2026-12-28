@@ -1,7 +1,7 @@
 id: android_authority_news
 name: Android Authority Smartphone Reviews & Prices (RSS feeds, paginated)
 enabled: true
-schedule: 20 2 * * *
+schedule: 20 2 */2 * *
 mode: api
 dedupe_fields:
 - guid

@@ -1,7 +1,7 @@
 id: lwn_linux_news
 name: LWN.net Linux & Systems Programming News
 enabled: true
-schedule: 40 5,17 * * *
+schedule: 40 5 * * 1
 mode: api
 dedupe_fields:
 - id
@@ -11,6 +11,54 @@ api:
   - name: front_page
     method: GET
     path: /headlines/rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        id: guid
+        title: title
+        author: creator
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: new_articles
+    method: GET
+    path: /headlines/newrss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        id: guid
+        title: title
+        author: creator
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: features
+    method: GET
+    path: /headlines/Features
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        id: guid
+        title: title
+        author: creator
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: comments_digest
+    method: GET
+    path: /headlines/Comments
     params: {}
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)

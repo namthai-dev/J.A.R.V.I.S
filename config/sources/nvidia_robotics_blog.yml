@@ -1,7 +1,7 @@
 id: nvidia_robotics_blog
 name: NVIDIA Robotics Blog — Embodied AI, Simulation & Robot Learning
 enabled: true
-schedule: 35 4,16 * * *
+schedule: 35 4 * * 1,4
 mode: api
 dedupe_fields:
 - guid
@@ -24,6 +24,11 @@ api:
         published_at: pubDate
         summary: description
         category: category
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 5
+      stop_on_empty: true
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.4

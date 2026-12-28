@@ -1,5 +1,5 @@
 id: producthunt_releases
-name: Product Hunt — New Product & Tool Launches
+name: Product Hunt — New Product & Tool Launches (Main + AI + DevTools)
 enabled: true
 schedule: 32 2,14 * * *
 mode: api
@@ -12,6 +12,42 @@ api:
     method: GET
     path: /feed
     params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,
+        */*
+    extract:
+      format: rss
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: published
+        updated_at: updated
+        summary: content
+  - name: producthunt_ai_feed
+    method: GET
+    path: /feed
+    params:
+      category: artificial-intelligence
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,
+        */*
+    extract:
+      format: rss
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: published
+        updated_at: updated
+        summary: content
+  - name: producthunt_devtools_feed
+    method: GET
+    path: /feed
+    params:
+      category: developer-tools
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,

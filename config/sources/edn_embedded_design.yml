@@ -1,7 +1,7 @@
 id: edn_embedded_design
 name: EDN — Embedded Design, Analog, MCU & Power Electronics
 enabled: true
-schedule: 25 1 * * *
+schedule: 25 1 * * 1
 mode: api
 dedupe_fields:
 - guid
@@ -28,7 +28,7 @@ api:
     pagination:
       param: paged
       start_page: 1
-      max_pages: 1
+      max_pages: 2
       stop_on_empty: true
   timeout_seconds: 30.0
   max_retries: 2

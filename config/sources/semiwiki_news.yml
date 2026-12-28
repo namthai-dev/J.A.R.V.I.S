@@ -8,32 +8,76 @@ dedupe_fields:
 api:
   base_url: https://semiwiki.com
   endpoints:
-  - name: semiwiki_wp_posts
+  - name: semiwiki_feed
     method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      per_page: 100
-      orderby: date
-      order: desc
+    path: /feed/
+    params: {}
     headers:
-      Accept: application/json
+      Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
-      format: json
-      records_path: $
+      format: rss
       fields:
-        author: $.author
-        category: $.class_list
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 21600
+        author: creator
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: semiwiki_feed_page2
+    method: GET
+    path: /feed/
+    params:
+      paged: 2
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        author: creator
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: semiwiki_feed_page3
+    method: GET
+    path: /feed/
+    params:
+      paged: 3
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        author: creator
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: semiwiki_ai_feed
+    method: GET
+    path: /category/artificial-intelligence/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        author: creator
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.4

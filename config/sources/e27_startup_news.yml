@@ -8,24 +8,6 @@ dedupe_fields:
 api:
   base_url: https://e27.co
   endpoints:
-  - name: e27_feed
-    method: GET
-    path: /feed/
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,
-        */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        author: creator
-        category: category
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
   - name: e27_wp_posts
     method: GET
     path: /wp-json/wp/v2/posts
@@ -48,10 +30,28 @@ api:
         summary: $.excerpt.rendered
         title: $.title.rendered
         url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 2
+      stop_on_empty: true
+  - name: e27_rss_feed
+    method: GET
+    path: /feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        author: creator
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.5

@@ -1,7 +1,7 @@
 id: openalex_ai_research
 name: OpenAlex Recent AI & ML Research Works
 enabled: true
-schedule: 45 6 * * *
+schedule: 45 6 * * 1,4
 mode: api
 dedupe_fields:
 - work_id
@@ -18,10 +18,6 @@ api:
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: OPENALEX_API_KEY
-      header: X-API-Key
     extract:
       format: json
       records_path: $.results
@@ -38,12 +34,12 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 1
       stop_on_empty: true
     incremental:
       param: filter
       template: '{base},from_publication_date:{since_date}'
-      overlap_seconds: 7200
+      overlap_seconds: 0
   - name: ml_works
     method: GET
     path: /works
@@ -54,10 +50,6 @@ api:
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: OPENALEX_API_KEY
-      header: X-API-Key
     extract:
       format: json
       records_path: $.results
@@ -74,12 +66,12 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 1
       stop_on_empty: true
     incremental:
       param: filter
       template: '{base},from_publication_date:{since_date}'
-      overlap_seconds: 7200
+      overlap_seconds: 0
   - name: transformer_works
     method: GET
     path: /works
@@ -90,10 +82,6 @@ api:
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: OPENALEX_API_KEY
-      header: X-API-Key
     extract:
       format: json
       records_path: $.results
@@ -110,12 +98,12 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 1
       stop_on_empty: true
     incremental:
       param: filter
       template: '{base},from_publication_date:{since_date}'
-      overlap_seconds: 7200
+      overlap_seconds: 0
   - name: neural_network_works
     method: GET
     path: /works
@@ -126,10 +114,6 @@ api:
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: OPENALEX_API_KEY
-      header: X-API-Key
     extract:
       format: json
       records_path: $.results
@@ -146,12 +130,12 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 1
       stop_on_empty: true
     incremental:
       param: filter
       template: '{base},from_publication_date:{since_date}'
-      overlap_seconds: 7200
+      overlap_seconds: 0
   - name: computer_vision_works
     method: GET
     path: /works
@@ -162,10 +146,6 @@ api:
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: OPENALEX_API_KEY
-      header: X-API-Key
     extract:
       format: json
       records_path: $.results
@@ -182,12 +162,12 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 1
       stop_on_empty: true
     incremental:
       param: filter
       template: '{base},from_publication_date:{since_date}'
-      overlap_seconds: 7200
+      overlap_seconds: 0
   - name: reinforcement_learning_works
     method: GET
     path: /works
@@ -198,10 +178,6 @@ api:
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: OPENALEX_API_KEY
-      header: X-API-Key
     extract:
       format: json
       records_path: $.results
@@ -218,12 +194,12 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 1
       stop_on_empty: true
     incremental:
       param: filter
       template: '{base},from_publication_date:{since_date}'
-      overlap_seconds: 7200
+      overlap_seconds: 0
   - name: diffusion_works
     method: GET
     path: /works
@@ -234,10 +210,6 @@ api:
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
-    auth:
-      type: bearer
-      token_env: OPENALEX_API_KEY
-      header: X-API-Key
     extract:
       format: json
       records_path: $.results
@@ -254,12 +226,44 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 2
+      max_pages: 1
       stop_on_empty: true
     incremental:
       param: filter
       template: '{base},from_publication_date:{since_date}'
-      overlap_seconds: 7200
+      overlap_seconds: 0
+  - name: agentic_ai_works
+    method: GET
+    path: /works
+    params:
+      filter: title.search:agentic AI,type:article
+      per-page: 100
+      sort: publication_date:desc
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.results
+      fields:
+        cited_by_count: $.cited_by_count
+        doi: $.doi
+        is_open_access: $.open_access.is_oa
+        landing_url: $.primary_location.landing_page_url
+        publication_date: $.publication_date
+        title: $.title
+        venue: $.primary_location.source.display_name
+        work_id: $.id
+        work_type: $.type
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: filter
+      template: '{base},from_publication_date:{since_date}'
+      overlap_seconds: 0
   timeout_seconds: 60.0
   max_retries: 4
   rate_limit_per_second: 0.1

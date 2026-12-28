@@ -1,7 +1,7 @@
 id: cybersecurity_news
 name: Cybersecurity News — Breaches, Exploits & Policy
 enabled: true
-schedule: 22 */12 * * *
+schedule: 22 12 * * *
 mode: api
 dedupe_fields:
 - url
@@ -12,7 +12,7 @@ api:
     method: GET
     path: /rss/search
     params:
-      q: (cloud breach OR identity attack OR supply chain attack OR infostealer) when:7d
+      q: (cloud breach OR identity attack OR supply chain attack OR infostealer) when:3d
       hl: en-US
       gl: US
       ceid: US:en
@@ -31,7 +31,106 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 7200
+      overlap_seconds: 3600
+  - name: ransomware_malware_campaigns
+    method: GET
+    path: /rss/search
+    params:
+      q: (ransomware OR malware OR botnet OR phishing campaign) when:3d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,
+        */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: vulnerability_exploits_patch
+    method: GET
+    path: /rss/search
+    params:
+      q: (zero-day OR vulnerability exploited OR critical CVE patch OR security advisory)
+        when:3d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,
+        */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: ai_security_threats
+    method: GET
+    path: /rss/search
+    params:
+      q: (AI security breach OR LLM jailbreak OR prompt injection attack OR model
+        supply chain) when:7d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,
+        */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: ot_ics_critical_infrastructure
+    method: GET
+    path: /rss/search
+    params:
+      q: (OT security OR ICS attack OR SCADA vulnerability OR critical infrastructure
+        cyberattack) when:7d
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,
+        */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.5

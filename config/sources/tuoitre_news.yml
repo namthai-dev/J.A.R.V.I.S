@@ -1,7 +1,7 @@
 id: tuoitre_news
 name: Tuoi Tre Vietnam News
 enabled: true
-schedule: 15 */12 * * *
+schedule: 15 6 * * *
 mode: api
 dedupe_fields:
 - url
@@ -236,6 +236,21 @@ api:
   - name: nhip_song_tre
     method: GET
     path: /rss/nhip-song-tre.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        author: author
+  - name: nhip_song_so
+    method: GET
+    path: /rss/nhip-song-so.rss
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*

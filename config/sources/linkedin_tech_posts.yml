@@ -15,8 +15,8 @@ api:
       ceid: US:en
       gl: US
       hl: en-US
-      q: site:linkedin.com/posts (smartphone OR iPhone OR Galaxy OR Pixel) (price
-        OR review OR launch) when:2d
+      q: site:linkedin.com/posts (smartphone OR iPhone OR Galaxy OR Pixel) (review
+        OR launch OR "hands-on" OR price) -jobs -hiring when:1d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -31,7 +31,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 21600
+      overlap_seconds: 3600
   - name: linkedin_laptop_wearable_reviews
     method: GET
     path: /rss/search
@@ -39,8 +39,8 @@ api:
       ceid: US:en
       gl: US
       hl: en-US
-      q: site:linkedin.com (MacBook OR laptop OR "mini PC" OR smartwatch OR "Apple
-        Watch") (review OR "hands-on" OR launched) when:2d
+      q: site:linkedin.com/posts (MacBook OR laptop OR "mini PC" OR smartwatch OR
+        "Apple Watch") (review OR "hands-on" OR launched OR price) -jobs -hiring when:1d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -55,7 +55,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 21600
+      overlap_seconds: 3600
   - name: linkedin_server_datacenter
     method: GET
     path: /rss/search
@@ -63,8 +63,8 @@ api:
       ceid: US:en
       gl: US
       hl: en-US
-      q: site:linkedin.com ("data center" OR "AI server" OR "GPU server") (announced
-        OR launched OR review OR "hands-on") when:2d
+      q: site:linkedin.com/posts ("data center" OR "AI server" OR "GPU server" OR
+        NVLink) (announced OR launched OR review OR deployment) -jobs -hiring when:1d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -79,7 +79,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 21600
+      overlap_seconds: 3600
   - name: linkedin_vietnam_tech_hiring
     method: GET
     path: /rss/search
@@ -87,8 +87,8 @@ api:
       ceid: US:en
       gl: US
       hl: en-US
-      q: site:linkedin.com (Vietnam OR Vietnamese) ("software engineer" OR "IT hiring"
-        OR recruitment OR "technology jobs" OR semiconductor) when:2d
+      q: site:linkedin.com/posts (Vietnam OR Vietnamese) ("software engineer" OR "IT
+        hiring" OR recruitment OR "tech jobs" OR semiconductor) when:1d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -103,7 +103,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 21600
+      overlap_seconds: 3600
   - name: linkedin_semiconductor_eda
     method: GET
     path: /rss/search
@@ -111,8 +111,8 @@ api:
       ceid: US:en
       gl: US
       hl: en-US
-      q: site:linkedin.com (semiconductor OR chip OR EDA OR foundry OR SoC) (announcement
-        OR launch OR hiring OR plant OR investment) when:2d
+      q: site:linkedin.com/posts (semiconductor OR chip OR EDA OR foundry OR SoC)
+        (announcement OR launch OR investment OR fab) -jobs when:1d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -127,7 +127,56 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 21600
+      overlap_seconds: 3600
+  - name: linkedin_ai_devtools
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: site:linkedin.com/posts ("AI coding" OR "developer tools" OR LLM OR agentic
+        OR "code assistant") (launch OR release OR open-source OR review) -jobs -hiring
+        when:1d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: linkedin_robotics_embodied_ai
+    method: GET
+    path: /rss/search
+    params:
+      ceid: US:en
+      gl: US
+      hl: en-US
+      q: site:linkedin.com/posts (robotics OR "embodied AI" OR humanoid OR "vision-language-action")
+        (launch OR demo OR breakthrough OR funding) -jobs -hiring when:3d
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5

@@ -1,7 +1,7 @@
 id: techradar_browser_search
 name: TechRadar Browser Search (Device Reviews, Launches & Deals)
 enabled: true
-schedule: 45 1 * * *
+schedule: 45 1 * * 1,4
 mode: auto
 dedupe_fields:
 - url
@@ -101,6 +101,36 @@ api:
   - name: tablets_tag_feed
     method: GET
     path: /feeds/tag/tablets
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: smart_home_tag_feed
+    method: GET
+    path: /feeds/tag/smart-home
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: audio_tag_feed
+    method: GET
+    path: /feeds/tag/audio
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*

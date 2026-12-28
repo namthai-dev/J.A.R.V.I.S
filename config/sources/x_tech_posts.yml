@@ -2,7 +2,7 @@ id: x_tech_posts
 name: X, MarkTechPost, PapersWithCode, YouTube, CNX Software & LinuxGizmos Tech/AI/Hardware
   Posts (Reviews, Releases & Prices)
 enabled: true
-schedule: 25 */12 * * *
+schedule: 25 6 * * *
 mode: api
 dedupe_fields:
 - guid

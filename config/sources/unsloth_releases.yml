@@ -1,21 +1,21 @@
 id: unsloth_releases
 name: Unsloth HF Model Releases — Fine-Tuning & Quantized Model Updates
 enabled: true
-schedule: 10 4,16 * * *
+schedule: 10 4 * * 1,4
 mode: api
 dedupe_fields:
 - id
 api:
   base_url: https://huggingface.co
   endpoints:
-  - name: unsloth_hf_models
+  - name: unsloth_hf_recently_modified
     method: GET
     path: /api/models
     params:
       author: unsloth
       sort: lastModified
       direction: -1
-      limit: 100
+      limit: 40
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -31,14 +31,14 @@ api:
         last_modified: $.lastModified
         created_at: $.createdAt
         tags: $.tags
-  - name: unsloth_hf_newest
+  - name: unsloth_hf_newest_created
     method: GET
     path: /api/models
     params:
       author: unsloth
       sort: createdAt
       direction: -1
-      limit: 100
+      limit: 40
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0 (personal data collector)

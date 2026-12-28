@@ -2,21 +2,21 @@ id: techcrunch_climate_news
 name: TechCrunch Climate, AI, Enterprise, Hardware, Fintech, Biotech, Commerce, Media,
   Venture & OpenAI News
 enabled: true
-schedule: 50 */12 * * *
+schedule: 5 7,19 * * *
 mode: api
 dedupe_fields:
 - url
 api:
   base_url: https://techcrunch.com
   endpoints:
-  - name: latest_posts
+  - name: techcrunch_latest_posts
     method: GET
     path: /wp-json/wp/v2/posts
     params:
       _fields: id,date,link,title,excerpt,guid
       order: desc
       orderby: date
-      per_page: 100
+      per_page: 100.0
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -37,47 +37,16 @@ api:
       stop_on_empty: true
     incremental:
       param: after
-      template: '{since_date}T00:00:00Z'
+      template: '{since_iso}'
       overlap_seconds: 3600
-  - name: search_smartphone_reviews
+  - name: techcrunch_search_ai
     method: GET
     path: /wp-json/wp/v2/posts
     params:
       _fields: id,date,link,title,excerpt,guid
       order: desc
       orderby: date
-      per_page: 20
-      search: smartphone review
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-    incremental:
-      param: after
-      template: '{since_date}T00:00:00Z'
-      overlap_seconds: 3600
-  - name: search_ai_fresh
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20
+      per_page: 20.0
       search: artificial intelligence
     headers:
       Accept: application/json
@@ -99,16 +68,16 @@ api:
       stop_on_empty: true
     incremental:
       param: after
-      template: '{since_date}T00:00:00Z'
+      template: '{since_iso}'
       overlap_seconds: 3600
-  - name: search_climate_fresh
+  - name: techcrunch_search_climate
     method: GET
     path: /wp-json/wp/v2/posts
     params:
       _fields: id,date,link,title,excerpt,guid
       order: desc
       orderby: date
-      per_page: 20
+      per_page: 20.0
       search: climate
     headers:
       Accept: application/json
@@ -130,47 +99,16 @@ api:
       stop_on_empty: true
     incremental:
       param: after
-      template: '{since_date}T00:00:00Z'
+      template: '{since_iso}'
       overlap_seconds: 3600
-  - name: search_enterprise_fresh
+  - name: techcrunch_search_hardware
     method: GET
     path: /wp-json/wp/v2/posts
     params:
       _fields: id,date,link,title,excerpt,guid
       order: desc
       orderby: date
-      per_page: 20
-      search: enterprise
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-    incremental:
-      param: after
-      template: '{since_date}T00:00:00Z'
-      overlap_seconds: 3600
-  - name: search_hardware_fresh
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20
+      per_page: 20.0
       search: hardware
     headers:
       Accept: application/json
@@ -192,109 +130,16 @@ api:
       stop_on_empty: true
     incremental:
       param: after
-      template: '{since_date}T00:00:00Z'
+      template: '{since_iso}'
       overlap_seconds: 3600
-  - name: search_openai_fresh
+  - name: techcrunch_search_security
     method: GET
     path: /wp-json/wp/v2/posts
     params:
       _fields: id,date,link,title,excerpt,guid
       order: desc
       orderby: date
-      per_page: 20
-      search: OpenAI
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-    incremental:
-      param: after
-      template: '{since_date}T00:00:00Z'
-      overlap_seconds: 3600
-  - name: search_startups_funding
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20
-      search: funding
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-    incremental:
-      param: after
-      template: '{since_date}T00:00:00Z'
-      overlap_seconds: 3600
-  - name: search_chips_semiconductors
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20
-      search: chip startup
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-    incremental:
-      param: after
-      template: '{since_date}T00:00:00Z'
-      overlap_seconds: 3600
-  - name: search_security_fresh
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20
+      per_page: 20.0
       search: cybersecurity
     headers:
       Accept: application/json
@@ -316,16 +161,16 @@ api:
       stop_on_empty: true
     incremental:
       param: after
-      template: '{since_date}T00:00:00Z'
+      template: '{since_iso}'
       overlap_seconds: 3600
-  - name: search_robotics_fresh
+  - name: techcrunch_search_robotics
     method: GET
     path: /wp-json/wp/v2/posts
     params:
       _fields: id,date,link,title,excerpt,guid
       order: desc
       orderby: date
-      per_page: 20
+      per_page: 20.0
       search: robotics
     headers:
       Accept: application/json
@@ -347,7 +192,162 @@ api:
       stop_on_empty: true
     incremental:
       param: after
-      template: '{since_date}T00:00:00Z'
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: techcrunch_search_enterprise
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      _fields: id,date,link,title,excerpt,guid
+      order: desc
+      orderby: date
+      per_page: 20.0
+      search: enterprise
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.guid.rendered
+        id: $.id
+        published_at: $.date
+        summary: $.excerpt.rendered
+        title: $.title.rendered
+        url: $.link
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: techcrunch_search_openai
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      _fields: id,date,link,title,excerpt,guid
+      order: desc
+      orderby: date
+      per_page: 20.0
+      search: OpenAI
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.guid.rendered
+        id: $.id
+        published_at: $.date
+        summary: $.excerpt.rendered
+        title: $.title.rendered
+        url: $.link
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: techcrunch_search_funding
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      _fields: id,date,link,title,excerpt,guid
+      order: desc
+      orderby: date
+      per_page: 20.0
+      search: funding
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.guid.rendered
+        id: $.id
+        published_at: $.date
+        summary: $.excerpt.rendered
+        title: $.title.rendered
+        url: $.link
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: techcrunch_search_chips
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      _fields: id,date,link,title,excerpt,guid
+      order: desc
+      orderby: date
+      per_page: 20.0
+      search: chip startup
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.guid.rendered
+        id: $.id
+        published_at: $.date
+        summary: $.excerpt.rendered
+        title: $.title.rendered
+        url: $.link
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: after
+      template: '{since_iso}'
+      overlap_seconds: 3600
+  - name: techcrunch_search_smartphone
+    method: GET
+    path: /wp-json/wp/v2/posts
+    params:
+      _fields: id,date,link,title,excerpt,guid
+      order: desc
+      orderby: date
+      per_page: 20.0
+      search: smartphone review
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: json
+      records_path: $
+      fields:
+        guid: $.guid.rendered
+        id: $.id
+        published_at: $.date
+        summary: $.excerpt.rendered
+        title: $.title.rendered
+        url: $.link
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: after
+      template: '{since_iso}'
       overlap_seconds: 3600
   timeout_seconds: 30.0
   max_retries: 4

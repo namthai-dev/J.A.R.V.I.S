@@ -1,7 +1,7 @@
 id: huggingface_blog_feed
 name: Hugging Face Blog — Open ML Models, Datasets & Tutorials
 enabled: true
-schedule: 12 2 * * *
+schedule: 12 2 * * 1
 mode: api
 dedupe_fields:
 - url

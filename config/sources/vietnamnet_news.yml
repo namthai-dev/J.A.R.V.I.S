@@ -1,7 +1,7 @@
 id: vietnamnet_news
 name: VietnamNet — Vietnam News, Business, Tech & Lifestyle
 enabled: true
-schedule: 10 */12 * * *
+schedule: 10 6 * * *
 mode: api
 dedupe_fields:
 - guid

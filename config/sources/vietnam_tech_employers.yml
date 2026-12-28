@@ -4,7 +4,7 @@ name: Vietnam Tech & Enterprise Employers (SAP, NAB, Bosch, Employment Hero, DXC
   VNG, VinAI, MoMo, Zalo, Microsoft, Google, AWS, Accenture, LG, Panasonic, DENSO,
   Nidec, CMC, VNPT, MISA, VinFast)
 enabled: true
-schedule: 37 */12 * * *
+schedule: 5 7 * * 1-5
 mode: api
 dedupe_fields:
 - guid
@@ -15,715 +15,329 @@ api:
     method: GET
     path: /rss/search
     params:
-      q: SAP Vietnam ERP
-      hl: en-US
-      gl: VN
       ceid: VN:en
+      gl: VN
+      hl: en
+      q: SAP Vietnam (ERP OR jobs OR hiring OR expansion OR partnership)
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
+      overlap_seconds: 3600
   - name: nab_vietnam
     method: GET
     path: /rss/search
     params:
-      q: '"NAB" Vietnam bank technology'
-      hl: en-US
-      gl: VN
       ceid: VN:en
+      gl: VN
+      hl: en
+      q: '"NAB" Vietnam (bank technology OR hiring OR engineering OR digital)'
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: bosch_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: Bosch Vietnam
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: bosch_global_software_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: '"Bosch Global Software Technologies" Vietnam'
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: employment_hero_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: '"Employment Hero" Vietnam'
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: dxc_technology_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: '"DXC Technology" Vietnam'
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: hcltech_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: HCLTech Vietnam
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: endava_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: Endava Vietnam
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: ntt_data_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: '"NTT DATA" Vietnam'
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: fujitsu_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: Fujitsu Vietnam
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: rakuten_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: Rakuten Vietnam
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: samsung_sds_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: Samsung SDS Vietnam
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: grab_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: Grab Vietnam engineering center
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: shopee_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: Shopee Vietnam technology
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
+      overlap_seconds: 3600
   - name: fpt_software
     method: GET
     path: /rss/search
     params:
-      q: FPT Software Vietnam
-      hl: en-US
-      gl: VN
       ceid: VN:en
+      gl: VN
+      hl: en
+      q: '"FPT Software" Vietnam (AI OR contract OR hiring OR expansion)'
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: vng
+      overlap_seconds: 3600
+  - name: vinai_vietnam
     method: GET
     path: /rss/search
     params:
-      q: VNG Vietnam
-      hl: en-US
-      gl: VN
       ceid: VN:en
+      gl: VN
+      hl: en
+      q: '"VinAI" Vietnam (AI research OR hiring OR product OR model)'
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: vinai
+      overlap_seconds: 3600
+  - name: grab_shopee_vietnam
     method: GET
     path: /rss/search
     params:
-      q: '"VinAI" Vietnam AI'
-      hl: en-US
-      gl: VN
       ceid: VN:en
+      gl: VN
+      hl: en
+      q: (Grab OR Shopee) Vietnam (technology OR engineering OR hiring OR layoffs)
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: momo
+      overlap_seconds: 3600
+  - name: vng_momo_zalo
     method: GET
     path: /rss/search
     params:
-      q: MoMo Vietnam fintech
-      hl: en-US
-      gl: VN
       ceid: VN:en
+      gl: VN
+      hl: en
+      q: (VNG OR MoMo OR Zalo) Vietnam (tech OR product OR hiring OR AI)
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: zalo
+      overlap_seconds: 3600
+  - name: dxctech_employmenthero
     method: GET
     path: /rss/search
     params:
-      q: Zalo Vietnam AI
-      hl: en-US
-      gl: VN
       ceid: VN:en
+      gl: VN
+      hl: en
+      q: (DXC OR "Employment Hero") Vietnam (technology OR hiring OR office OR expansion)
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: microsoft_vietnam
+      overlap_seconds: 3600
+  - name: samsung_microsoft_google_aws
     method: GET
     path: /rss/search
     params:
-      q: Microsoft Vietnam
-      hl: en-US
-      gl: VN
       ceid: VN:en
+      gl: VN
+      hl: en
+      q: ("Samsung SDS" OR Microsoft OR Google OR AWS) Vietnam (technology jobs OR
+        hiring OR investment)
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: google_vietnam
+      overlap_seconds: 3600
+  - name: accenture_cmc_vnpt
     method: GET
     path: /rss/search
     params:
-      q: Google Vietnam
-      hl: en-US
-      gl: VN
       ceid: VN:en
+      gl: VN
+      hl: en
+      q: (Accenture OR CMC OR VNPT OR MISA) Vietnam (technology OR hiring OR digital
+        transformation)
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: aws_vietnam
+      overlap_seconds: 3600
+  - name: bosch_denso_panasonic
     method: GET
     path: /rss/search
     params:
-      q: AWS Vietnam
-      hl: en-US
-      gl: VN
       ceid: VN:en
+      gl: VN
+      hl: en
+      q: (Bosch OR DENSO OR Panasonic OR LG OR Nidec) Vietnam (technology OR R&D OR
+        hiring OR factory)
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: accenture_vietnam
+      overlap_seconds: 3600
+  - name: rakuten_ntt_fujitsu
     method: GET
     path: /rss/search
     params:
-      q: Accenture Vietnam
-      hl: en-US
-      gl: VN
       ceid: VN:en
+      gl: VN
+      hl: en
+      q: (Rakuten OR "NTT DATA" OR Fujitsu OR HCLTech OR Endava) Vietnam (hiring OR
+        delivery center OR tech)
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: lg_vietnam
+      overlap_seconds: 3600
+  - name: vinfast_vietnam_tech
     method: GET
     path: /rss/search
     params:
-      q: LG Vietnam
-      hl: en-US
-      gl: VN
       ceid: VN:en
+      gl: VN
+      hl: en
+      q: '"VinFast" Vietnam (software OR engineering OR hiring OR technology)'
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: panasonic_vietnam
+      overlap_seconds: 3600
+  - name: vietnam_tech_hiring_trends
     method: GET
     path: /rss/search
     params:
-      q: Panasonic Vietnam
-      hl: en-US
-      gl: VN
       ceid: VN:en
+      gl: VN
+      hl: en
+      q: Vietnam (software engineers OR IT hiring OR tech layoffs OR salary) 2026
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: denso_vietnam
+      overlap_seconds: 3600
+  - name: vietnam_semiconductor_jobs
     method: GET
     path: /rss/search
     params:
-      q: DENSO Vietnam
-      hl: en-US
-      gl: VN
       ceid: VN:en
+      gl: VN
+      hl: en
+      q: Vietnam (semiconductor OR chip design OR packaging) (jobs OR factory OR investment
+        OR hiring)
     headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        title: title
-        url: link
+        guid: guid
         published_at: pubDate
         summary: description
-        guid: guid
+        title: title
+        url: link
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: nidec_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: Nidec Vietnam
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: cmc_vietnam
-    method: GET
-    path: /rss/search
-    params:
-      q: CMC Vietnam technology
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: vnpt
-    method: GET
-    path: /rss/search
-    params:
-      q: VNPT Vietnam
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: misa
-    method: GET
-    path: /rss/search
-    params:
-      q: MISA Vietnam
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
-  - name: vinfast
-    method: GET
-    path: /rss/search
-    params:
-      q: VinFast Vietnam
-      hl: en-US
-      gl: VN
-      ceid: VN:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 172800
+      overlap_seconds: 3600
   timeout_seconds: 30.0
   max_retries: 4
   rate_limit_per_second: 0.5

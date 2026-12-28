@@ -1,7 +1,7 @@
 id: tomshardware_browser_search
 name: Tom's Hardware Browser Search (PC Hardware, Mini PC, Laptop & Server Reviews)
 enabled: true
-schedule: 35 1 * * *
+schedule: 35 1 * * 1,4
 mode: api
 dedupe_fields:
 - url
@@ -86,6 +86,66 @@ api:
   - name: ssd_tag_feed
     method: GET
     path: /feeds/tag/ssd
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: laptops_tag_feed
+    method: GET
+    path: /feeds/tag/laptops
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: networking_tag_feed
+    method: GET
+    path: /feeds/tag/networking
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: monitors_tag_feed
+    method: GET
+    path: /feeds/tag/monitors
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: peripherals_tag_feed
+    method: GET
+    path: /feeds/tag/peripherals
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*

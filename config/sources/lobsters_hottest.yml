@@ -2,7 +2,7 @@ id: lobsters_hottest
 name: Lobsters Newest, Science, Debugging, Visualization & Privacy Stories (plus ML,
   AI, Security, Programming, Rust, Linux, Go and more)
 enabled: true
-schedule: 30 6 * * *
+schedule: 30 6 * * 1,4
 mode: api
 dedupe_fields:
 - story_id
@@ -29,59 +29,8 @@ api:
     pagination:
       param: page
       start_page: 1
-      max_pages: 8
+      max_pages: 2
       stop_on_empty: true
-  - name: hottest
-    method: GET
-    path: /hottest.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-  - name: front_page_2
-    method: GET
-    path: /page/2.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-  - name: front_page_3
-    method: GET
-    path: /page/3.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
   - name: tag_ai
     method: GET
     path: /t/ai.json
@@ -99,6 +48,11 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
   - name: tag_ml
     method: GET
     path: /t/ml.json
@@ -116,6 +70,11 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
   - name: tag_security
     method: GET
     path: /t/security.json
@@ -133,23 +92,11 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
-  - name: tag_programming
-    method: GET
-    path: /t/programming.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
   - name: tag_rust
     method: GET
     path: /t/rust.json
@@ -167,9 +114,14 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
-  - name: tag_linux
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tag_programming
     method: GET
-    path: /t/linux.json
+    path: /t/programming.json
     params: {}
     headers: {}
     extract:
@@ -184,329 +136,11 @@ api:
         tags: $.tags
         title: $.title
         url: $.url
-  - name: tag_privacy
-    method: GET
-    path: /t/privacy.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-  - name: tag_science
-    method: GET
-    path: /t/science.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-  - name: tag_debugging
-    method: GET
-    path: /t/debugging.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-  - name: tag_visualization
-    method: GET
-    path: /t/visualization.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-  - name: tag_networking
-    method: GET
-    path: /t/networking.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-  - name: tag_hardware
-    method: GET
-    path: /t/hardware.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-  - name: tag_databases
-    method: GET
-    path: /t/databases.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-  - name: tag_distributed
-    method: GET
-    path: /t/distributed.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-  - name: tag_compilers
-    method: GET
-    path: /t/compilers.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-  - name: tag_performance
-    method: GET
-    path: /t/performance.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-  - name: tag_devops
-    method: GET
-    path: /t/devops.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-  - name: tag_wasm
-    method: GET
-    path: /t/wasm.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-  - name: tag_web
-    method: GET
-    path: /t/web.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-  - name: tag_android
-    method: GET
-    path: /t/android.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-  - name: tag_math
-    method: GET
-    path: /t/math.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-  - name: tag_graphics
-    method: GET
-    path: /t/graphics.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-  - name: tag_cryptography
-    method: GET
-    path: /t/cryptography.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-  - name: tag_scaling
-    method: GET
-    path: /t/scaling.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-  - name: tag_video
-    method: GET
-    path: /t/video.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
   timeout_seconds: 20.0
   max_retries: 3
   rate_limit_per_second: 1.0

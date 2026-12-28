@@ -1,7 +1,7 @@
 id: go_blog_atom
 name: The Go Blog — Language, Tooling & Systems Programming Releases
 enabled: true
-schedule: 20 5 * * *
+schedule: 20 5 * * 1
 mode: api
 dedupe_fields:
 - guid

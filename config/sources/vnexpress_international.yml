@@ -4,6 +4,7 @@ enabled: true
 schedule: 25 6 * * *
 mode: api
 dedupe_fields:
+- guid
 - url
 api:
   base_url: https://e.vnexpress.net
@@ -101,6 +102,21 @@ api:
   - name: life
     method: GET
     path: /rss/life.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: perspectives
+    method: GET
+    path: /rss/perspectives.rss
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*

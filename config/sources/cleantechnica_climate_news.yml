@@ -1,532 +1,64 @@
 id: cleantechnica_climate_news
-name: CleanTechnica Climate & Clean Energy News
+name: CleanTechnica Climate & Clean Energy News (RSS)
 enabled: true
-schedule: 20 */12 * * *
+schedule: 5 7 * * *
 mode: api
 dedupe_fields:
-- url
+- guid
 api:
   base_url: https://cleantechnica.com
   endpoints:
   - name: latest_posts
     method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 100
+    path: /feed/
+    params: {}
     headers:
-      Accept: application/json
+      Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
-      format: json
-      records_path: $
+      format: rss
       fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_battery
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        category: category
+        author: creator
+  - name: electric_vehicles
     method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 50
-      search: battery
+    path: /category/electric-vehicles/feed/
+    params: {}
     headers:
-      Accept: application/json
+      Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
-      format: json
-      records_path: $
+      format: rss
       fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_solar
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        category: category
+        author: creator
+  - name: wind_energy
     method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 50
-      search: solar
+    path: /category/wind-energy/feed/
+    params: {}
     headers:
-      Accept: application/json
+      Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
-      format: json
-      records_path: $
+      format: rss
       fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_electric_vehicle
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 50
-      search: electric vehicle
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_data_center
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 30
-      search: data center
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_artificial_intelligence
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20
-      search: artificial intelligence
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_ev_charging
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20
-      search: EV charging
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_grid_storage
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20
-      search: grid storage
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_hydrogen
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20
-      search: hydrogen
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_heat_pump
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20
-      search: heat pump
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_nuclear
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20
-      search: nuclear
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_wind_energy
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20
-      search: wind energy
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_sodium_ion
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20
-      search: sodium ion
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_virtual_power_plant
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20
-      search: virtual power plant
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_geothermal
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20
-      search: geothermal
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_battery_recycling
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20
-      search: battery recycling
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_semiconductor
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 30
-      search: semiconductor
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_battery_storage
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 30
-      search: battery storage
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_offshore_wind
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 30
-      search: offshore wind
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: search_transmission
-    method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 30
-      search: transmission
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: json
-      records_path: $
-      fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  timeout_seconds: 45.0
-  max_retries: 3
-  rate_limit_per_second: 0.1
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        category: category
+        author: creator
+  timeout_seconds: 30.0
+  max_retries: 2
+  rate_limit_per_second: 0.4

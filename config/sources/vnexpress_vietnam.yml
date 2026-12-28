@@ -1,7 +1,7 @@
 id: vnexpress_vietnam
 name: VnExpress Vietnam News
 enabled: true
-schedule: 5 */12 * * *
+schedule: 5 6 * * *
 mode: api
 dedupe_fields:
 - url
