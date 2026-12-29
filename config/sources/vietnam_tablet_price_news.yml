@@ -2,7 +2,7 @@ id: vietnam_tablet_price_news
 name: Vietnam Tablet Price & News - iPad Air M4, iPad Pro M2, Xiaomi Pad 8 Pro, Galaxy
   Tab S11/S10+
 enabled: true
-schedule: 5 7,19 * * *
+schedule: 5 7 * * *
 mode: api
 dedupe_fields:
 - guid
@@ -155,6 +155,52 @@ api:
       gl: VN
       hl: vi
       q: '"tablet" OR "iPad" phụ kiện OR bút OR bàn phím Việt Nam'
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: ipad_pro_m4_m5_vi
+    method: GET
+    path: /rss/search
+    params:
+      ceid: VN:vi
+      gl: VN
+      hl: vi
+      q: '"iPad Pro M4" OR "iPad Pro M5" giá Việt Nam'
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: tablet_new_launches_vi
+    method: GET
+    path: /rss/search
+    params:
+      ceid: VN:vi
+      gl: VN
+      hl: vi
+      q: ("máy tính bảng" OR "tablet") ("ra mắt" OR "mở bán" OR "giá bán") when:7d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)

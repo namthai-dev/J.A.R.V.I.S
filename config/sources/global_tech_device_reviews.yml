@@ -2,7 +2,7 @@ id: global_tech_device_reviews
 name: Global Tech Device Reviews, Releases & Prices (Phone, Tablet, Watch, Laptop,
   Mini PC, Server)
 enabled: true
-schedule: 10 */12 * * *
+schedule: 10 8 * * *
 mode: api
 dedupe_fields:
 - guid
@@ -31,7 +31,77 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 21600
+      overlap_seconds: 3600
+  - name: laptop_review_launch_price
+    method: GET
+    path: /rss/search
+    params:
+      q: (laptop OR MacBook OR ThinkPad OR "Copilot+ PC") (review OR launch OR price)
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: mini_pc_review_launch_price
+    method: GET
+    path: /rss/search
+    params:
+      q: ("mini PC" OR Beelink OR Minisforum OR GMKtec) (review OR launch OR price)
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: smartwatch_wearable_review_price
+    method: GET
+    path: /rss/search
+    params:
+      q: (smartwatch OR "Apple Watch" OR "Galaxy Watch" OR "smart ring" OR "Oura Ring")
+        (review OR launch OR price)
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
   - name: tablet_review_launch_price
     method: GET
     path: /rss/search
@@ -54,13 +124,13 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 21600
-  - name: smartwatch_review_launch_price
+      overlap_seconds: 3600
+  - name: server_homelab_review_price
     method: GET
     path: /rss/search
     params:
-      q: (smartwatch OR "Apple Watch" OR "Galaxy Watch" OR Garmin) (review OR launch
-        OR price)
+      q: ("homelab server" OR "GPU server" OR "rack server" OR NAS) (review OR launch
+        OR price OR build)
       hl: en-US
       gl: US
       ceid: US:en
@@ -78,221 +148,8 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 21600
-  - name: laptop_review_launch_price
-    method: GET
-    path: /rss/search
-    params:
-      q: (laptop OR MacBook OR ThinkPad OR Chromebook) (review OR launch OR price)
-      hl: en-US
-      gl: US
-      ceid: US:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 21600
-  - name: mini_pc_review_launch_price
-    method: GET
-    path: /rss/search
-    params:
-      q: ("mini PC" OR "Mac mini" OR "mini computer") (review OR launch OR price)
-      hl: en-US
-      gl: US
-      ceid: US:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 21600
-  - name: server_hardware_review_price
-    method: GET
-    path: /rss/search
-    params:
-      q: ("server hardware" OR "rack server" OR "GPU server" OR "homelab server")
-        (review OR launch OR price)
-      hl: en-US
-      gl: US
-      ceid: US:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 21600
-  - name: vn_smartwatch_price_review
-    method: GET
-    path: /rss/search
-    params:
-      q: (smartwatch OR "Apple Watch" OR "Galaxy Watch" OR Garmin) (giá OR review
-        OR ra mắt)
-      hl: vi
-      gl: VN
-      ceid: VN:vi
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 21600
-  - name: vn_laptop_price_review
-    method: GET
-    path: /rss/search
-    params:
-      q: (laptop OR MacBook OR ThinkPad) (giá OR review OR ra mắt)
-      hl: vi
-      gl: VN
-      ceid: VN:vi
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 21600
-  - name: mini_pc_brands_review_launch_price
-    method: GET
-    path: /rss/search
-    params:
-      q: ("mini PC" OR Beelink OR Minisforum OR GMKtec OR Acemagic OR Aoostar) (review
-        OR launch OR price)
-      hl: en-US
-      gl: US
-      ceid: US:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 21600
-  - name: homelab_server_hardware_review
-    method: GET
-    path: /rss/search
-    params:
-      q: (homelab OR "home server" OR TrueNAS OR Proxmox OR "rack server") (review
-        OR launch OR price OR build)
-      hl: en-US
-      gl: US
-      ceid: US:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 21600
-  - name: foldable_phone_review_launch_price
-    method: GET
-    path: /rss/search
-    params:
-      q: (foldable phone OR "Galaxy Z Fold" OR "Pixel Fold" OR "OnePlus Open") (review
-        OR launch OR price)
-      hl: en-US
-      gl: US
-      ceid: US:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 21600
-  - name: headphones_earbuds_review_launch_price
-    method: GET
-    path: /rss/search
-    params:
-      q: (earbuds OR headphones OR AirPods OR "Galaxy Buds") (review OR launch OR
-        price)
-      hl: en-US
-      gl: US
-      ceid: US:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 21600
-  - name: gaming_handheld_review_launch_price
+      overlap_seconds: 3600
+  - name: gaming_handheld_review_price
     method: GET
     path: /rss/search
     params:
@@ -315,12 +172,13 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 21600
-  - name: drone_review_launch_price
+      overlap_seconds: 3600
+  - name: foldable_phone_review_price
     method: GET
     path: /rss/search
     params:
-      q: (DJI drone OR Autel drone OR Skydio) (review OR launch OR price)
+      q: ("foldable phone" OR "Galaxy Z Fold" OR "Galaxy Z Flip" OR "Pixel Fold")
+        (review OR launch OR price)
       hl: en-US
       gl: US
       ceid: US:en
@@ -338,132 +196,12 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 21600
-  - name: camera_review_launch_price
+      overlap_seconds: 3600
+  - name: ai_pc_npu_laptop_review_price
     method: GET
     path: /rss/search
     params:
-      q: (mirrorless camera OR "Sony Alpha" OR "Canon EOS" OR "Nikon Z") (review OR
-        launch OR price)
-      hl: en-US
-      gl: US
-      ceid: US:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 21600
-  - name: emerging_smartphone_brands_review_launch_price
-    method: GET
-    path: /rss/search
-    params:
-      q: ("Nothing Phone" OR Fairphone OR Tecno smartphone OR Infinix OR "Xiaomi 15"
-        OR OnePlus 15) (review OR launch OR price)
-      hl: en-US
-      gl: US
-      ceid: US:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 21600
-  - name: budget_smartwatch_brands_review_launch_price
-    method: GET
-    path: /rss/search
-    params:
-      q: (Amazfit OR Fitbit OR Coros OR "Xiaomi Watch" OR "Pixel Watch") (review OR
-        launch OR price)
-      hl: en-US
-      gl: US
-      ceid: US:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 21600
-  - name: vr_xr_headset_review_launch_price
-    method: GET
-    path: /rss/search
-    params:
-      q: ("VR headset" OR "Quest 3S" OR "Vision Pro" OR "XR headset") (review OR launch
-        OR price)
-      hl: en-US
-      gl: US
-      ceid: US:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 21600
-  - name: mini_pc_deals_price_drop
-    method: GET
-    path: /rss/search
-    params:
-      q: ("mini PC" OR NUC OR "small form factor PC" OR "SFF PC") (deal OR discount
-        OR "price drop" OR "best")
-      hl: en-US
-      gl: US
-      ceid: US:en
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        guid: guid
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 21600
-  - name: sbc_dev_board_review_launch_price
-    method: GET
-    path: /rss/search
-    params:
-      q: ("Raspberry Pi" OR "Orange Pi" OR "Banana Pi" OR Radxa OR Khadas) (review
+      q: ("AI PC" OR "Snapdragon X Elite laptop" OR "Intel Lunar Lake laptop") (review
         OR launch OR price)
       hl: en-US
       gl: US
@@ -482,13 +220,13 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 21600
-  - name: mini_pc_cpu_market_watch
+      overlap_seconds: 3600
+  - name: smart_glasses_ar_headset_review_price
     method: GET
     path: /rss/search
     params:
-      q: ("Ryzen AI" OR "Strix Halo" OR "Core Ultra" OR "Intel N150" OR "Ryzen 8000")
-        (mini PC OR NUC OR laptop)
+      q: ("smart glasses" OR "Ray-Ban Meta glasses" OR "AR headset" OR "Apple Vision
+        Pro") (review OR launch OR price)
       hl: en-US
       gl: US
       ceid: US:en
@@ -506,7 +244,54 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 21600
+      overlap_seconds: 3600
+  - name: drone_camera_review_price
+    method: GET
+    path: /rss/search
+    params:
+      q: (drone OR "DJI drone" OR "FPV drone") (review OR launch OR price)
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
+  - name: portable_monitor_review_price
+    method: GET
+    path: /rss/search
+    params:
+      q: ("portable monitor" OR "USB-C monitor" OR "travel monitor") (review OR launch
+        OR price)
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 3600
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5

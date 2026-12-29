@@ -1,7 +1,7 @@
 id: producthunt_releases
 name: Product Hunt — New Product & Tool Launches (Main + AI + DevTools)
 enabled: true
-schedule: 32 2,14 * * *
+schedule: 32 2 * * 1
 mode: api
 dedupe_fields:
 - id
@@ -48,6 +48,60 @@ api:
     path: /feed
     params:
       category: developer-tools
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,
+        */*
+    extract:
+      format: rss
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: published
+        updated_at: updated
+        summary: content
+  - name: producthunt_hardware_feed
+    method: GET
+    path: /feed
+    params:
+      category: hardware
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,
+        */*
+    extract:
+      format: rss
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: published
+        updated_at: updated
+        summary: content
+  - name: producthunt_productivity_feed
+    method: GET
+    path: /feed
+    params:
+      category: productivity
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,
+        */*
+    extract:
+      format: rss
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: published
+        updated_at: updated
+        summary: content
+  - name: producthunt_open_source_feed
+    method: GET
+    path: /feed
+    params:
+      category: open-source
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
       Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,

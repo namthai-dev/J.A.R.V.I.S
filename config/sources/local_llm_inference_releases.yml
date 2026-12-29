@@ -114,6 +114,21 @@ api:
         url: link
         published_at: updated
         summary: content
+  - name: mlx_lm_releases
+    method: GET
+    path: /ml-explore/mlx-lm/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
   - name: mlc_llm_releases
     method: GET
     path: /mlc-ai/mlc-llm/releases.atom
@@ -267,6 +282,171 @@ api:
   - name: openwebui_releases
     method: GET
     path: /open-webui/open-webui/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: jan_releases
+    method: GET
+    path: /janhq/jan/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: gpt4all_releases
+    method: GET
+    path: /nomic-ai/gpt4all/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: whispercpp_releases
+    method: GET
+    path: /ggml-org/whisper.cpp/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: ik_llama_cpp_releases
+    method: GET
+    path: /ikawrakow/ik_llama.cpp/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: bitnet_releases
+    method: GET
+    path: /microsoft/BitNet/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: ggml_releases
+    method: GET
+    path: /ggml-org/ggml/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: candle_releases
+    method: GET
+    path: /huggingface/candle/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: onnxruntime_genai_releases
+    method: GET
+    path: /microsoft/onnxruntime-genai/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: openvino_genai_releases
+    method: GET
+    path: /openvinotoolkit/openvino.genai/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: stable_diffusion_cpp_releases
+    method: GET
+    path: /leejet/stable-diffusion.cpp/releases.atom
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/atom+xml, application/xml, text/xml, */*
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+  - name: tabbyapi_releases
+    method: GET
+    path: /theroyallab/tabbyAPI/releases.atom
     params: {}
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)

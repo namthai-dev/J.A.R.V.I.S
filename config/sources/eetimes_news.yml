@@ -1,7 +1,7 @@
 id: eetimes_news
 name: EE Times — Semiconductors, EDA, Embedded & Design
 enabled: true
-schedule: 30 3,15 * * *
+schedule: 30 3 * * 1
 mode: api
 dedupe_fields:
 - guid
@@ -25,59 +25,11 @@ api:
         summary: description
         title: title
         url: link
-  - name: eetimes_news_feed_page2
-    method: GET
-    path: /feed/
-    params:
-      paged: 2
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        author: creator
-        category: category
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-  - name: eetimes_news_feed_page3
-    method: GET
-    path: /feed/
-    params:
-      paged: 3
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        author: creator
-        category: category
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-  - name: eetimes_ai_feed
-    method: GET
-    path: /category/ai/feed/
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        author: creator
-        category: category
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 5
+      stop_on_empty: true
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.4

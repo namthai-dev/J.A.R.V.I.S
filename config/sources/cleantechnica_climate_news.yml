@@ -1,14 +1,14 @@
 id: cleantechnica_climate_news
 name: CleanTechnica Climate & Clean Energy News (RSS)
 enabled: true
-schedule: 5 7 * * *
+schedule: 10 7 */2 * *
 mode: api
 dedupe_fields:
 - guid
 api:
   base_url: https://cleantechnica.com
   endpoints:
-  - name: latest_posts
+  - name: main_feed
     method: GET
     path: /feed/
     params: {}
@@ -25,9 +25,9 @@ api:
         summary: description
         category: category
         author: creator
-  - name: electric_vehicles
+  - name: energy_storage_feed
     method: GET
-    path: /category/electric-vehicles/feed/
+    path: /category/energy-storage/feed/
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
@@ -42,9 +42,26 @@ api:
         summary: description
         category: category
         author: creator
-  - name: wind_energy
+  - name: solar_energy_feed
     method: GET
-    path: /category/wind-energy/feed/
+    path: /category/solar-energy/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        category: category
+        author: creator
+  - name: electric_vehicles_feed
+    method: GET
+    path: /category/clean-transport-2/electric-vehicles/feed/
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*

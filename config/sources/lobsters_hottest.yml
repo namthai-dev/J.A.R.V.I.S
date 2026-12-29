@@ -31,97 +31,9 @@ api:
       start_page: 1
       max_pages: 2
       stop_on_empty: true
-  - name: tag_ai
+  - name: hottest
     method: GET
-    path: /t/ai.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-  - name: tag_ml
-    method: GET
-    path: /t/ml.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-  - name: tag_security
-    method: GET
-    path: /t/security.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-  - name: tag_rust
-    method: GET
-    path: /t/rust.json
-    params: {}
-    headers: {}
-    extract:
-      format: json
-      records_path: $
-      fields:
-        author: $.submitter_user
-        comments_url: $.comments_url
-        created_at: $.created_at
-        score: $.score
-        story_id: $.short_id
-        tags: $.tags
-        title: $.title
-        url: $.url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-  - name: tag_programming
-    method: GET
-    path: /t/programming.json
+    path: /hottest.json
     params: {}
     headers: {}
     extract:

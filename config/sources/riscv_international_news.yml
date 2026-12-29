@@ -8,7 +8,7 @@ dedupe_fields:
 api:
   base_url: https://riscv.org
   endpoints:
-  - name: riscv_all_posts_feed
+  - name: riscv_main_feed
     method: GET
     path: /feed/
     params: {}

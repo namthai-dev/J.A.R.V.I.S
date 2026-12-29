@@ -1,28 +1,13 @@
 id: tuoitre_news
 name: Tuoi Tre Vietnam News
 enabled: true
-schedule: 15 6 * * *
+schedule: 35 6 * * 2,5
 mode: api
 dedupe_fields:
 - url
 api:
   base_url: https://tuoitre.vn
   endpoints:
-  - name: xe
-    method: GET
-    path: /rss/xe.rss
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        author: author
   - name: thoi_su
     method: GET
     path: /rss/thoi-su.rss
@@ -38,9 +23,24 @@ api:
         published_at: pubDate
         summary: description
         author: author
-  - name: cong_nghe
+  - name: kinh_doanh
     method: GET
-    path: /rss/cong-nghe.rss
+    path: /rss/kinh-doanh.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        author: author
+  - name: nhip_song_so
+    method: GET
+    path: /rss/nhip-song-so.rss
     params: {}
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -68,39 +68,9 @@ api:
         published_at: pubDate
         summary: description
         author: author
-  - name: the_thao
+  - name: cong_nghe
     method: GET
-    path: /rss/the-thao.rss
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        author: author
-  - name: giai_tri
-    method: GET
-    path: /rss/giai-tri.rss
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        author: author
-  - name: phap_luat
-    method: GET
-    path: /rss/phap-luat.rss
+    path: /rss/cong-nghe.rss
     params: {}
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -143,36 +113,6 @@ api:
         published_at: pubDate
         summary: description
         author: author
-  - name: doi_song
-    method: GET
-    path: /rss/doi-song.rss
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        author: author
-  - name: van_hoa
-    method: GET
-    path: /rss/van-hoa.rss
-    params: {}
-    headers:
-      User-Agent: jarvis/0.1.0 (personal data collector)
-      Accept: application/rss+xml, application/xml, text/xml, */*
-    extract:
-      format: rss
-      fields:
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        author: author
   - name: du_lich
     method: GET
     path: /rss/du-lich.rss
@@ -203,9 +143,9 @@ api:
         published_at: pubDate
         summary: description
         author: author
-  - name: ban_doc
+  - name: xe
     method: GET
-    path: /rss/ban-doc.rss
+    path: /rss/xe.rss
     params: {}
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -218,9 +158,9 @@ api:
         published_at: pubDate
         summary: description
         author: author
-  - name: kinh_doanh
+  - name: thi_truong
     method: GET
-    path: /rss/kinh-doanh.rss
+    path: /rss/thi-truong.rss
     params: {}
     headers:
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -233,13 +173,13 @@ api:
         published_at: pubDate
         summary: description
         author: author
-  - name: nhip_song_tre
+  - name: nha_dat
     method: GET
-    path: /rss/nhip-song-tre.rss
+    path: /rss/nha-dat.rss
     params: {}
     headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
     extract:
       format: rss
       fields:
@@ -248,13 +188,28 @@ api:
         published_at: pubDate
         summary: description
         author: author
-  - name: nhip_song_so
+  - name: giai_tri
     method: GET
-    path: /rss/nhip-song-so.rss
+    path: /rss/giai-tri.rss
     params: {}
     headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        author: author
+  - name: phap_luat
+    method: GET
+    path: /rss/phap-luat.rss
+    params: {}
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/xml, text/xml, */*
     extract:
       format: rss
       fields:

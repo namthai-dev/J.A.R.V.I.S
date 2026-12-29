@@ -1,172 +1,28 @@
 id: theregister_news
-name: The Register — AI, Security, Systems, Hardware & Software News
+name: The Register — AI, Security, Systems, Hardware, Software & DevOps News
 enabled: true
 schedule: 5 7 * * *
 mode: api
 dedupe_fields:
 - guid
 api:
-  base_url: https://api.theregister.com
+  base_url: https://www.theregister.com
   endpoints:
-  - name: headlines_feed
+  - name: headlines_atom
     method: GET
-    path: /api/v1/article
-    params:
-      orderBy: published
-      site_id: 2
-      remapper: rss
-      content: node
+    path: /headlines.atom
+    params: {}
     headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
+      Accept: application/atom+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
-      format: rss
+      format: atom
       fields:
-        guid: guid
+        guid: id
         title: title
         url: link
-        published_at: pubDate
-        summary: description
-        category: category
-  - name: security_feed
-    method: GET
-    path: /api/v1/article
-    params:
-      orderBy: published
-      site_id: 2
-      remapper: rss
-      query: tag:security
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        category: category
-  - name: ai_ml_feed
-    method: GET
-    path: /api/v1/article
-    params:
-      orderBy: published
-      site_id: 2
-      remapper: rss
-      query: tag:ai-ml
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        category: category
-  - name: software_feed
-    method: GET
-    path: /api/v1/article
-    params:
-      orderBy: published
-      site_id: 2
-      remapper: rss
-      query: tag:software
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        category: category
-  - name: hardware_feed
-    method: GET
-    path: /api/v1/article
-    params:
-      orderBy: published
-      site_id: 2
-      remapper: rss
-      query: tag:hardware
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        category: category
-  - name: networks_feed
-    method: GET
-    path: /api/v1/article
-    params:
-      orderBy: published
-      site_id: 2
-      remapper: rss
-      query: tag:networks
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        category: category
-  - name: cloud_feed
-    method: GET
-    path: /api/v1/article
-    params:
-      orderBy: published
-      site_id: 2
-      remapper: rss
-      query: tag:cloud
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
-        category: category
-  - name: devops_feed
-    method: GET
-    path: /api/v1/article
-    params:
-      orderBy: published
-      site_id: 2
-      remapper: rss
-      query: tag:devops
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
+        published_at: updated
+        summary: summary
         category: category
   timeout_seconds: 30.0
   max_retries: 2

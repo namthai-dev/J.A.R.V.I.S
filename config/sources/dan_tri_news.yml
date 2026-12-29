@@ -1,31 +1,16 @@
 id: dan_tri_news
 name: Dân trí — Vietnam News, Business, Tech & Lifestyle
 enabled: true
-schedule: 25 6 * * *
+schedule: 55 6 */2 * *
 mode: api
 dedupe_fields:
 - guid
 api:
   base_url: https://dantri.com.vn
   endpoints:
-  - name: home
+  - name: bat_dong_san
     method: GET
-    path: /rss/home.rss
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-  - name: kinh_doanh
-    method: GET
-    path: /rss/kinh-doanh.rss
+    path: /rss/bat-dong-san.rss
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
@@ -53,24 +38,9 @@ api:
         summary: description
         title: title
         url: link
-  - name: doi_song
+  - name: kinh_doanh
     method: GET
-    path: /rss/doi-song.rss
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-  - name: giai_tri
-    method: GET
-    path: /rss/giai-tri.rss
+    path: /rss/kinh-doanh.rss
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
@@ -98,6 +68,36 @@ api:
         summary: description
         title: title
         url: link
+  - name: giao_duc
+    method: GET
+    path: /rss/giao-duc.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: doi_song
+    method: GET
+    path: /rss/doi-song.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
   - name: the_gioi
     method: GET
     path: /rss/the-gioi.rss
@@ -113,9 +113,24 @@ api:
         summary: description
         title: title
         url: link
-  - name: bat_dong_san
+  - name: khoa_hoc
     method: GET
-    path: /rss/bat-dong-san.rss
+    path: /rss/khoa-hoc.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: lao_dong_viec_lam
+    method: GET
+    path: /rss/lao-dong-viec-lam.rss
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
@@ -158,39 +173,9 @@ api:
         summary: description
         title: title
         url: link
-  - name: giao_duc
+  - name: the_thao
     method: GET
-    path: /rss/giao-duc.rss
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-  - name: khoa_hoc
-    method: GET
-    path: /rss/khoa-hoc.rss
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-  - name: lao_dong_viec_lam
-    method: GET
-    path: /rss/lao-dong-viec-lam.rss
+    path: /rss/the-thao.rss
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*

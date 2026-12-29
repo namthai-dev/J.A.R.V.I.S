@@ -491,6 +491,6 @@ api:
         title: title
         updated_at: updated
         url: id
-  timeout_seconds: 120.0
+  timeout_seconds: 300.0
   max_retries: 3
-  rate_limit_per_second: 0.33
+  rate_limit_per_second: 0.2

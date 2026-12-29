@@ -1,7 +1,7 @@
 id: vietnamnet_news
 name: VietnamNet — Vietnam News, Business, Tech & Lifestyle
 enabled: true
-schedule: 10 6 * * *
+schedule: 40 6 */2 * *
 mode: api
 dedupe_fields:
 - guid
@@ -116,6 +116,51 @@ api:
   - name: giai_tri
     method: GET
     path: /rss/giai-tri.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: giao_duc
+    method: GET
+    path: /rss/giao-duc.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: bat_dong_san
+    method: GET
+    path: /rss/bat-dong-san.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: thong_tin_truyen_thong
+    method: GET
+    path: /rss/thong-tin-truyen-thong.rss
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*

@@ -1,14 +1,14 @@
 id: eejournal_news
 name: EE Journal — EDA, FPGA, Verification & Electronics
 enabled: true
-schedule: 55 3,15 * * *
+schedule: 55 3 * * 1
 mode: api
 dedupe_fields:
 - guid
 api:
   base_url: https://www.eejournal.com
   endpoints:
-  - name: eejournal_news
+  - name: eejournal_main_feed
     method: GET
     path: /feed/
     params: {}
@@ -25,110 +25,11 @@ api:
         summary: description
         title: title
         url: link
-  - name: eejournal_news_page2
-    method: GET
-    path: /feed/
-    params:
-      paged: 2
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        author: creator
-        category: category
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-  - name: eejournal_news_page3
-    method: GET
-    path: /feed/
-    params:
-      paged: 3
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        author: creator
-        category: category
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-  - name: eejournal_fpga
-    method: GET
-    path: /category/fpga/feed/
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        author: creator
-        category: category
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-  - name: eejournal_eda
-    method: GET
-    path: /category/eda/feed/
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        author: creator
-        category: category
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-  - name: eejournal_embedded
-    method: GET
-    path: /category/embedded/feed/
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        author: creator
-        category: category
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-  - name: eejournal_semiconductor
-    method: GET
-    path: /category/semiconductor/feed/
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        author: creator
-        category: category
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 3
+      stop_on_empty: true
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.4

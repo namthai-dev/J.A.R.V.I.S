@@ -10,7 +10,7 @@ api:
   endpoints:
   - name: raspberrypi_official_news
     method: GET
-    path: https://www.raspberrypi.com/news/feed/
+    path: /news/feed/
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
@@ -28,21 +28,6 @@ api:
       start_page: 1
       max_pages: 3
       stop_on_empty: true
-  - name: raspberrypi_magpi_articles
-    method: GET
-    path: https://magazine.raspberrypi.com/feed/
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        title: title
-        url: link
-        published_at: pubDate
-        summary: description
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.4

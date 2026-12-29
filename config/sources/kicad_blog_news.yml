@@ -1,7 +1,7 @@
 id: kicad_blog_news
 name: KiCad Blog — Open-Source PCB Design & EDA Releases
 enabled: true
-schedule: 20 3 * * *
+schedule: 20 3 * * 1
 mode: api
 dedupe_fields:
 - guid

@@ -201,6 +201,38 @@ api:
         published_at: updated
         summary: content
         repo: id
+  - name: chipsalliance_chisel
+    method: GET
+    path: /chipsalliance/chisel/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
+  - name: steveicarus_iverilog
+    method: GET
+    path: /steveicarus/iverilog/releases.atom
+    params: {}
+    headers:
+      Accept: application/atom+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: atom
+      fields:
+        id: id
+        title: title
+        url: link
+        published_at: updated
+        summary: content
+        repo: id
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.5

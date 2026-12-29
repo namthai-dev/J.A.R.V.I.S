@@ -12,8 +12,10 @@ browser:
     'máy tính mini', 'iPad', 'máy tính bảng', 'laptop', 'smartphone', 'đồng hồ thông
     minh', 'giá iPhone', 'Samsung Galaxy', 'Xiaomi', 'điện thoại giá rẻ', 'iPad giá',
     'máy tính mini giá', 'đánh giá laptop', 'tablet giá rẻ', 'smartwatch giá', 'laptop
-    AI' and 'điện thoại gập'. Extract up to 10 relevant article records per query
-    with query, title, url and a short summary when visible. Skip items already seen.
+    AI', 'điện thoại gập', 'MacBook Air', 'laptop gaming', 'Galaxy Tab', 'Apple Watch',
+    'máy tính bảng Android', 'PC mini AI', 'phụ kiện công nghệ' and 'điện thoại cũ
+    giá'. Extract up to 10 relevant article records per query with query, title, url
+    and a short summary when visible. Skip items already seen.
   credentials_env: {}
   output_schema:
     type: array

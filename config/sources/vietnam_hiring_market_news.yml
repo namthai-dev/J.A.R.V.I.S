@@ -1,7 +1,7 @@
 id: vietnam_hiring_market_news
 name: Vietnam Hiring & Labor Market News (Tuyển dụng, Việc làm, Lương)
 enabled: true
-schedule: 55 6 * * *
+schedule: 55 6 */2 * *
 mode: api
 dedupe_fields:
 - guid
@@ -30,7 +30,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 1800
+      overlap_seconds: 3600
   - name: vietnam_recruitment_salary
     method: GET
     path: /rss/search
@@ -54,7 +54,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 1800
+      overlap_seconds: 3600
   - name: vietnam_tech_layoffs_restructuring
     method: GET
     path: /rss/search
@@ -78,7 +78,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 1800
+      overlap_seconds: 3600
   - name: vietnam_it_workforce_salary
     method: GET
     path: /rss/search
@@ -102,7 +102,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 1800
+      overlap_seconds: 3600
   - name: vietnam_semiconductor_jobs
     method: GET
     path: /rss/search
@@ -126,7 +126,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 1800
+      overlap_seconds: 3600
   - name: vietnam_fresh_grad_it
     method: GET
     path: /rss/search
@@ -150,7 +150,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 1800
+      overlap_seconds: 3600
   - name: vietnam_remote_outsourcing
     method: GET
     path: /rss/search
@@ -174,31 +174,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 1800
-  - name: vietnam_labor_policy
-    method: GET
-    path: /rss/search
-    params:
-      ceid: VN:vi
-      gl: VN
-      hl: vi
-      q: ("luật lao động" OR "bảo hiểm thất nghiệp" OR "lương tối thiểu" OR "thưởng
-        Tết") (chính sách OR đề xuất OR báo cáo) when:3d
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 1800
+      overlap_seconds: 3600
   - name: vietnam_ai_jobs_skills
     method: GET
     path: /rss/search
@@ -222,32 +198,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 1800
-  - name: vietnam_tech_talent_war
-    method: GET
-    path: /rss/search
-    params:
-      ceid: VN:vi
-      gl: VN
-      hl: vi
-      q: ("thu hút nhân tài" OR "giữ chân nhân sự" OR "nhảy việc" OR "nghỉ việc" OR
-        "đãi ngộ") (công nghệ OR IT OR "công ty") (báo cáo OR khảo sát OR xu hướng)
-        when:3d
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 1800
+      overlap_seconds: 3600
   - name: sea_tech_hiring_english
     method: GET
     path: /rss/search
@@ -272,55 +223,7 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 1800
-  - name: vietnam_labor_export_factory_workers
-    method: GET
-    path: /rss/search
-    params:
-      ceid: VN:vi
-      gl: VN
-      hl: vi
-      q: ("xuất khẩu lao động" OR "công nhân" OR "khu công nghiệp" OR "lao động nước
-        ngoài") (tuyển dụng OR "việc làm" OR lương OR "thiếu hụt") when:3d
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 1800
-  - name: vietnam_job_platforms_news
-    method: GET
-    path: /rss/search
-    params:
-      ceid: VN:vi
-      gl: VN
-      hl: vi
-      q: (VietnamWorks OR ITviec OR TopCV OR CareerViet OR Navigos OR "vieclam24h")
-        (tuyển dụng OR lương OR nhân sự OR "việc làm") when:2d
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 1800
+      overlap_seconds: 3600
   - name: vietnam_it_services_hiring_fdi
     method: GET
     path: /rss/search
@@ -346,16 +249,15 @@ api:
       param: q
       template: '{base} after:{since_date}'
       overlap_seconds: 3600
-  - name: vietnam_wages_salary_tables
+  - name: vietnam_data_center_jobs
     method: GET
     path: /rss/search
     params:
       ceid: VN:vi
       gl: VN
       hl: vi
-      q: ("bảng lương" OR "thang lương" OR "mức trợ cấp" OR "lương khởi điểm" OR "thu
-        nhập bình quân") (công chức OR "người lao động" OR "kỹ sư" OR IT OR "áp dụng")
-        when:3d
+      q: ("trung tâm dữ liệu" OR "data center" OR "điện toán đám mây") (tuyển dụng
+        OR nhân lực OR kỹ sư OR vận hành OR lương) when:3d
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -371,79 +273,6 @@ api:
       param: q
       template: '{base} after:{since_date}'
       overlap_seconds: 3600
-  - name: vietnam_fdi_electronics_hiring
-    method: GET
-    path: /rss/search
-    params:
-      ceid: VN:vi
-      gl: VN
-      hl: vi
-      q: (Foxconn OR Luxshare OR Goertek OR Jabil OR Amkor OR "Hana Micron" OR Apple
-        OR Samsung) (tuyển dụng OR "tuyển hàng loạt" OR "lao động" OR "kỹ sư" OR mở
-        rộng) when:3d
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 1800
-  - name: vietnam_hr_tech_future_of_work
-    method: GET
-    path: /rss/search
-    params:
-      ceid: VN:vi
-      gl: VN
-      hl: vi
-      q: ("HR tech" OR "quản trị nhân sự" OR "chuyển đổi số nhân sự" OR "nơi làm việc")
-        (AI OR công nghệ OR phần mềm) (xu hướng OR báo cáo OR khảo sát) when:2d
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 1800
-  - name: vietnam_it_salary_offers
-    method: GET
-    path: /rss/search
-    params:
-      ceid: VN:vi
-      gl: VN
-      hl: vi
-      q: ("lương IT" OR "lương lập trình viên" OR "tăng lương" OR "đãi ngộ IT") (triệu
-        đồng OR khảo sát OR công bố OR "bình quân") when:2d
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-    incremental:
-      param: q
-      template: '{base} after:{since_date}'
-      overlap_seconds: 1800
   timeout_seconds: 20.0
   max_retries: 2
   rate_limit_per_second: 0.5
