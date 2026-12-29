@@ -561,7 +561,7 @@ def generate_insight_sync(
     env: Mapping[str, str] | None = None,
     language: str = "en",
 ) -> dict[str, Any]:
-    """Synchronous wrapper for CLI and Streamlit callers."""
+    """Synchronous wrapper for CLI and scripting callers."""
     return asyncio.run(
         generate_insight(
             config_dir,

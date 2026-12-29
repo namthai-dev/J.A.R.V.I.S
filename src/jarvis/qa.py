@@ -521,7 +521,7 @@ def answer_question_sync(
     llm: LLMClient | None = None,
     env: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
-    """Synchronous wrapper for Streamlit callers."""
+    """Synchronous wrapper for CLI and scripting callers."""
     return asyncio.run(
         answer_question(
             config_dir,

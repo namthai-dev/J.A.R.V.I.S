@@ -7,8 +7,10 @@ DATA_DIR ?= data
 SOURCE ?= hn_frontpage
 LIMIT ?= 10
 PORT ?= 8501
+API_PORT ?= 8502
+WEB_DIR ?= web
 
-.PHONY: help install validate supervisor brain brain-once start up down web trigger status records search test lint typecheck check
+.PHONY: help install validate supervisor brain brain-once start up down web web-install web-build web-api web-snapshot trigger status records search test lint typecheck check
 
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -91,9 +93,39 @@ down: ## Stop background supervisor and brain
 		fi; \
 	done
 
-web: ## Launch the Streamlit web app on http://localhost:$(PORT)
+web-install: ## Install Next.js web dependencies
+	cd $(WEB_DIR) && npm install
+
+web-build: ## Build the Next.js web app for production
+	cd $(WEB_DIR) && npm run build
+
+web-api: ## Run the Python API server backing the web app
 	JARVIS_CONFIG_DIR=$(abspath $(CONFIG_DIR)) JARVIS_DATA_DIR=$(abspath $(DATA_DIR)) \
-		$(PYTHON) -m streamlit run src/jarvis/web/app.py --server.port $(PORT)
+		$(PYTHON) -m uvicorn jarvis.web.api:app --host 127.0.0.1 --port $(API_PORT)
+
+web-snapshot: ## Regenerate web/public/snapshot.json for Vercel/static read-only mode
+	JARVIS_CONFIG_DIR=$(abspath $(CONFIG_DIR)) JARVIS_DATA_DIR=$(abspath $(DATA_DIR)) \
+		$(PYTHON) -m jarvis.web.snapshot
+
+web: ## Launch the Next.js web app on http://localhost:$(PORT) (API on :$(API_PORT))
+	@test -x $(JARVIS) || { echo "Run 'make install' first."; exit 1; }
+	@test -d $(WEB_DIR)/node_modules || (cd $(WEB_DIR) && npm install)
+	@set -e; \
+	api=; web=; \
+	cleanup() { [ -n "$$api" ] && kill "$$api" 2>/dev/null || true; [ -n "$$web" ] && kill "$$web" 2>/dev/null || true; }; \
+	trap cleanup EXIT INT TERM; \
+	JARVIS_CONFIG_DIR=$(abspath $(CONFIG_DIR)) JARVIS_DATA_DIR=$(abspath $(DATA_DIR)) \
+		$(PYTHON) -m uvicorn jarvis.web.api:app --host 127.0.0.1 --port $(API_PORT) & api=$$!; \
+	i=0; while [ $$i -lt 100 ]; do curl -sf http://127.0.0.1:$(API_PORT)/api/health >/dev/null && break; i=$$((i+1)); sleep 0.1; done; \
+	NEXT_PUBLIC_API_PORT=$(API_PORT) \
+		sh -c "cd $(WEB_DIR) && npm run dev -- --port $(PORT) --hostname 127.0.0.1" & web=$$!; \
+	while kill -0 "$$api" 2>/dev/null && kill -0 "$$web" 2>/dev/null; do sleep 0.5; done; \
+	status=0; \
+	if ! kill -0 "$$web" 2>/dev/null; then wait "$$web" || status=$$?; \
+	elif ! kill -0 "$$api" 2>/dev/null; then wait "$$api" || status=$$?; fi; \
+	cleanup; \
+	wait 2>/dev/null || true; \
+	exit $$status
 
 trigger: ## Trigger a crawl: make trigger [SOURCE=hn_frontpage] [INSTANCE=n]
 	$(JARVIS) trigger $(SOURCE) $(if $(INSTANCE),--instance $(INSTANCE),) --config-dir $(CONFIG_DIR) --data-dir $(DATA_DIR)

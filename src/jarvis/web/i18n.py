@@ -1,4 +1,4 @@
-"""Translations for the Streamlit data observatory (English / Vietnamese)."""
+"""Translations for the J.A.R.V.I.S. web interface (English / Vietnamese)."""
 
 from __future__ import annotations
 
@@ -733,3 +733,20 @@ def translate(
         except (KeyError, IndexError, ValueError):
             return template
     return template
+
+
+TRANSLATIONS["en"].update(
+    {
+        "snapshot.readonly": "Read-only snapshot — the live J.A.R.V.I.S. backend is not connected.",
+        "snapshot.generated": "Snapshot generated {time}.",
+        "snapshot.live_required": "This action requires the live J.A.R.V.I.S. backend.",
+    }
+)
+
+TRANSLATIONS["vi"].update(
+    {
+        "snapshot.readonly": "Bản chụp chỉ đọc — chưa kết nối backend J.A.R.V.I.S. trực tiếp.",
+        "snapshot.generated": "Bản chụp được tạo lúc {time}.",
+        "snapshot.live_required": "Hành động này cần backend J.A.R.V.I.S. trực tiếp.",
+    }
+)

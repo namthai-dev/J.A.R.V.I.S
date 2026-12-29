@@ -20,3 +20,11 @@ config/.history/
 logs/
 *.db
 *.sqlite3
+
+# Next.js web app
+web/node_modules/
+web/.next/
+web/out/
+web/tsconfig.tsbuildinfo
+.vercel/
+web/.vercel/

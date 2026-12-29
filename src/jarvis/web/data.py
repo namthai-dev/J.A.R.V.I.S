@@ -1,4 +1,4 @@
-"""Read-only data access helpers for the J.A.R.V.I.S. Streamlit app."""
+"""Read-only data access helpers for the J.A.R.V.I.S. web app."""
 
 from __future__ import annotations
 

@@ -101,31 +101,29 @@ def _seed_app_env(tmp_path: Path) -> tuple[Path, Path]:
     return config_dir, data_dir
 
 
-def test_streamlit_app_switches_between_english_and_vietnamese(
-    tmp_path: Path, monkeypatch
-):
-    from streamlit.testing.v1 import AppTest
+def test_web_api_serves_translations_and_localized_insight(tmp_path: Path, monkeypatch):
+    from starlette.testclient import TestClient
+
+    from jarvis.web.api import app
 
     config_dir, data_dir = _seed_app_env(tmp_path)
     monkeypatch.setenv("JARVIS_CONFIG_DIR", str(config_dir))
     monkeypatch.setenv("JARVIS_DATA_DIR", str(data_dir))
-    app_path = Path(__file__).parents[1] / "src" / "jarvis" / "web" / "app.py"
+    client = TestClient(app)
 
-    at = AppTest.from_file(str(app_path), default_timeout=30)
-    at.run()
-    assert not at.exception
-    assert any("Daily insight" in block.value for block in at.markdown)
-    language_select = next(box for box in at.selectbox if box.key == "jv_lang")
-    assert language_select.label == "Language"
+    assert client.get("/api/health").json() == {"ok": True}
+    i18n_payload = client.get("/api/i18n").json()
+    assert i18n_payload["default"] == "en"
+    assert set(i18n_payload["languages"]) == {"en", "vi"}
+    assert i18n_payload["translations"]["vi"]["sidebar.refresh"] == "Làm mới dữ liệu"
 
-    language_select.set_value("vi").run()
-    assert not at.exception
-    assert any("Góc nhìn hằng ngày" in block.value for block in at.markdown)
-    assert any("Tiêu đề mẫu" in block.value for block in at.markdown)
-    language_select = next(box for box in at.selectbox if box.key == "jv_lang")
-    assert language_select.label == "Ngôn ngữ"
-    assert any("Làm mới dữ liệu" in button.label for button in at.button)
+    vi_insight = client.get("/api/insight", params={"language": "vi"}).json()
+    assert vi_insight["version"]["headline"] == "Tiêu đề mẫu"
+    assert vi_insight["needs_generation"] is False
 
-    at.radio(key="jv_view").set_value("Ask").run()
-    assert not at.exception
-    assert any("Hỏi dữ liệu đã thu thập" in block.value for block in at.markdown)
+    en_insight = client.get("/api/insight", params={"language": "en"}).json()
+    assert en_insight["version"]["headline"] == "Seeded headline"
+
+    source_yaml = client.get("/api/source-yaml/news").json()
+    assert "id: news" in source_yaml["yaml"]
+    assert client.get("/api/source-yaml/missing").status_code == 404
