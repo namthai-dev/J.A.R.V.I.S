@@ -1,6 +1,5 @@
 id: techcrunch_climate_news
-name: TechCrunch Climate, AI, Enterprise, Hardware, Fintech, Biotech, Commerce, Media,
-  Venture & OpenAI News
+name: TechCrunch — AI, Hardware, Startups, Security, Venture, Climate & Latest News
 enabled: true
 schedule: 5 7,19 * * *
 mode: api
@@ -16,7 +15,7 @@ api:
       _fields: id,date,link,title,excerpt,guid
       order: desc
       orderby: date
-      per_page: 100.0
+      per_page: 50
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0 (personal data collector)
@@ -39,316 +38,198 @@ api:
       param: after
       template: '{since_iso}'
       overlap_seconds: 3600
-  - name: techcrunch_search_ai
+  - name: techcrunch_ai_rss
     method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20.0
-      search: artificial intelligence
+    path: /category/artificial-intelligence/feed/
+    params: {}
     headers:
-      Accept: application/json
+      Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
-      format: json
-      records_path: $
+      format: rss
       fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: techcrunch_search_climate
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: techcrunch_hardware_rss
     method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20.0
-      search: climate
+    path: /category/hardware/feed/
+    params: {}
     headers:
-      Accept: application/json
+      Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
-      format: json
-      records_path: $
+      format: rss
       fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: techcrunch_search_hardware
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: techcrunch_startups_rss
     method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20.0
-      search: hardware
+    path: /category/startups/feed/
+    params: {}
     headers:
-      Accept: application/json
+      Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
-      format: json
-      records_path: $
+      format: rss
       fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: techcrunch_search_security
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: techcrunch_security_rss
     method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20.0
-      search: cybersecurity
+    path: /category/security/feed/
+    params: {}
     headers:
-      Accept: application/json
+      Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
-      format: json
-      records_path: $
+      format: rss
       fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: techcrunch_search_robotics
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: techcrunch_venture_rss
     method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20.0
-      search: robotics
+    path: /category/venture/feed/
+    params: {}
     headers:
-      Accept: application/json
+      Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
-      format: json
-      records_path: $
+      format: rss
       fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: techcrunch_search_enterprise
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: techcrunch_climate_rss
     method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20.0
-      search: enterprise
+    path: /category/climate/feed/
+    params: {}
     headers:
-      Accept: application/json
+      Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
-      format: json
-      records_path: $
+      format: rss
       fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: techcrunch_search_openai
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: techcrunch_apps_rss
     method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20.0
-      search: OpenAI
+    path: /category/apps/feed/
+    params: {}
     headers:
-      Accept: application/json
+      Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
-      format: json
-      records_path: $
+      format: rss
       fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: techcrunch_search_funding
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: techcrunch_transportation_rss
     method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20.0
-      search: funding
+    path: /category/transportation/feed/
+    params: {}
     headers:
-      Accept: application/json
+      Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
-      format: json
-      records_path: $
+      format: rss
       fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: techcrunch_search_chips
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: techcrunch_robotics_rss
     method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20.0
-      search: chip startup
+    path: /category/robotics/feed/
+    params: {}
     headers:
-      Accept: application/json
+      Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
-      format: json
-      records_path: $
+      format: rss
       fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: techcrunch_search_smartphone
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: techcrunch_enterprise_rss
     method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 20.0
-      search: smartphone review
+    path: /category/enterprise/feed/
+    params: {}
     headers:
-      Accept: application/json
+      Accept: application/rss+xml, application/xml, text/xml, */*
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
-      format: json
-      records_path: $
+      format: rss
       fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: techcrunch_government_policy_rss
+    method: GET
+    path: /category/government-policy/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: techcrunch_commerce_rss
+    method: GET
+    path: /category/commerce/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        category: category
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
   timeout_seconds: 30.0
   max_retries: 4
   rate_limit_per_second: 0.1

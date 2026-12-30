@@ -7,10 +7,20 @@ export function apiUrl(path: string): string {
   return `${window.location.protocol}//${window.location.hostname}:${configuredPort}${path}`;
 }
 
+function isLocalHostname(hostname: string): boolean {
+  if (["localhost", "127.0.0.1", "::1", "[::1]"].includes(hostname)) return true;
+  if (hostname.endsWith(".local")) return true;
+  return (
+    /^192\.168\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+    /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
+    /^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(hostname)
+  );
+}
+
 function liveApiAvailable(): boolean {
   if (configuredBase) return true;
   if (typeof window === "undefined") return false;
-  return ["localhost", "127.0.0.1", "::1", "[::1]"].includes(window.location.hostname);
+  return isLocalHostname(window.location.hostname);
 }
 
 interface SnapshotData {

@@ -1,8 +1,9 @@
 id: gitlab_new_projects
 name: GitLab New Projects (ML, Security, LLM, Rust, Robotics, FPGA, Embedded, RISC-V,
-  STM32, Zephyr, Arduino, RPi - newest first within incremental window)
+  STM32, Zephyr, Arduino, RPi, ESP32, MicroPython, KiCad, Cortex-M, Open Hardware
+  - newest first within incremental window)
 enabled: true
-schedule: 20 0 * * *
+schedule: 20 0 * * 1,4
 mode: api
 dedupe_fields:
 - project_id
@@ -289,76 +290,6 @@ api:
       param: created_after
       template: '{since_iso}'
       overlap_seconds: 0
-  - name: zephyr_topic_projects
-    method: GET
-    path: /projects
-    params:
-      order_by: created_at
-      per_page: 20
-      simple: true
-      sort: desc
-      topic: zephyr
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0
-    extract:
-      format: json
-      records_path: $
-      fields:
-        created_at: $.created_at
-        description: $.description
-        forks: $.forks_count
-        last_activity_at: $.last_activity_at
-        name: $.name_with_namespace
-        path_with_namespace: $.path_with_namespace
-        project_id: $.id
-        stars: $.star_count
-        topics: $.topics
-        web_url: $.web_url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-    incremental:
-      param: created_after
-      template: '{since_iso}'
-      overlap_seconds: 0
-  - name: open_hardware_topic_projects
-    method: GET
-    path: /projects
-    params:
-      order_by: created_at
-      per_page: 20
-      simple: true
-      sort: desc
-      topic: open-hardware
-    headers:
-      Accept: application/json
-      User-Agent: jarvis/0.1.0
-    extract:
-      format: json
-      records_path: $
-      fields:
-        created_at: $.created_at
-        description: $.description
-        forks: $.forks_count
-        last_activity_at: $.last_activity_at
-        name: $.name_with_namespace
-        path_with_namespace: $.path_with_namespace
-        project_id: $.id
-        stars: $.star_count
-        topics: $.topics
-        web_url: $.web_url
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-    incremental:
-      param: created_after
-      template: '{since_iso}'
-      overlap_seconds: 0
   - name: stm32_topic_projects
     method: GET
     path: /projects
@@ -368,6 +299,41 @@ api:
       simple: true
       sort: desc
       topic: stm32
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        created_at: $.created_at
+        description: $.description
+        forks: $.forks_count
+        last_activity_at: $.last_activity_at
+        name: $.name_with_namespace
+        path_with_namespace: $.path_with_namespace
+        project_id: $.id
+        stars: $.star_count
+        topics: $.topics
+        web_url: $.web_url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: created_after
+      template: '{since_iso}'
+      overlap_seconds: 0
+  - name: zephyr_topic_projects
+    method: GET
+    path: /projects
+    params:
+      order_by: created_at
+      per_page: 20
+      simple: true
+      sort: desc
+      topic: zephyr
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -429,6 +395,111 @@ api:
       param: created_after
       template: '{since_iso}'
       overlap_seconds: 0
+  - name: esp32_topic_projects
+    method: GET
+    path: /projects
+    params:
+      order_by: created_at
+      per_page: 20
+      simple: true
+      sort: desc
+      topic: esp32
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        created_at: $.created_at
+        description: $.description
+        forks: $.forks_count
+        last_activity_at: $.last_activity_at
+        name: $.name_with_namespace
+        path_with_namespace: $.path_with_namespace
+        project_id: $.id
+        stars: $.star_count
+        topics: $.topics
+        web_url: $.web_url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: created_after
+      template: '{since_iso}'
+      overlap_seconds: 0
+  - name: micropython_topic_projects
+    method: GET
+    path: /projects
+    params:
+      order_by: created_at
+      per_page: 20
+      simple: true
+      sort: desc
+      topic: micropython
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        created_at: $.created_at
+        description: $.description
+        forks: $.forks_count
+        last_activity_at: $.last_activity_at
+        name: $.name_with_namespace
+        path_with_namespace: $.path_with_namespace
+        project_id: $.id
+        stars: $.star_count
+        topics: $.topics
+        web_url: $.web_url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: created_after
+      template: '{since_iso}'
+      overlap_seconds: 0
+  - name: cortex_m_topic_projects
+    method: GET
+    path: /projects
+    params:
+      order_by: created_at
+      per_page: 20
+      simple: true
+      sort: desc
+      topic: cortex-m
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        created_at: $.created_at
+        description: $.description
+        forks: $.forks_count
+        last_activity_at: $.last_activity_at
+        name: $.name_with_namespace
+        path_with_namespace: $.path_with_namespace
+        project_id: $.id
+        stars: $.star_count
+        topics: $.topics
+        web_url: $.web_url
+    pagination:
+      param: page
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: created_after
+      template: '{since_iso}'
+      overlap_seconds: 0
   - name: raspberry_pi_topic_projects
     method: GET
     path: /projects
@@ -464,6 +535,6 @@ api:
       param: created_after
       template: '{since_iso}'
       overlap_seconds: 0
-  timeout_seconds: 30.0
-  max_retries: 2
-  rate_limit_per_second: 0.5
+  timeout_seconds: 60.0
+  max_retries: 3
+  rate_limit_per_second: 2.0

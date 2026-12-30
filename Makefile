@@ -8,6 +8,7 @@ SOURCE ?= hn_frontpage
 LIMIT ?= 10
 PORT ?= 8501
 API_PORT ?= 8502
+WEB_HOST ?= 0.0.0.0
 WEB_DIR ?= web
 
 .PHONY: help install validate supervisor brain brain-once start up down web web-install web-build web-api web-snapshot trigger status records search test lint typecheck check
@@ -101,7 +102,7 @@ web-build: ## Build the Next.js web app for production
 
 web-api: ## Run the Python API server backing the web app
 	JARVIS_CONFIG_DIR=$(abspath $(CONFIG_DIR)) JARVIS_DATA_DIR=$(abspath $(DATA_DIR)) \
-		$(PYTHON) -m uvicorn jarvis.web.api:app --host 127.0.0.1 --port $(API_PORT)
+		$(PYTHON) -m uvicorn jarvis.web.api:app --host $(WEB_HOST) --port $(API_PORT)
 
 web-snapshot: ## Regenerate web/public/snapshot.json for Vercel/static read-only mode
 	JARVIS_CONFIG_DIR=$(abspath $(CONFIG_DIR)) JARVIS_DATA_DIR=$(abspath $(DATA_DIR)) \
@@ -115,10 +116,10 @@ web: ## Launch the Next.js web app on http://localhost:$(PORT) (API on :$(API_PO
 	cleanup() { [ -n "$$api" ] && kill "$$api" 2>/dev/null || true; [ -n "$$web" ] && kill "$$web" 2>/dev/null || true; }; \
 	trap cleanup EXIT INT TERM; \
 	JARVIS_CONFIG_DIR=$(abspath $(CONFIG_DIR)) JARVIS_DATA_DIR=$(abspath $(DATA_DIR)) \
-		$(PYTHON) -m uvicorn jarvis.web.api:app --host 127.0.0.1 --port $(API_PORT) & api=$$!; \
+		$(PYTHON) -m uvicorn jarvis.web.api:app --host $(WEB_HOST) --port $(API_PORT) & api=$$!; \
 	i=0; while [ $$i -lt 100 ]; do curl -sf http://127.0.0.1:$(API_PORT)/api/health >/dev/null && break; i=$$((i+1)); sleep 0.1; done; \
 	NEXT_PUBLIC_API_PORT=$(API_PORT) \
-		sh -c "cd $(WEB_DIR) && npm run dev -- --port $(PORT) --hostname 127.0.0.1" & web=$$!; \
+		sh -c "cd $(WEB_DIR) && npm run dev -- --port $(PORT) --hostname $(WEB_HOST)" & web=$$!; \
 	while kill -0 "$$api" 2>/dev/null && kill -0 "$$web" 2>/dev/null; do sleep 0.5; done; \
 	status=0; \
 	if ! kill -0 "$$web" 2>/dev/null; then wait "$$web" || status=$$?; \

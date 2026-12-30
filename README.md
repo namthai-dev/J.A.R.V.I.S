@@ -396,7 +396,7 @@ mypy src
 
 ## Web app
 
-`make web` launches the Next.js observatory at http://localhost:8501 (override with `PORT=...`) together with a small Python JSON API on `http://127.0.0.1:8502` (override with `API_PORT=...`). Run `make web-install` once to install the Next.js dependencies, or `make web-build` to build a production bundle.
+`make web` launches the Next.js observatory at http://localhost:8501 (override with `PORT=...`) together with a small Python JSON API on port `8502` (override with `API_PORT=...`). Both bind `0.0.0.0` by default so the app is also reachable from other devices on the same LAN at `http://<your-lan-ip>:8501` (override with `WEB_HOST=127.0.0.1` to keep it local-only). Run `make web-install` once to install the Next.js dependencies, or `make web-build` to build a production bundle.
 
 The Next.js app lives in `web/` (App Router + TypeScript, no Streamlit). It calls the Python API (`src/jarvis/web/api.py`, Starlette + uvicorn, CORS-enabled) directly, which reuses the existing JARVIS data, insight, investigation, and Q&A modules. Views: Overview (daily AI insight with on-demand regeneration, sources, latest crawls, brain pulse), Chat (investigate and add new sources), Ask data (grounded Q&A over crawled records with a trigger to crawl more when evidence is thin), Records (search, export CSV/JSON), Crawls (run logs + raw captures), Brain (cycle audit trail), and Sources (YAML, processes, settings, logs). Daily insights are cached under `data/insights/`.
 
