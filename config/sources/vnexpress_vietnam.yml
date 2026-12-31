@@ -1,10 +1,11 @@
 id: vnexpress_vietnam
 name: VnExpress Vietnam News
 enabled: true
-schedule: 5 6 * * *
+schedule: 5 6 */5 * *
 mode: api
 dedupe_fields:
 - url
+- guid
 api:
   base_url: https://vnexpress.net
   endpoints:
@@ -251,6 +252,66 @@ api:
   - name: startup
     method: GET
     path: /rss/startup.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: du_lich
+    method: GET
+    path: /rss/du-lich.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: y_kien
+    method: GET
+    path: /rss/y-kien.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: tam_su
+    method: GET
+    path: /rss/tam-su.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: cuoi
+    method: GET
+    path: /rss/cuoi.rss
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*

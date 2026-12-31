@@ -1,18 +1,19 @@
 id: cybersecurity_news
 name: Cybersecurity News — Breaches, Exploits & Policy
 enabled: true
-schedule: 22 12 * * *
+schedule: 22 6,14,22 * * *
 mode: api
 dedupe_fields:
 - url
 api:
   base_url: https://news.google.com
   endpoints:
-  - name: cloud_and_identity_attacks
+  - name: critical_vulns_exploits
     method: GET
     path: /rss/search
     params:
-      q: (cloud breach OR identity attack OR supply chain attack OR infostealer) when:3d
+      q: (zero-day exploited OR critical CVE patch OR emergency security patch OR
+        KEV exploited)
       hl: en-US
       gl: US
       ceid: US:en
@@ -31,12 +32,12 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 3600
+      overlap_seconds: 0
   - name: ransomware_malware_campaigns
     method: GET
     path: /rss/search
     params:
-      q: (ransomware OR malware OR botnet OR phishing campaign) when:3d
+      q: (ransomware attack OR malware campaign OR botnet OR infostealer campaign)
       hl: en-US
       gl: US
       ceid: US:en
@@ -55,13 +56,12 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 3600
-  - name: vulnerability_exploits_patch
+      overlap_seconds: 0
+  - name: cloud_identity_supply_chain
     method: GET
     path: /rss/search
     params:
-      q: (zero-day OR vulnerability exploited OR critical CVE patch OR security advisory)
-        when:3d
+      q: (cloud breach OR identity attack OR SaaS compromise OR supply chain attack)
       hl: en-US
       gl: US
       ceid: US:en
@@ -80,13 +80,13 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 3600
-  - name: ai_security_threats
+      overlap_seconds: 0
+  - name: data_breach_disclosures
     method: GET
     path: /rss/search
     params:
-      q: (AI security breach OR LLM jailbreak OR prompt injection attack OR model
-        supply chain) when:7d
+      q: (data breach disclosed OR customer data leaked OR stolen credentials exposed
+        OR extortion leak site)
       hl: en-US
       gl: US
       ceid: US:en
@@ -105,13 +105,13 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 3600
-  - name: ot_ics_critical_infrastructure
+      overlap_seconds: 0
+  - name: ai_mobile_supply_chain_security
     method: GET
     path: /rss/search
     params:
-      q: (OT security OR ICS attack OR SCADA vulnerability OR critical infrastructure
-        cyberattack) when:7d
+      q: (AI security incident OR prompt injection attack OR npm malware OR PyPI malware
+        OR Android zero-day OR Chrome zero-day exploited)
       hl: en-US
       gl: US
       ceid: US:en
@@ -130,7 +130,81 @@ api:
     incremental:
       param: q
       template: '{base} after:{since_date}'
-      overlap_seconds: 3600
+      overlap_seconds: 0
+  - name: ics_ot_and_critical_infra
+    method: GET
+    path: /rss/search
+    params:
+      q: (ICS security advisory OR OT ransomware OR critical infrastructure cyberattack
+        OR SCADA vulnerability)
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,
+        */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 0
+  - name: phishing_identity_fraud
+    method: GET
+    path: /rss/search
+    params:
+      q: (phishing campaign OR credential stuffing OR MFA bypass attack OR business
+        email compromise)
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,
+        */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 0
+  - name: cisa_kev_advisories
+    method: GET
+    path: /rss/search
+    params:
+      q: (CISA KEV added OR CISA emergency directive OR CISA cybersecurity advisory)
+      hl: en-US
+      gl: US
+      ceid: US:en
+    headers:
+      User-Agent: jarvis/0.1.0 (personal data collector)
+      Accept: application/rss+xml, application/atom+xml, application/xml, text/xml,
+        */*
+    extract:
+      format: rss
+      fields:
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+        guid: guid
+    incremental:
+      param: q
+      template: '{base} after:{since_date}'
+      overlap_seconds: 0
   timeout_seconds: 30.0
   max_retries: 2
   rate_limit_per_second: 0.5

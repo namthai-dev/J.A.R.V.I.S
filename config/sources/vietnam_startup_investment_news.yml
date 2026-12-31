@@ -1,7 +1,7 @@
 id: vietnam_startup_investment_news
 name: Vietnam Startup Funding & Tech Investment News (Gọi vốn, Đầu tư công nghệ)
 enabled: true
-schedule: 38 4 * * *
+schedule: 38 4 */3 * *
 mode: api
 dedupe_fields:
 - guid

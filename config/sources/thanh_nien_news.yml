@@ -1,7 +1,7 @@
 id: thanh_nien_news
 name: Thanh Nien Vietnam News
 enabled: true
-schedule: 35 5 * * *
+schedule: 35 5 */5 * *
 mode: api
 dedupe_fields:
 - url
@@ -207,6 +207,20 @@ api:
   - name: du_lich
     method: GET
     path: /rss/du-lich.rss
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+  - name: tieu_dung_thong_minh
+    method: GET
+    path: /rss/tieu-dung-thong-minh.rss
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*

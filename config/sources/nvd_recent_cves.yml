@@ -1,7 +1,7 @@
 id: nvd_recent_cves
 name: NVD Recent CVEs
 enabled: true
-schedule: 55 */12 * * *
+schedule: 55 6 * * *
 mode: api
 dedupe_fields:
 - cve_id
@@ -12,9 +12,7 @@ api:
     method: GET
     path: /rest/json/cves/2.0
     params:
-      resultsPerPage: 500
-      lastModStartDate: '2026-12-01T00:00:00.000Z'
-      lastModEndDate: '2027-02-15T00:00:00.000Z'
+      resultsPerPage: 200
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
@@ -36,8 +34,36 @@ api:
       stop_on_empty: true
     incremental:
       param: lastModStartDate
-      template: '{since_date}T00:00:00.000Z'
-      overlap_seconds: 900
+      template: '{since_iso}'
+      overlap_seconds: 0
+  - name: newly_published_cves
+    method: GET
+    path: /rest/json/cves/2.0
+    params:
+      resultsPerPage: 200
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $.vulnerabilities
+      fields:
+        cve_id: $.cve.id
+        description: $.cve.descriptions[0].value
+        last_modified: $.cve.lastModified
+        published: $.cve.published
+        published_at: $.cve.published
+        source: $.cve.sourceIdentifier
+        status: $.cve.vulnStatus
+    pagination:
+      param: startIndex
+      start_page: 0
+      max_pages: 1
+      stop_on_empty: true
+    incremental:
+      param: pubStartDate
+      template: '{since_iso}'
+      overlap_seconds: 0
   timeout_seconds: 120.0
   max_retries: 5
   rate_limit_per_second: 0.1

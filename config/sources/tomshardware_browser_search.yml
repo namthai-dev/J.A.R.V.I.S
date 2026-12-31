@@ -38,6 +38,21 @@ api:
         url: link
         published_at: pubDate
         summary: description
+  - name: handheld_gaming_tag_feed
+    method: GET
+    path: /feeds/tag/handheld-gaming
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
   - name: raspberry_pi_tag_feed
     method: GET
     path: /feeds/tag/raspberry-pi
@@ -101,6 +116,51 @@ api:
   - name: laptops_tag_feed
     method: GET
     path: /feeds/tag/laptops
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: tablets_tag_feed
+    method: GET
+    path: /feeds/tag/tablets
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: wearables_tag_feed
+    method: GET
+    path: /feeds/tag/wearables
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: smart_home_tag_feed
+    method: GET
+    path: /feeds/tag/smart-home
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*

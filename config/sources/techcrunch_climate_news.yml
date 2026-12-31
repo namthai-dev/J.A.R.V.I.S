@@ -1,235 +1,254 @@
 id: techcrunch_climate_news
 name: TechCrunch — AI, Hardware, Startups, Security, Venture, Climate & Latest News
+  (Category RSS Feeds)
 enabled: true
-schedule: 5 7,19 * * *
+schedule: 5 7 * * *
 mode: api
 dedupe_fields:
 - url
 api:
   base_url: https://techcrunch.com
   endpoints:
-  - name: techcrunch_latest_posts
+  - name: latest_news
     method: GET
-    path: /wp-json/wp/v2/posts
-    params:
-      _fields: id,date,link,title,excerpt,guid
-      order: desc
-      orderby: date
-      per_page: 50
+    path: /feed/
+    params: {}
     headers:
-      Accept: application/json
+      Accept: application/rss+xml, application/xml;text/xml;q=0.9,*/*;q=0.8
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
-      format: json
-      records_path: $
+      format: rss
       fields:
-        guid: $.guid.rendered
-        id: $.id
-        published_at: $.date
-        summary: $.excerpt.rendered
-        title: $.title.rendered
-        url: $.link
-    pagination:
-      param: page
-      start_page: 1
-      max_pages: 1
-      stop_on_empty: true
-    incremental:
-      param: after
-      template: '{since_iso}'
-      overlap_seconds: 3600
-  - name: techcrunch_ai_rss
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: ai_news
     method: GET
     path: /category/artificial-intelligence/feed/
     params: {}
     headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
+      Accept: application/rss+xml, application/xml;text/xml;q=0.9,*/*;q=0.8
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        category: category
         guid: guid
-        published_at: pubDate
-        summary: description
         title: title
         url: link
-  - name: techcrunch_hardware_rss
-    method: GET
-    path: /category/hardware/feed/
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        category: category
-        guid: guid
         published_at: pubDate
         summary: description
-        title: title
-        url: link
-  - name: techcrunch_startups_rss
+  - name: startups_news
     method: GET
     path: /category/startups/feed/
     params: {}
     headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
+      Accept: application/rss+xml, application/xml;text/xml;q=0.9,*/*;q=0.8
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        category: category
         guid: guid
-        published_at: pubDate
-        summary: description
         title: title
         url: link
-  - name: techcrunch_security_rss
+        published_at: pubDate
+        summary: description
+  - name: security_news
     method: GET
     path: /category/security/feed/
     params: {}
     headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
+      Accept: application/rss+xml, application/xml;text/xml;q=0.9,*/*;q=0.8
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        category: category
         guid: guid
-        published_at: pubDate
-        summary: description
         title: title
         url: link
-  - name: techcrunch_venture_rss
+        published_at: pubDate
+        summary: description
+  - name: venture_news
     method: GET
     path: /category/venture/feed/
     params: {}
     headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
+      Accept: application/rss+xml, application/xml;text/xml;q=0.9,*/*;q=0.8
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        category: category
         guid: guid
-        published_at: pubDate
-        summary: description
         title: title
         url: link
-  - name: techcrunch_climate_rss
+        published_at: pubDate
+        summary: description
+  - name: climate_news
     method: GET
     path: /category/climate/feed/
     params: {}
     headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
+      Accept: application/rss+xml, application/xml;text/xml;q=0.9,*/*;q=0.8
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        category: category
         guid: guid
-        published_at: pubDate
-        summary: description
         title: title
         url: link
-  - name: techcrunch_apps_rss
+        published_at: pubDate
+        summary: description
+  - name: hardware_news
+    method: GET
+    path: /category/hardware/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml;text/xml;q=0.9,*/*;q=0.8
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: apps_news
     method: GET
     path: /category/apps/feed/
     params: {}
     headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
+      Accept: application/rss+xml, application/xml;text/xml;q=0.9,*/*;q=0.8
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        category: category
         guid: guid
-        published_at: pubDate
-        summary: description
         title: title
         url: link
-  - name: techcrunch_transportation_rss
-    method: GET
-    path: /category/transportation/feed/
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        category: category
-        guid: guid
         published_at: pubDate
         summary: description
-        title: title
-        url: link
-  - name: techcrunch_robotics_rss
-    method: GET
-    path: /category/robotics/feed/
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        category: category
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-  - name: techcrunch_enterprise_rss
-    method: GET
-    path: /category/enterprise/feed/
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        category: category
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-  - name: techcrunch_government_policy_rss
-    method: GET
-    path: /category/government-policy/feed/
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        category: category
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-  - name: techcrunch_commerce_rss
+  - name: commerce_news
     method: GET
     path: /category/commerce/feed/
     params: {}
     headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
+      Accept: application/rss+xml, application/xml;text/xml;q=0.9,*/*;q=0.8
       User-Agent: jarvis/0.1.0 (personal data collector)
     extract:
       format: rss
       fields:
-        category: category
         guid: guid
-        published_at: pubDate
-        summary: description
         title: title
         url: link
+        published_at: pubDate
+        summary: description
+  - name: social_news
+    method: GET
+    path: /category/social/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml;text/xml;q=0.9,*/*;q=0.8
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: transportation_news
+    method: GET
+    path: /category/transportation/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml;text/xml;q=0.9,*/*;q=0.8
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: fintech_news
+    method: GET
+    path: /category/fintech/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml;text/xml;q=0.9,*/*;q=0.8
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: biotech_health_news
+    method: GET
+    path: /category/biotech-health/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml;text/xml;q=0.9,*/*;q=0.8
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: enterprise_news
+    method: GET
+    path: /category/enterprise/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml;text/xml;q=0.9,*/*;q=0.8
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: privacy_news
+    method: GET
+    path: /category/privacy/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml;text/xml;q=0.9,*/*;q=0.8
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: government_policy_news
+    method: GET
+    path: /category/government-policy/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml;text/xml;q=0.9,*/*;q=0.8
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
   timeout_seconds: 30.0
   max_retries: 4
-  rate_limit_per_second: 0.1
+  rate_limit_per_second: 0.2

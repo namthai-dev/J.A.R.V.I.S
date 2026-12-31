@@ -34,10 +34,6 @@ api:
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 3600
   - name: stm32
     method: GET
     path: /reddit/search/submission
@@ -64,10 +60,6 @@ api:
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 3600
   - name: FPGA
     method: GET
     path: /reddit/search/submission
@@ -94,10 +86,6 @@ api:
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 3600
   - name: Verilog
     method: GET
     path: /reddit/search/submission
@@ -124,10 +112,6 @@ api:
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 3600
   - name: vlsi
     method: GET
     path: /reddit/search/submission
@@ -154,10 +138,6 @@ api:
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 3600
   - name: semiconductors
     method: GET
     path: /reddit/search/submission
@@ -184,10 +164,6 @@ api:
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 3600
   - name: AskElectronics
     method: GET
     path: /reddit/search/submission
@@ -214,10 +190,6 @@ api:
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 3600
   - name: PrintedCircuitBoard
     method: GET
     path: /reddit/search/submission
@@ -244,10 +216,6 @@ api:
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 3600
   - name: robotics
     method: GET
     path: /reddit/search/submission
@@ -274,10 +242,6 @@ api:
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 3600
   - name: ControlTheory
     method: GET
     path: /reddit/search/submission
@@ -304,10 +268,6 @@ api:
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 3600
   - name: PLC
     method: GET
     path: /reddit/search/submission
@@ -334,10 +294,6 @@ api:
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 3600
   - name: ComputerVision
     method: GET
     path: /reddit/search/submission
@@ -364,10 +320,6 @@ api:
         subreddit: $.subreddit
         title: $.title
         url: $.url
-    incremental:
-      param: after
-      template: '{since_unix}'
-      overlap_seconds: 3600
   timeout_seconds: 60.0
   max_retries: 5
   rate_limit_per_second: 0.5

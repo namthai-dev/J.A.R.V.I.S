@@ -8,21 +8,6 @@ dedupe_fields:
 api:
   base_url: https://www.androidauthority.com
   endpoints:
-  - name: main_feed
-    method: GET
-    path: /feed/
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
   - name: news_feed
     method: GET
     path: /news/feed/
@@ -38,6 +23,11 @@ api:
         summary: description
         title: title
         url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
   - name: reviews_feed
     method: GET
     path: /reviews/feed/
@@ -53,6 +43,11 @@ api:
         summary: description
         title: title
         url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
   - name: deals_feed
     method: GET
     path: /deals/feed/
@@ -68,36 +63,11 @@ api:
         summary: description
         title: title
         url: link
-  - name: apps_feed
-    method: GET
-    path: /apps/feed/
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
-  - name: features_feed
-    method: GET
-    path: /features/feed/
-    params: {}
-    headers:
-      Accept: application/rss+xml, application/xml, text/xml, */*
-      User-Agent: jarvis/0.1.0 (personal data collector)
-    extract:
-      format: rss
-      fields:
-        guid: guid
-        published_at: pubDate
-        summary: description
-        title: title
-        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
   - name: best_feed
     method: GET
     path: /best/feed/
@@ -113,6 +83,91 @@ api:
         summary: description
         title: title
         url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: phones_feed
+    method: GET
+    path: /phones/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: apps_feed
+    method: GET
+    path: /apps/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: tablets_feed
+    method: GET
+    path: /tablets/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
+  - name: wearables_feed
+    method: GET
+    path: /wearables/feed/
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        published_at: pubDate
+        summary: description
+        title: title
+        url: link
+    pagination:
+      param: paged
+      start_page: 1
+      max_pages: 1
+      stop_on_empty: true
   timeout_seconds: 60.0
   max_retries: 3
   rate_limit_per_second: 0.25

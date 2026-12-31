@@ -38,6 +38,21 @@ api:
         url: link
         published_at: pubDate
         summary: description
+  - name: handheld_gaming_tag_feed
+    method: GET
+    path: /feeds/tag/handheld-gaming
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
   - name: laptops_tag_feed
     method: GET
     path: /feeds/tag/laptops
@@ -86,6 +101,21 @@ api:
   - name: wearables_tag_feed
     method: GET
     path: /feeds/tag/wearables
+    params: {}
+    headers:
+      Accept: application/rss+xml, application/xml, text/xml, */*
+      User-Agent: jarvis/0.1.0 (personal data collector)
+    extract:
+      format: rss
+      fields:
+        guid: guid
+        title: title
+        url: link
+        published_at: pubDate
+        summary: description
+  - name: smartwatches_tag_feed
+    method: GET
+    path: /feeds/tag/smartwatches
     params: {}
     headers:
       Accept: application/rss+xml, application/xml, text/xml, */*

@@ -1,7 +1,7 @@
 id: tiktok_tech_posts
 name: TikTok Tech Posts (Reviews, Releases & Prices)
 enabled: true
-schedule: 45 6 * * *
+schedule: 30 9 * * 1
 mode: api
 dedupe_fields:
 - guid
@@ -56,6 +56,6 @@ api:
       param: q
       template: '{base} after:{since_date}'
       overlap_seconds: 1800
-  timeout_seconds: 20.0
-  max_retries: 2
-  rate_limit_per_second: 0.5
+  timeout_seconds: 30.0
+  max_retries: 3
+  rate_limit_per_second: 0.003

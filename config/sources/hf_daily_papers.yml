@@ -1,7 +1,7 @@
 id: hf_daily_papers
 name: Hugging Face Daily Papers
 enabled: true
-schedule: 0 6 * * *
+schedule: 0 6 */3 * *
 mode: api
 dedupe_fields:
 - paper_id
@@ -32,7 +32,7 @@ api:
     method: GET
     path: /papers/search
     params:
-      limit: 50
+      limit: 30
       q: multimodal LLM
     headers:
       Accept: application/json
@@ -51,7 +51,7 @@ api:
     method: GET
     path: /papers/search
     params:
-      limit: 50
+      limit: 30
       q: LLM inference optimization
     headers:
       Accept: application/json
@@ -70,7 +70,7 @@ api:
     method: GET
     path: /papers/search
     params:
-      limit: 50
+      limit: 30
       q: embodied AI manipulation
     headers:
       Accept: application/json
@@ -89,7 +89,7 @@ api:
     method: GET
     path: /papers/search
     params:
-      limit: 50
+      limit: 30
       q: chip design verification RTL
     headers:
       Accept: application/json
@@ -108,7 +108,7 @@ api:
     method: GET
     path: /papers/search
     params:
-      limit: 50
+      limit: 30
       q: GGUF quantization local LLM
     headers:
       Accept: application/json
@@ -127,7 +127,7 @@ api:
     method: GET
     path: /papers/search
     params:
-      limit: 50
+      limit: 30
       q: vision language action robotics
     headers:
       Accept: application/json
@@ -146,8 +146,27 @@ api:
     method: GET
     path: /papers/search
     params:
-      limit: 50
+      limit: 30
       q: LLM reasoning agents
+    headers:
+      Accept: application/json
+      User-Agent: jarvis/0.1.0
+    extract:
+      format: json
+      records_path: $
+      fields:
+        ai_summary: $.paper.ai_summary
+        num_comments: $.numComments
+        paper_id: $.paper.id
+        published_at: $.paper.publishedAt
+        title: $.title
+        upvotes: $.upvotes
+  - name: world_model_video_papers
+    method: GET
+    path: /papers/search
+    params:
+      limit: 30
+      q: world model video generation
     headers:
       Accept: application/json
       User-Agent: jarvis/0.1.0
